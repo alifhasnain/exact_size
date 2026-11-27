@@ -1,9 +1,9 @@
 ---
 id: FEAT-014
 title: Preset source note and "check your notice" prompt
-status: Approved
+status: Implemented
 version: 1.0
-updated: 2026-11-27
+updated: 2026-11-28
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-005, FEAT-006, FEAT-011, FEAT-013, FEAT-016, FEAT-019, FEAT-025, FEAT-027]
 ---
 
