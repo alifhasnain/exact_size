@@ -96,7 +96,7 @@ Sizes: **S** ≈ 0.25 day, **M** ≈ 0.5 day; each task is one PR. Files, contra
 - **Scope:** `integration_test/preset_demo.dart`: clock override plus states `source` (fresh), `stale`, `source-ar`, `source-hi`, `source200` (Test Form C, 200%), `list200` (tech section 2), synthetic forms only. On the emulator (`adb devices` first, never killed), debug demo build: one screenshot per key state: list card (en), block fresh (en), block old-check, ar block, hi block, 200% KB-only block, 200% list. ExactSize in front before each capture; screenshots under `build/feat014_g2/`, not committed. Font scale, locale and rotation noted and restored; build uninstalled.
 - **Done when:** seven screenshots taken and listed in the Test record; ar is mirrored with Western digits and title, host and date in reading order (AC-5.1); nothing clipped at 200% (AC-5.2); the Product Owner accepts them or names fixes (G2 in the Test record); `git diff --exit-code assets/presets/presets.json` passes.
 
-### - [ ] FEAT-014-T10 — Offline matrix row, verification, P1 — gate G-final
+### - [x] FEAT-014-T10 — Offline matrix row, verification, P1 — gate G-final
 - **Implements:** NFR-3, NFR-5, NFR-8, NFR-9, FR-12, FR-14 (check), AC-4.1, AC-4.2, AC-4.4 · **ADRs:** —
 - **Depends on:** T09 (G2)
 - **Size:** S (0.25 d)
@@ -194,6 +194,7 @@ _Filled in by T05, T06, T09 and T10 (date, device or CI run, result). Synthetic 
 | 2026-11-28 | T10 | Release APK `aapt2 dump permissions`: WRITE_EXTERNAL_STORAGE (max SDK 28) and DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION only, equal to `claims.md` section 3 (AC-4.2); `git diff --stat 62bd82a` of pubspec.yaml, pubspec.lock, AndroidManifest.xml, both reviewed lists and presets.json is empty (NFR-9, FR-14); `freshness.dart`: forms 17, none older than 90 days | local | Passed |
 | 2026-11-28 | T10 | `flutter analyze` clean; `flutter test` 833/833 | local | Passed |
 | 2026-11-28 | T10 | P1 CI (633be0f): Analyze, test, build and Native tree shaking passed on attempt 1; Integration tests on API 28 failed on attempt 1 in `pick_share_test.dart` (PickView not found after app start; no FEAT-014 change in pick, share or Android code), then passed on the re-run of the failed job | GitHub Actions run 46050724403 (attempt 2) | Passed |
+| 2026-11-28 | T10 (G-final) | Open items accepted by the Product Owner: old-check prompt on all 17 forms if release is after 2027-02-25 unless re-checked (run `freshness.dart` at release); counsel wording and not-affiliated line stay a release blocker [PLACEHOLDER: counsel]; translations AI-reviewed only; ISO date kept in every language as the PRD requires; prompt switches on the next rebuild, not live (AC-3.5 resume not covered); device runs on the phone, not the emulator; API 28 share-in flake to watch | Product Owner | Accepted |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md` and ADR-001 before starting a task.
