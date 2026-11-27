@@ -193,6 +193,7 @@ _Filled in by T05, T06, T09 and T10 (date, device or CI run, result). Synthetic 
 | 2026-11-28 | T10 | Offline run (AC-4.1, AC-4.3, AC-4.4, NFR-3): airplane mode on, Wi-Fi off, mobile data off (noted before: airplane off, Wi-Fi on, data off), ping "Network is unreachable"; list with card lines, pick Test Form A photo, block shown, Continue; logcat --pid with no form id, title, host or date; force-stop and reopen: no block. Network restored to the noted state, build uninstalled. FEAT-016 `claims.md` 0.3 row filled | Realme 2 Pro (API 36), release demo build (debug-signed); emulator not running | Passed |
 | 2026-11-28 | T10 | Release APK `aapt2 dump permissions`: WRITE_EXTERNAL_STORAGE (max SDK 28) and DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION only, equal to `claims.md` section 3 (AC-4.2); `git diff --stat 62bd82a` of pubspec.yaml, pubspec.lock, AndroidManifest.xml, both reviewed lists and presets.json is empty (NFR-9, FR-14); `freshness.dart`: forms 17, none older than 90 days | local | Passed |
 | 2026-11-28 | T10 | `flutter analyze` clean; `flutter test` 833/833 | local | Passed |
+| 2026-11-28 | T10 | P1 CI (633be0f): Analyze, test, build and Native tree shaking passed on attempt 1; Integration tests on API 28 failed on attempt 1 in `pick_share_test.dart` (PickView not found after app start; no FEAT-014 change in pick, share or Android code), then passed on the re-run of the failed job | GitHub Actions run 46050724403 (attempt 2) | Passed |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md` and ADR-001 before starting a task.
