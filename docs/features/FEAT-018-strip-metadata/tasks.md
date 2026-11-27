@@ -1,8 +1,8 @@
 ---
 id: FEAT-018-TASKS
 title: Strip location and EXIF metadata on export — Implementation Tasks
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-11-28
 links: [FEAT-018, FEAT-018-TECH, FEAT-016, FEAT-016-CLAIMS, FEAT-019, ADR-001, ADR-002, ADR-004]
 ---
@@ -203,3 +203,4 @@ _Filled in by T03 to T10 (date, device or CI run, result). Synthetic fixtures an
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-28 | First draft |
+| 1.0 | 2026-11-28 | Approved by Product Owner |
