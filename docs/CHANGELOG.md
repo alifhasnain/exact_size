@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-018-T07: Share-in metadata row with logcat scan; gate G2 passed, P2 pushed (CI green, HEIC run on API 28)
 - FEAT-018-T06: Emulator metadata matrix (34 rows incl. HEIC) inside crop_data_matrix; push_fixtures_driver fails on any canary in logcat
 - FEAT-018-T05: FR-7 guard: metadata-writer source scan and package deny set; gate G1 passed, P1 pushed (CI green)
 - FEAT-018-T04: Host checks: golden outputs pass the allow-list, FR-8 DPI byte diffs, NFR-2 determinism, FR-9 export names
