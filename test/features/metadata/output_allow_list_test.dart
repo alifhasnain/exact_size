@@ -2,11 +2,22 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:exact_size/features/compression/data/compression_runner.dart';
+import 'package:exact_size/features/compression/data/dart_png_encoder.dart';
+import 'package:exact_size/features/compression/data/native_pixel_buffer.dart';
+import 'package:exact_size/features/compression/data/turbo_jpeg_encoder.dart';
+import 'package:exact_size/features/compression/domain/compression_request.dart';
+import 'package:exact_size/features/compression/domain/compression_result.dart';
+import 'package:exact_size/features/compression/domain/jpeg_plan.dart';
+import 'package:exact_size/features/compression/domain/subsampling.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../test_support/golden_cases.dart';
+import '../../../test_support/synthetic_images.dart';
 import '../../../tool/metadata/check_output.dart';
 
 // FEAT-018 host checks. T02: parser and FR-12 command self-tests on planted byte buffers.
+// T03: canaries present in the seeded fixtures. T04: real encoder outputs, FR-8 DPI, NFR-2.
 
 List<int> seg(int marker, List<int> payload) {
   final len = payload.length + 2;
@@ -192,6 +203,101 @@ void main() {
       final out2 = StringBuffer();
       expect(runCheck(['${dir.path}/missing.jpg'], out2), 2);
       expect(out2.toString(), 'FAIL unreadable\n');
+    });
+  });
+
+  group('T04 real encoder outputs (FR-1, FR-2, FR-4, FR-8, NFR-2)', () {
+    NativePixelBuffer pixels(int w, int h, {int channels = 3, int seed = 1}) {
+      final px = NativePixelBuffer.allocate(width: w, height: h, channels: channels, hasTransparency: channels == 4);
+      px.bytes.setAll(0, syntheticPhoto(w, h, channels: channels, seed: seed));
+      addTearDown(px.free);
+      return px;
+    }
+
+    Future<ReadyToWrite> run(CompressionRequest r) async {
+      final plan = await const CompressionRunner().run(r);
+      expect(plan, isA<ReadyToWrite>());
+      return plan as ReadyToWrite;
+    }
+
+    Uint8List withCom(Uint8List jpeg, int total) {
+      final at = 4 + (jpeg[4] << 8 | jpeg[5]);
+      final len = total - 2;
+      return Uint8List.fromList(
+          [...jpeg.sublist(0, at), 0xFF, 0xFE, len >> 8, len & 0xFF, ...List.filled(len - 2, 0x20), ...jpeg.sublist(at)]);
+    }
+
+    test('every golden case output passes, also with COM padding of 4 B and 65,537 B', () async {
+      var checked = 0, padded = 0, dpi = 0;
+      for (final c in goldenCases) {
+        final px = NativePixelBuffer.allocate(width: c.width, height: c.height, channels: c.channels, hasTransparency: c.channels == 4);
+        px.bytes.setAll(0, c.pixels());
+        final plan = await const CompressionRunner()
+            .run(CompressionRequest(pixels: px, minKb: c.minKb, maxKb: c.maxKb, format: c.format, dpi: c.dpi));
+        if (plan is! ReadyToWrite) continue;
+        expect(checkFile(plan.bytes).map(describe), isEmpty, reason: c.name);
+        checked++;
+        if (plan.paddingBytes > 0) padded++;
+        if (c.dpi != null) dpi++;
+        if (plan.format == OutputFormat.jpeg) {
+          for (final com in [4, 65537]) {
+            expect(checkFile(withCom(plan.bytes, com)).map(describe), isEmpty, reason: '${c.name} + COM $com');
+          }
+        }
+      }
+      expect(checked, greaterThan(20));
+      expect(padded, greaterThan(0), reason: 'a padded case is included');
+      expect(dpi, greaterThan(0), reason: 'the dpi300 case is included');
+    });
+
+    test('FR-8 JPEG: DPI changes only the JFIF density bytes 13-17, same length', () {
+      final px = pixels(320, 240);
+      Uint8List enc(int? dpi) => const TurboJpegEncoder().encodeJpeg(px.pointer,
+          width: 320, height: 240, quality: 80, subsampling: Subsampling.yuv420, optimiseHuffman: true, dpi: dpi);
+      final base = enc(null);
+      expect(checkFile(base), isEmpty);
+      for (final dpi in [200, 300]) {
+        final d = enc(dpi);
+        expect(checkFile(d), isEmpty, reason: 'dpi $dpi');
+        expect(d.length, base.length);
+        final diff = [for (var i = 0; i < d.length; i++) if (d[i] != base[i]) i];
+        expect(diff.every((i) => i >= 13 && i <= 17), isTrue, reason: 'changed offsets $diff');
+        expect((d[13], d[14] << 8 | d[15], d[16] << 8 | d[17]), (1, dpi, dpi));
+      }
+    });
+
+    test('FR-8 PNG: DPI adds one 21-byte pHYs after IHDR, rest identical', () {
+      final px = pixels(200, 150);
+      final base = const DartPngEncoder().encodePng(px);
+      expect(checkFile(base), isEmpty);
+      for (final dpi in [200, 300]) {
+        final d = const DartPngEncoder().encodePng(px, dpi: dpi);
+        expect(checkFile(d), isEmpty, reason: 'dpi $dpi');
+        expect(d.length, base.length + 21);
+        expect(String.fromCharCodes(d.sublist(37, 41)), 'pHYs');
+        final data = ByteData.sublistView(d, 41, 50);
+        final ppu = (dpi / 0.0254).round();
+        expect((data.getUint32(0), data.getUint32(4), data.getUint8(8)), (ppu, ppu, 1));
+        expect([...d.sublist(0, 33), ...d.sublist(54)], base);
+      }
+    });
+
+    test('FR-8 through CompressionRunner with padding: passes, density is the DPI', () async {
+      final out = await run(CompressionRequest(pixels: pixels(64, 48), minKb: 30, maxKb: 40, format: OutputFormat.jpeg, dpi: 200));
+      expect(out.paddingBytes, greaterThan(0));
+      expect(checkFile(out.bytes), isEmpty);
+      expect((out.bytes[13], out.bytes[14] << 8 | out.bytes[15]), (1, 200));
+      final png = await run(CompressionRequest(pixels: pixels(64, 48), maxKb: 40, format: OutputFormat.png, dpi: 200));
+      expect(checkFile(png.bytes), isEmpty);
+      expect(String.fromCharCodes(png.bytes.sublist(37, 41)), 'pHYs');
+    });
+
+    test('NFR-2: two runs on the same pixels give byte-identical files', () async {
+      for (final format in OutputFormat.values) {
+        Future<Uint8List> once() async =>
+            (await run(CompressionRequest(pixels: pixels(160, 120), maxKb: format == OutputFormat.png ? 200 : 20, format: format))).bytes;
+        expect(await once(), await once(), reason: format.name);
+      }
     });
   });
 

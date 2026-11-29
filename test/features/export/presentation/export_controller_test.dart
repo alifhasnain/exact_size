@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:exact_size/features/compression/data/temp_files.dart';
 import 'package:exact_size/features/compression/domain/compression_result.dart';
@@ -234,6 +235,35 @@ void main() {
       expect(shareFiles(), isEmpty);
       expect(temp.existsSync(), isFalse);
       expect(_FakeCompression.cancels, 1);
+    });
+  });
+
+  group('FEAT-018 FR-9 names', () {
+    test('saved, share-copy and temp names hold no source name and match their patterns (AC-4.1)', () async {
+      // Planted source name. ExportInput carries only the result and the target, and
+      // ExportName.generate and TempFiles.write take no source or clock argument, so no
+      // part of it can reach a name; the checks below prove the observable result.
+      const source = '[SOURCE-NAME-PLACEHOLDER]_IMG_20261128_093000.jpg';
+      final tempPath = await TempFiles(tmp, folder: 'exactsize_out')
+          .write(Uint8List.fromList(List.generate(4000, (i) => i % 256)), OutputFormat.jpeg);
+      input = ExportInput(CompressionSuccess(tempFilePath: tempPath, sizeBytes: 4000, format: OutputFormat.jpeg), const Target(300, 300));
+      _FakeCompression.temp = tempPath;
+      final c = container();
+      await ctl(c).save();
+      await ctl(c).share();
+      final saved = bridge.calls.firstWhere((call) => call.method == 'save').name!;
+      final shared = shareFiles().single;
+      final temp = File(tempPath).uri.pathSegments.last;
+      expect(ExportName.pattern.hasMatch(saved), isTrue, reason: saved);
+      expect(ExportName.pattern.hasMatch(shared), isTrue, reason: shared);
+      expect(saved, startsWith('exactsize-300x300-'));
+      expect(shared, startsWith('exactsize-300x300-'));
+      expect(RegExp(r'^[0-9a-f]{32}\.(jpg|png)$').hasMatch(temp), isTrue, reason: temp);
+      for (final name in [saved, shared, temp]) {
+        for (final banned in ['[', '_', 'SOURCE', 'PLACEHOLDER', 'IMG', source]) {
+          expect(name, isNot(contains(banned)), reason: name);
+        }
+      }
     });
   });
 

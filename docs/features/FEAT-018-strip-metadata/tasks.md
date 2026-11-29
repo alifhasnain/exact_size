@@ -55,7 +55,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 - **Scope:** `tool/gen_crop_fixtures.py` (`meta_*` entries, TIFF/EXIF writer, XMP, IPTC, MPF and PNG chunk splicers, self-check; tech section 5) run with the pinned `tool/crop_fixtures_requirements.txt`; `test_support/crop_fixtures/meta_camera.jpg`, `meta_trailer.jpg`, `meta_text.png`, `meta_camera.heic`, `MANIFEST.md` rows; canary-presence test in `output_allow_list_test.dart`.
 - **Done when:** the generator's self-check passes (every canary present, Pillow reads each `meta_*` back); `git diff test_support/crop_fixtures` shows only the new `meta_*` files and their manifest rows (no existing hash changed); each manifest SHA-256 matches its file; the host test passes (each Dart canary present in its fixture, `zTXt` inflated) and fails when a fixture is missing or a canary ID is added without a fixture (NFR-8); if pillow-heif rejects `xmp=`, the HEIC is Exif-only and the XMP-in-HEIC row is recorded N/A in the Test record.
 
-### - [ ] FEAT-018-T04 — Host checks: golden outputs, FR-8 DPI, determinism, FR-9 names
+### - [x] FEAT-018-T04 — Host checks: golden outputs, FR-8 DPI, determinism, FR-9 names
 - **Implements:** FR-1, FR-2, FR-4, FR-8, FR-9, NFR-1, NFR-2, AC-4.1, AC-5.1 · **ADRs:** ADR-002
 - **Depends on:** T02
 - **Size:** S (0.25 d)
@@ -189,6 +189,7 @@ _Filled in by T03 to T10 (date, device or CI run, result). Synthetic fixtures an
 | Date | Task | Check | Device / run | Result |
 |---|---|---|---|---|
 | 2026-11-29 | T03 | Generator self-check (20 canaries present, Pillow/pillow-heif read back 120×80); two runs byte-identical; existing 56 hashes unchanged, 4 manifest rows added; pillow-heif 1.1.1 accepted `xmp=`, so the XMP-in-HEIC row runs (not N/A); host canary test passes and fails with `meta_text.png` removed | Dev PC, Pillow 11.3.0, pillow-heif 1.1.1 | Pass |
+| 2026-11-29 | T04 | Every `goldenCases` output (incl. padded and `dpi300`, plus COM 4 B and 65,537 B) passes `checkFile`; FR-8 JPEG same length, only offsets 13-17 change; PNG +21 bytes, one `pHYs` after IHDR; runner with padding and DPI passes; NFR-2 two runs byte-identical; FR-9 names match patterns with no banned part. `output_allow_list_test.dart` wall time about 4 s in the runner (14 s with tool startup), under the 10 s NFR-1 budget | Dev PC host `flutter test` | Pass |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-002 and ADR-004 before starting a task.
