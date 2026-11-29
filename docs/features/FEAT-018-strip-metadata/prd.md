@@ -1,9 +1,9 @@
 ---
 id: FEAT-018
 title: Strip location and EXIF metadata on export
-status: Approved
+status: Implemented
 version: 1.0
-updated: 2026-11-28
+updated: 2026-11-30
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-001, FEAT-002, FEAT-004, FEAT-007, FEAT-010, FEAT-016, FEAT-019, ADR-002]
 ---
 
