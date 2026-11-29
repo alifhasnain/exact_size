@@ -2,9 +2,9 @@
 id: FEAT-016-CLAIMS
 title: ExactSize privacy claims register, data inventory and release checklist
 status: Proposed
-version: 0.3
-updated: 2026-11-28
-links: [FEAT-016, FEAT-016-TECH, FEAT-016-TASKS, FEAT-007, FEAT-011, FEAT-013, FEAT-014, FEAT-025, FEAT-027]
+version: 0.4
+updated: 2026-11-29
+links: [FEAT-016, FEAT-016-TECH, FEAT-016-TASKS, FEAT-018, FEAT-007, FEAT-011, FEAT-013, FEAT-014, FEAT-025, FEAT-027]
 ---
 
 # Privacy claims register and release checklist (FEAT-016)
@@ -31,6 +31,7 @@ Check types:
 | C8 | Saved and shared copies leave ExactSize's control | Disclosure only | True | True | True | disclosure only | privacyCopies, exportPrivacy |
 | C9 | Gallery, keyboard and receiving apps follow their own rules | Disclosure only | True | True | True | disclosure only | privacyOutside |
 | C10 | ExactSize reads only the photo you choose | Manifest bans CAMERA, READ_EXTERNAL_STORAGE, READ_MEDIA_* [Fact](android/app/build.gradle.kts); FEAT-007 FR-8 on API 28 | True | True | True | manifest check + code (FEAT-007 FR-8) | privacyReads |
+| C11 | The file ExactSize saves does not carry your original photo's location, camera model or time taken | FEAT-018 FR-1 to FR-6: `test/features/metadata/output_allow_list_test.dart` (allow-lists, encoder outputs, DPI), `integration_test/metadata_matrix.dart` (real decode path, canaries, orientation, HEIC), share-in row in `integration_test/pick_share_test.dart`; FR-12 command on a release-build export (section 6) | True | True for the saved file; never generalise to location | True | code test | privacyFileDetails |
 
 Every `privacy*` explainer key names its claim IDs in its `@description` in `lib/l10n/app_en.arb`. `test/privacy/privacy_copy_test.dart` checks this.
 
@@ -42,7 +43,7 @@ This is the ad-free build. When FEAT-025 ships, the ads column is filled from th
 |---|---|---|---|
 | Photos and videos | Yes, the chosen photo or signature | No | In memory plus app cache; Save and Share are user actions. How Play treats a user-initiated share through the system chooser is unconfirmed (OQ-7) |
 | Files and docs | Yes, via the document picker | No | Same |
-| Location | No | No | EXIF GPS is not read; the re-encode carries no source metadata [Fact](docs/features/FEAT-007-export-share/prd.md, section 9, FEAT-004 FR-2). No "location removed" claim until FEAT-018 is verified |
+| Location | No | No | EXIF GPS is not read; the re-encode carries no source metadata [Fact](docs/features/FEAT-007-export-share/prd.md, section 9, FEAT-004 FR-2). No "location removed" claim until FEAT-018 is verified. Verified by FEAT-018 C11 for the saved file; still no "location removed" wording |
 | Personal info, financial info | No | No | Purchases are handled by Google Play (FEAT-026) |
 | App activity, app info and performance | No SDK; nothing sent by the app | No | Platform crash data: OQ-7 |
 | Device or other IDs | None | No | With ads: advertising ID [PLACEHOLDER per SDK] |
@@ -122,6 +123,7 @@ Before each store submission:
 - [ ] All six languages are `AI-reviewed only` in `docs/l10n/ai-review-log.md`, and none is described as native-reviewed.
 - [ ] The combined compliance review (PRD OQ-7) is done, or the Product Owner's waiver is recorded. Until then, there is no "no data collected" claim.
 - [ ] A release signing key is configured. Today `android/app/build.gradle.kts` signs release builds with the debug key.
+- [ ] FEAT-018 FR-12 on a release-build export of `meta_camera.jpg` pulled with `adb`: `dart run tool/metadata/check_output.dart <file>` prints PASS for the JPEG and the PNG (AC-6.3). Until it does, C11 must not be relied on in store text.
 - [ ] Preset library: `dart run tool/presets/freshness.dart`; 15–20 forms; each form older than 90 days accepted or fixed in the release record; no test entries; FEAT-014 display shipped (FEAT-011 FR-1, FR-21, release rule).
 
 ## 7. Carried requirements (FR-19)
@@ -140,3 +142,4 @@ These are copied verbatim from the FEAT-016 PRD. Each owner copies its part into
 | 0.1 | 2026-11-27 | First version, from PRD 1.0 section 10 (FEAT-016-T11) |
 | 0.2 | 2026-11-27 | Offline row "Pick a preset" and the preset library release check (FEAT-011-T06) |
 | 0.3 | 2026-11-28 | Offline row "Pick a preset: source note" (FEAT-014-T10, NFR-3); no new claim, permission or data item |
+| 0.4 | 2026-11-29 | Claim C11 (saved file carries no location, camera model or time taken; FEAT-018-T10, FR-11, AC-6.1), Location inventory note, FR-12 release-checklist line. Explainer key privacyFileDetails translated via `/l10n-translate`; FEAT-016 PRD 1.2 approved 2026-11-29; decision logged. No new permission, SDK, network call or data item |
