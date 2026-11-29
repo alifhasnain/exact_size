@@ -1,9 +1,9 @@
 ---
 id: FEAT-016
 title: On-device-only, offline-capable processing with in-app privacy explainer
-status: Implemented
-version: 1.1
-updated: 2026-11-27
+status: Under Discussion
+version: 1.2
+updated: 2026-11-29
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, ADR-006, ADR-007, FEAT-001, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-012, FEAT-013, FEAT-018, FEAT-019, FEAT-025, FEAT-026, FEAT-027]
 ---
 
@@ -45,7 +45,7 @@ No usage telemetry exists or is allowed for this feature (NFR-6), so metrics are
 | Every user-facing privacy claim is true and checkable | Claims in the register (section 10) with a named check or marked "disclosure only" | 100% |
 | The guarantee cannot silently break | Planted violations (INTERNET permission, network class in a new folder, unreviewed new dependency) that fail the build in self-tests | 3 of 3 |
 | Offline-capable is testable | Core-flow rows in the offline matrix (FR-14) that pass on the release candidate in airplane mode | 100% of rows |
-| Plain words | English explainer length and sentence length | at most 150 words; at most 20 words per sentence [Assumption] |
+| Plain words | English explainer length and sentence length | at most 160 words; at most 20 words per sentence [Assumption] |
 | Easy to find | Taps from app start to the explainer | at most 2 |
 | Language parity | Launch languages with explainer strings through `/l10n-translate` (status `AI-reviewed only`) | 6 of 6 |
 | Store consistency | Contradictions between register, explainer, store listing and Data safety answers at release | 0 |
@@ -111,7 +111,7 @@ flowchart LR
 |---|---|---|---|
 | FR-1 | The pick screen privacy line shall use app-scoped wording and no absolute claim. Proposed English: "Your photos are resized on your phone. ExactSize never uploads them." It replaces the FEAT-001 FR-22 copy (key `pickPrivacyNote`); the text is final only after the Product Owner decides OQ-1. | US-1 | Must |
 | FR-2 | The privacy line (or a labelled control beside it) shall open the explainer, reachable in at most 2 taps from app start, with a touch target of at least 48 dp [Assumption: Material guideline]. Back shall return to the pick screen unchanged. The explainer shall hold no image and no session state. | US-2 | Must |
-| FR-3 | The explainer shall contain these parts, each sentence mapped to a register entry (section 10): (a) on your phone and no upload (C1, C3); (b) works without internet (C2) with the online-album exception (AC-3.2); (c) what is kept: temporary copies deleted when you finish or at next start (C4), logs hold only status codes (C5); (d) where copies can go: Save, Share (C8); (e) outside ExactSize: gallery, keyboard, receiving apps (C9); (f) ExactSize reads only the photo you choose (C10). Length at most 150 English words [Assumption]. It shall state no internal-gate fact (no INTERNET permission, no data collected). | US-2 | Must |
+| FR-3 | The explainer shall contain these parts, each sentence mapped to a register entry (section 10): (a) on your phone and no upload (C1, C3); (b) works without internet (C2) with the online-album exception (AC-3.2); (c) what is kept: temporary copies deleted when you finish or at next start (C4), logs hold only status codes (C5); (d) where copies can go: Save, Share (C8); (e) outside ExactSize: gallery, keyboard, receiving apps (C9); (f) ExactSize reads only the photo you choose (C10). Length at most 160 English words [Assumption]. It shall state no internal-gate fact (no INTERNET permission, no data collected). | US-2 | Must |
 | FR-4 | The explainer shall be static local text from string resources: no network call, no permission, no WebView, no external link in the ad-free build, no new dependency, no analytics or open counter. | US-2 | Must |
 | FR-5 | A test shall fail if the English privacy strings (`privacy*`, `pickPrivacyNote`, `exportPrivacy`) contain a banned phrase: "never leaves", "no data collected", "100%", "secure", "encrypted", "anonymous", "GPS" or "location removed" (until FEAT-018 is verified), "compliant", "certified", "GDPR", "PCI", "Bangladesh Bank". The `/l10n-translate` reviewer brief for these keys shall name the same list and the rule "claims stay scoped to ExactSize", so the back-translation review checks all six languages. | US-2 | Must |
 | FR-6 | Explainer strings shall be one ARB key per part, each `@` description naming its register IDs, with no placeholders, translated through `/l10n-translate` into es, pt (pt-BR), hi, id and ar, status `AI-reviewed only`, never described as native-reviewed [Fact](CLAUDE.md, Localization). The `pickPrivacyNote` change retranslates all five. Parts are separate keys so FEAT-025 and FEAT-013 can replace or add one part without rewriting the others. | US-2 | Must |
@@ -256,3 +256,4 @@ There is no user input. The rules apply to content and build inputs; messages ar
 | 0.1 | 2026-11-26 | First draft |
 | 1.0 | 2026-11-26 | Approved by the Product Owner with open questions at their proposed defaults; OQ-1 decided (app-scoped claim) |
 | 1.1 | 2026-11-27 | Minor clarification (FEAT-016-T12, tech OQ-T1): AC-4.3 says the Gradle dependency list fails in the release build, not in `flutter test`; FR-11 says CI asserts gate marker files instead of a log line. No scope change. Re-approved by the Product Owner 2026-11-27 |
+| 1.2 | 2026-11-29 | Minor change: FR-3 cap (and the matching section 3 metric) 150 to 160 words, for FEAT-018 FR-11 (tech OQ-T1 decided 2026-11-28). Awaiting re-approval |

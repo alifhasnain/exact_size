@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-018-T01: FEAT-016 PRD 1.2 (Under Discussion): explainer cap 150 to 160 words for FEAT-018 FR-11; awaits /approve FEAT-016 (G0)
 - FEAT-014-T10: offline phone run (release demo build, synthetic forms): source note shown, no form data in logcat, no block after force-stop; release APK permissions equal FEAT-016 claims section 3; reviewed lists, pubspec and presets.json unchanged; 17 forms none older than 90 days; FEAT-016 claims.md 0.3 offline row added; flutter analyze clean, 833/833 tests; P1 CI run 46050724403 green (API 28 share-in flake on attempt 1, passed on re-run). Gate G-final passed: the Product Owner accepted the open items.
 - FEAT-014-T09: preset_demo.dart gains the source, stale, source-ar, source-hi, source200 and list200 states with a fixed clock; seven Realme 2 Pro screenshots (synthetic forms) accepted by the Product Owner at gate G2.
 - FEAT-014-T08: each form card in the list shows its source lines (cardSource, bodySmall at 80%) between the issuer line and the first spec key; no prompt, no icon, no tap. preset_list_screen_test.dart covers AC-2.1 to 2.4 and FR-8; preset_a11y_test.dart adds the longest shipped title and issuer at 200% in all 7 locales. FEAT-011 list tests use a taller test view now that cards are three lines taller, and the row test picks Test Form B by its summary.

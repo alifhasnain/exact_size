@@ -34,7 +34,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 
 ## Tasks
 
-### - [ ] FEAT-018-T01 — FEAT-016 PRD: explainer cap 150 → 160 words (docs only)
+### - [x] FEAT-018-T01 — FEAT-016 PRD: explainer cap 150 → 160 words (docs only)
 - **Implements:** FR-11 (enabler), tech OQ-T1 · **ADRs:** —
 - **Depends on:** —
 - **Size:** XS (≈ 0.05 d)
