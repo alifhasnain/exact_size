@@ -89,6 +89,40 @@ List<String> exemptProblems(Map<String, String> exempt) => [
         if (!File(path).existsSync()) 'Exempt path $path no longer exists: remove it from the list. $followFr12',
     ];
 
+/// FEAT-018 FR-7: metadata writers. (name, pattern, only in files importing package:image/).
+/// Generated bindings (`*.g.dart`) are excluded: they declare every libturbojpeg and
+/// android.media symbol whether or not the app calls it.
+final metadataWriterRules = <(String, RegExp, bool)>[
+  ('setAttribute', RegExp(r'\b(setAttribute|saveAttributes)\s*\('), false),
+  ('tj3SetICCProfile', RegExp(r'\btj3SetICCProfile\b'), false),
+  ('iccProfile', RegExp(r'\biccProfile\b'), false),
+  ('textData', RegExp(r'\btextData\b'), false),
+  ('exif', RegExp(r'\.exif(\.\w+|\[[^\]]*\])*\s*=(?!=)'), true),
+  ('exif', RegExp(r'\bexif\s*:'), true),
+  ('ExifData', RegExp(r'\bExifData\s*\('), true),
+];
+
+String metadataWriterMessage(String name, String file) =>
+    'Metadata writer $name found at $file. Follow FEAT-016 FR-12 and FEAT-018.';
+
+List<String> _writerHits(String path, String source) {
+  final imagePackage = RegExp(r'''import\s+['"]package:image/''').hasMatch(source);
+  return [
+    for (final (i, line) in source.split('\n').indexed)
+      if (!_skipped(line))
+        for (final (name, rule, scoped) in metadataWriterRules)
+          if ((!scoped || imagePackage) && rule.hasMatch(line.replaceFirst(RegExp(r'//.*'), '')))
+            metadataWriterMessage(name, '$path:${i + 1}'),
+  ];
+}
+
+/// One message per metadata-writer use under [roots], skipping `*.g.dart`.
+List<String> scanMetadataWriters(List<String> roots) => [
+      for (final root in roots)
+        for (final f in _files(root))
+          if (!f.path.endsWith('.g.dart')) ..._writerHits(_rel(f.path), f.readAsStringSync()),
+    ];
+
 void main() {
   test('no network, SDK, WebView, connectivity or clipboard use anywhere in app code (FR-9)', () {
     final hits = scanTree(roots, exempt: exempt);
@@ -99,6 +133,59 @@ void main() {
   test('every root still holds its files and every exempt path exists (NFR-5)', () {
     expect(floorProblems(floors), isEmpty);
     expect(exemptProblems(exempt), isEmpty);
+  });
+
+  test('no metadata writer in app, codec or Android code (FEAT-018 FR-7)', () {
+    final hits = scanMetadataWriters(roots);
+    expect(hits, isEmpty, reason: hits.join('\n'));
+  });
+
+  group('FEAT-018 FR-7 self-tests (AC-5.2)', () {
+    const img = "import 'package:image/image.dart' as img;\n";
+    test('each writer pattern planted once gives one hit with the PRD message', () {
+      final cases = <(String, String, String)>[
+        ('X.kt', 'exif.setAttribute(ExifInterface.TAG_MAKE, v)', 'setAttribute'),
+        ('X.kt', 'exif.saveAttributes()', 'setAttribute'),
+        ('x.dart', 'final r = b.tj3SetICCProfile(h, p, n);', 'tj3SetICCProfile'),
+        ('x.dart', 'image.iccProfile = profile;', 'iccProfile'),
+        ('x.dart', "image.textData = {'k': 'v'};", 'textData'),
+        ('x.dart', '${img}image.exif.imageIfd[0x010F] = v;', 'exif'),
+        ('x.dart', '${img}image.exif = data;', 'exif'),
+        ('x.dart', '${img}img.encodeJpg(image, exif: data);', 'exif'),
+        ('x.dart', '${img}final e = img.ExifData();', 'ExifData'),
+      ];
+      for (final (file, src, name) in cases) {
+        final hits = _writerHits('lib/$file', src);
+        expect(hits, hasLength(1), reason: src);
+        expect(hits.single, startsWith('Metadata writer $name found at lib/$file:'));
+        expect(hits.single, endsWith('. Follow FEAT-016 FR-12 and FEAT-018.'));
+      }
+    });
+
+    test('existing read forms and files without package:image give no hit', () {
+      for (final src in [
+        'const HeifMeta({this.exif});',
+        'return HeifMeta(exif: exif);',
+        'final e = ExifInterface.new\$1(fd);',
+        '${img}if (image.exif == other) {}',
+        'final e = ExifData();',
+        'image.exif.imageIfd[1] = v;',
+        '// image.iccProfile = p;',
+      ]) {
+        expect(_writerHits('lib/x.dart', src), isEmpty, reason: src);
+      }
+    });
+
+    test('generated bindings are skipped; a planted file in a new folder is caught', () {
+      final tmp = Directory.systemTemp.createTempSync('fe018_scan');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      File('${tmp.path}/turbojpeg.g.dart').writeAsStringSync('int tj3SetICCProfile() => 0;\n');
+      expect(scanMetadataWriters([tmp.path]), isEmpty);
+      File('${tmp.path}/features/new/x.dart')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('void f(dynamic i) => i.iccProfile = null;\n');
+      expect(scanMetadataWriters([tmp.path]), hasLength(1));
+    });
   });
 
   group('self-tests (AC-4.2, AC-4.4)', () {

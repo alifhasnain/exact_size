@@ -52,6 +52,22 @@ List<String> unlisted(Set<String> runtime, Set<String> reviewed) => [
         'New dependency $name. Review network, data and permissions, then add it with a note. $followFr12',
     ];
 
+/// FEAT-018 FR-7: packages that write or carry over image metadata, never allowed in the runtime
+/// closure. Each reason was checked against the package's pub.dev description on 2026-11-29.
+const metadataWriterPackages = <String, String>{
+  'native_exif': 'pub.dev: "read and write exif data of images" (ExifInterface.setAttribute on Android)',
+  'exif_kit': 'pub.dev: "Read and write EXIF (GPS, orientation, dates ...)" via androidx ExifInterface',
+  'exif': 'pub.dev: "Decode Exif metadata"; a reader only, banned by FR-10 (no metadata value is read)',
+  'flutter_exif_rotation': 'pub.dev: fixes orientation by rewriting the picked file in place, outside our pixel-only encoders',
+  'flutter_image_compress': 'its compress calls take keepExif, which copies the source EXIF into the output',
+  'image_picker': 'resized picks are re-encoded natively with the source EXIF copied over (Android ExifDataCopier)',
+};
+
+List<String> metadataWriterProblems(Set<String> runtime) => [
+      for (final name in metadataWriterPackages.keys.where(runtime.contains).toList()..sort())
+        'Metadata writer $name found at pubspec.yaml. Follow FEAT-016 FR-12 and FEAT-018.',
+    ];
+
 Map<String, Object?> _graph({String rootVersion = '1.0.0', String extraVersion = '1.0.0'}) => {
       'root': 'app',
       'packages': [
@@ -82,6 +98,25 @@ void main() {
     expect(all, contains('analyzer'));
     expect(runtime, isNot(contains('analyzer')));
     expect(runtime, isNot(contains('build_runner')));
+  });
+
+  test('no metadata-writer package in the runtime closure or the reviewed list (FEAT-018 FR-7)', () async {
+    final r = await Process.run('dart', ['pub', 'deps', '--json'], runInShell: true);
+    expect(r.exitCode, 0, reason: '${r.stderr}');
+    final runtime = runtimePackages(jsonDecode(r.stdout as String) as Map<String, Object?>);
+    expect(runtime.length, greaterThan(20), reason: 'fail closed');
+    expect(metadataWriterProblems(runtime), isEmpty);
+    final reviewed = reviewedNames(File(reviewedPath).readAsLinesSync(), []);
+    expect(reviewed.intersection(metadataWriterPackages.keys.toSet()), isEmpty);
+  });
+
+  test('self-test: a deny-listed package fails with the FR-7 message; each entry has a reason', () {
+    expect(metadataWriterProblems({'a', 'native_exif'}),
+        ['Metadata writer native_exif found at pubspec.yaml. Follow FEAT-016 FR-12 and FEAT-018.']);
+    expect(metadataWriterProblems(runtimePackages(_graph())), isEmpty);
+    for (final MapEntry(:key, :value) in metadataWriterPackages.entries) {
+      expect(value.trim(), isNotEmpty, reason: key);
+    }
   });
 
   test('self-test: an unlisted runtime package fails with its name and the FR-12 pointer (AC-4.3, AC-4.4)', () {
