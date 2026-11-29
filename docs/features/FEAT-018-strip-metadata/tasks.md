@@ -41,7 +41,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 - **Scope:** `docs/features/FEAT-016-on-device-privacy/prd.md` only: FR-3 cap 150 → 160; minor version bump 1.1 → 1.2 (the PRD is `Implemented` today); `updated: 2026-11-28`; status `Under Discussion`; one Change log line ("FR-3 cap 160 for FEAT-018 FR-11, tech OQ-T1 decided 2026-11-28"). No test, code or `claims.md` change here (the test constant moves in T08). Committed locally, pushed with P1.
 - **Done when:** `git diff` shows only that file, with exactly those five edits; status reads `Under Discussion`; the Product Owner is told that `/approve FEAT-016` (G0) is needed before T08.
 
-### - [ ] FEAT-018-T02 — `check_output.dart`: allow-list parsers, signature and canary scan, FR-12 CLI
+### - [x] FEAT-018-T02 — `check_output.dart`: allow-list parsers, signature and canary scan, FR-12 CLI
 - **Implements:** FR-1, FR-2, FR-3 (signatures, canary list), FR-4, FR-12, NFR-3, NFR-8 · **ADRs:** ADR-002
 - **Depends on:** —
 - **Size:** M (0.5 d)
