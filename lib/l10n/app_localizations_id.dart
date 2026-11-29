@@ -519,7 +519,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyFileDetails =>
-      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+      'File yang disimpan ExactSize tidak menyertakan data berikut dari foto asli Anda: lokasi saat foto diambil, model kamera, serta tanggal dan waktu pengambilan.';
 
   @override
   String get privacyOutsideTitle => 'Aplikasi lain di ponsel Anda';

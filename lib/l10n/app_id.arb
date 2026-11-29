@@ -127,6 +127,7 @@
   "privacyKept": "ExactSize menyimpan salinan sementara hanya selama Anda bekerja. Salinan ini dihapus saat Anda selesai, atau saat aplikasi dibuka kembali. Log ExactSize hanya berisi kode status singkat, tidak pernah foto Anda.",
   "privacyCopiesTitle": "Saat Anda menyimpan atau membagikan",
   "privacyCopies": "Jika Anda menyimpan, salinan disimpan ke galeri Anda atau folder yang Anda pilih. Jika Anda membagikan, aplikasi yang Anda pilih menerima salinan. Setelah itu, salinan tersebut milik Anda, dan ExactSize tidak lagi mengendalikannya.",
+  "privacyFileDetails": "File yang disimpan ExactSize tidak menyertakan data berikut dari foto asli Anda: lokasi saat foto diambil, model kamera, serta tanggal dan waktu pengambilan.",
   "privacyOutsideTitle": "Aplikasi lain di ponsel Anda",
   "privacyOutside": "Galeri, keyboard, dan aplikasi tempat Anda berbagi mengikuti kebijakan privasinya masing-masing. Beberapa di antaranya dapat mencadangkan atau mengirim file.",
   "privacyReadsTitle": "Apa yang dibaca ExactSize",

@@ -516,7 +516,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyFileDetails =>
-      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+      'لا يتضمن الملف الذي يحفظه ExactSize البيانات التالية من صورتك الأصلية: الموقع الجغرافي لالتقاط الصورة، وطراز الكاميرا، وتاريخ الالتقاط ووقته.';
 
   @override
   String get privacyOutsideTitle => 'التطبيقات الأخرى على هاتفك';

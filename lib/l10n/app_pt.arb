@@ -127,6 +127,7 @@
   "privacyKept": "O ExactSize guarda cópias temporárias só enquanto você trabalha. Elas são excluídas quando você termina ou na próxima vez que o app for aberto. Os registros contêm apenas códigos de status curtos, nunca sua foto.",
   "privacyCopiesTitle": "Ao salvar ou compartilhar",
   "privacyCopies": "Ao salvar, uma cópia vai para sua galeria ou para uma pasta que você escolher. Ao compartilhar, o app que você escolher recebe uma cópia. A partir daí, essa cópia é sua, e o ExactSize não tem controle sobre ela.",
+  "privacyFileDetails": "O arquivo que o ExactSize salva não inclui estes dados da sua foto original: localização, modelo da câmera, data e hora em que ela foi tirada.",
   "privacyOutsideTitle": "Outros apps do seu celular",
   "privacyOutside": "Sua galeria, seu teclado e os apps com que você compartilha seguem as próprias regras de privacidade. Alguns deles podem fazer backup ou enviar arquivos.",
   "privacyReadsTitle": "O que o ExactSize lê",
