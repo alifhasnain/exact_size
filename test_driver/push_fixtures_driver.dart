@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:integration_test/integration_test_driver.dart';
 
+import '../tool/metadata/check_output.dart';
+
 /// FEAT-002-T04 driver: copies decoder fixtures into the app's private files
 /// folder (`files/fixtures/`) with `adb` + `run-as` (debug and profile builds
 /// are debuggable), then hands over to the normal integration driver. The test
@@ -39,7 +41,18 @@ Future<void> main() async {
     "run-as $_package sh -c 'rm -rf files/fixtures && mkdir -p files/fixtures && cp $_tmp/* files/fixtures/ && touch files/fixtures/.ready'",
   ]);
   await adb(['shell', 'rm -rf $_tmp']);
-  await integrationDriver(responseDataCallback: _saveScreenshots);
+  await adb(['logcat', '-c']); // FEAT-018 FR-10: scan only this run's log
+  await integrationDriver(responseDataCallback: (data) async {
+    final log = await Process.run('adb', [if (device != null) ...['-s', device], 'logcat', '-d'], stdoutEncoding: null);
+    final hits = canaryHits(log.stdout as List<int>);
+    if (log.exitCode != 0 || hits.isNotEmpty) {
+      // IDs only; never the log line or the token.
+      stderr.writeln('FEAT-018 FR-10 logcat scan failed: ${log.exitCode != 0 ? 'logcat unreadable' : hits.map((h) => h.name).join(', ')}');
+      exit(1);
+    }
+    stdout.writeln('FEAT-018 FR-10 logcat scan: 0 canary hits');
+    await _saveScreenshots(data);
+  });
 }
 
 /// Writes screenshots taken with `binding.takeScreenshot` to
