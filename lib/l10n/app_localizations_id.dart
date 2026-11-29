@@ -518,6 +518,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Jika Anda menyimpan, salinan disimpan ke galeri Anda atau folder yang Anda pilih. Jika Anda membagikan, aplikasi yang Anda pilih menerima salinan. Setelah itu, salinan tersebut milik Anda, dan ExactSize tidak lagi mengendalikannya.';
 
   @override
+  String get privacyFileDetails =>
+      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+
+  @override
   String get privacyOutsideTitle => 'Aplikasi lain di ponsel Anda';
 
   @override

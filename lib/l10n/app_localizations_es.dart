@@ -514,6 +514,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al guardar, se crea una copia en tu galería o en la carpeta que elijas. Al compartir, la app que elijas recibe una copia. A partir de ese momento, esa copia es tuya y ExactSize ya no la controla.';
 
   @override
+  String get privacyFileDetails =>
+      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+
+  @override
   String get privacyOutsideTitle => 'Otras apps de tu celular';
 
   @override

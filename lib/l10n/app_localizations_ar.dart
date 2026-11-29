@@ -515,6 +515,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند الحفظ، توضع نسخة في معرضك أو في مجلد تختاره. وعند المشاركة، يحصل التطبيق الذي تختاره على نسخة. ومن تلك اللحظة، تصبح النسخة لك، ولا يتحكم فيها ExactSize.';
 
   @override
+  String get privacyFileDetails =>
+      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+
+  @override
   String get privacyOutsideTitle => 'التطبيقات الأخرى على هاتفك';
 
   @override

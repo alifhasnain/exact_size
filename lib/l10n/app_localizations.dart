@@ -874,6 +874,12 @@ abstract class AppLocalizations {
   /// **'Save puts a copy in your gallery or a folder you pick. Share gives a copy to the app you choose. From then on, that copy is yours, and ExactSize does not control it.'**
   String get privacyCopies;
 
+  /// FEAT-018 FR-11. C11. One plain sentence about the saved file only; never 'anonymous', 'no metadata' or the original photo. Shown after privacyCopies in part (d).
+  ///
+  /// In en, this message translates to:
+  /// **'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.'**
+  String get privacyFileDetails;
+
   /// FEAT-016 FR-3 part (e) heading. Register: C9.
   ///
   /// In en, this message translates to:

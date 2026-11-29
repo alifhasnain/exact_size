@@ -538,6 +538,8 @@
   "@privacyCopiesTitle": {"description": "FEAT-016 FR-3 part (d) heading. Register: C8."},
   "privacyCopies": "Save puts a copy in your gallery or a folder you pick. Share gives a copy to the app you choose. From then on, that copy is yours, and ExactSize does not control it.",
   "@privacyCopies": {"description": "FEAT-016 FR-3 part (d). Register: C8. Must agree with exportPrivacy."},
+  "privacyFileDetails": "The file ExactSize saves does not carry your original photo's location, camera model or time taken.",
+  "@privacyFileDetails": {"description": "FEAT-018 FR-11. C11. One plain sentence about the saved file only; never 'anonymous', 'no metadata' or the original photo. Shown after privacyCopies in part (d)."},
   "privacyOutsideTitle": "Other apps on your phone",
   "@privacyOutsideTitle": {"description": "FEAT-016 FR-3 part (e) heading. Register: C9."},
   "privacyOutside": "Your gallery, keyboard and the apps you share with follow their own privacy rules. Some of them may back up or send files.",

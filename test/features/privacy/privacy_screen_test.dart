@@ -109,7 +109,8 @@ void main() {
       l.privacyOutsideTitle,
       l.privacyReadsTitle,
     ];
-    final bodies = [l.privacyOnPhone, l.privacyOffline, l.privacyKept, l.privacyCopies, l.privacyOutside, l.privacyReads];
+    final bodies = [l.privacyOnPhone, l.privacyOffline, l.privacyKept, '${l.privacyCopies} ${l.privacyFileDetails}',
+        l.privacyOutside, l.privacyReads];
     for (final h in headings) {
       expect(tester.getSemantics(find.text(h)).flagsCollection.isHeader, isTrue, reason: h);
     }

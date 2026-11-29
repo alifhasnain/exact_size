@@ -520,6 +520,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'सेव करने पर एक कॉपी आपकी गैलरी में या आपके चुने हुए फ़ोल्डर में जाती है। शेयर करने पर एक कॉपी आपके चुने हुए ऐप को मिलती है। उसके बाद वह कॉपी आपकी है, और ExactSize का उस पर कोई नियंत्रण नहीं रहता।';
 
   @override
+  String get privacyFileDetails =>
+      'The file ExactSize saves does not carry your original photo\'s location, camera model or time taken.';
+
+  @override
   String get privacyOutsideTitle => 'आपके फ़ोन के दूसरे ऐप';
 
   @override

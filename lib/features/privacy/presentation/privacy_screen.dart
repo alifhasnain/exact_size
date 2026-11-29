@@ -19,7 +19,7 @@ class PrivacyScreen extends StatelessWidget {
       (l.privacyOnPhoneTitle, l.privacyOnPhone), // (a) C1, C3
       (l.privacyOfflineTitle, l.privacyOffline), // (b) C2
       (l.privacyKeptTitle, l.privacyKept), // (c) C4, C5
-      (l.privacyCopiesTitle, l.privacyCopies), // (d) C8
+      (l.privacyCopiesTitle, '${l.privacyCopies} ${l.privacyFileDetails}'), // (d) C8, C11 (FEAT-018 FR-11)
       (l.privacyOutsideTitle, l.privacyOutside), // (e) C9
       (l.privacyReadsTitle, l.privacyReads), // (f) C10
     ];
