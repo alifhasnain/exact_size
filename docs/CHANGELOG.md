@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-018-T10: C11 claim and release checklist line; FR-12 PASS on release-build exports; G-final accepted, P3 pushed (CI green)
 - FEAT-018-T09: privacyFileDetails translated (es, pt, hi, id, ar), AI-reviewed only (no native speaker)
 - FEAT-018-T08: English privacyFileDetails sentence in explainer part (d), cap 160, C11 rule and banned phrases in privacy_copy_test (translations pending T09)
 - FEAT-018-T07: Share-in metadata row with logcat scan; gate G2 passed, P2 pushed (CI green, HEIC run on API 28)

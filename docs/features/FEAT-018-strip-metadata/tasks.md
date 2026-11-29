@@ -97,7 +97,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 - **Scope:** hand-off: the Product Owner types `/l10n-translate <lang>` for es (es-419), pt (pt-BR), hi, id, ar (MSA, Western digits), one language at a time, vendored `localize-*` skills only. Reviewer brief (tech section 6): keeps "the file ExactSize saves", not the original; "location" never becomes "GPS"; no "anonymous", "no metadata", "untraceable" or "changed the original". Only app strings go to the model. Status `AI-reviewed only`. One commit with all six ARBs closes the T08 red.
 - **Done when:** the key is in all six ARBs; `untranslated_messages.json` has no `privacyFileDetails`; `docs/l10n/ai-review-log.md` has one entry per language marked `AI-reviewed only`; `privacy_copy_test.dart` passes in full (six-locale presence, banned phrases, cap); `flutter test` green locally.
 
-### - [ ] FEAT-018-T10 — C11 claim, release checklist, G-final checks — gate G-final, push P3
+### - [x] FEAT-018-T10 — C11 claim, release checklist, G-final checks — gate G-final, push P3
 - **Implements:** FR-6 (gallery), FR-11 (register), FR-12 (release run), NFR-1, NFR-5, NFR-7, AC-1.3 (gallery half), AC-1.4 (saved side), AC-6.1, AC-6.3 · **ADRs:** —
 - **Depends on:** T09
 - **Size:** S (0.2 d)
@@ -199,6 +199,7 @@ _Filled in by T03 to T10 (date, device or CI run, result). Synthetic fixtures an
 | 2026-11-29 | T10 | 200% screenshot: debug build, English, font scale 1.0 noted, set to 2.0, restored to 1.0; part (d) shows both sentences in full, nothing clipped; `build/feat018_gfinal/explainer_part_d_200pct.png` (not committed). Accepted by the Product Owner 2026-11-30 | Emulator API 36.1 | Pass |
 | 2026-11-29 | T10 | C11 row, Location note and FR-12 checklist line in `claims.md` 0.4; NFR-1 diff `0b9258d..HEAD -- lib android pubspec.yaml pubspec.lock` shows only `privacy_screen.dart` (1 line) and `lib/l10n/` | Repo | Pass |
 | 2026-11-30 | G-final | Product Owner accepted the 200% screenshot and the Open items (1-4 resolved; 5 stays a standing re-run rule). Local `flutter analyze` clean, `flutter test` 894 passed; **P3** pushed | Product Owner; CI (see next row) | Accepted |
+| 2026-11-30 | P3 | CI build, tree shaking and API 28 emulator jobs green, no re-run | CI run 46294397966 | Pass |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-002 and ADR-004 before starting a task.
