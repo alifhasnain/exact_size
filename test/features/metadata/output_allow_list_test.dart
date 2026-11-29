@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../tool/metadata/check_output.dart';
@@ -191,6 +192,57 @@ void main() {
       final out2 = StringBuffer();
       expect(runCheck(['${dir.path}/missing.jpg'], out2), 2);
       expect(out2.toString(), 'FAIL unreadable\n');
+    });
+  });
+
+  group('T03 seeded fixtures (FR-3 sources, NFR-8)', () {
+    const dir = 'test_support/crop_fixtures';
+    const jpegIds = ['GPS_AREA', 'GPS_METHOD', 'MAKE', 'MODEL', 'BODY_SERIAL', 'LENS_SERIAL', 'OWNER', 'ARTIST',
+        'COPYRIGHT', 'MAKER_NOTE', 'UNIQUE_ID', 'CAPTURE_TIME', 'XMP', 'IPTC', 'THUMB_COM'];
+    // Mirrors META_EXPECT in tool/gen_crop_fixtures.py.
+    final expected = <String, List<String>>{
+      'meta_camera.jpg': jpegIds,
+      'meta_trailer.jpg': [...jpegIds, 'TRAILER'],
+      'meta_text.png': ['PNG_TEXT', 'PNG_ZTXT', 'PNG_ITXT', 'PNG_EXIF_MAKE', 'CAPTURE_TIME'],
+      'meta_camera.heic': jpegIds.where((id) => id != 'IPTC').toList(),
+    };
+
+    /// File bytes plus the inflated payload of every zTXt chunk.
+    List<int> searchable(String name) {
+      final b = File('$dir/$name').readAsBytesSync();
+      final out = <int>[...b];
+      if (!name.endsWith('.png')) return out;
+      for (var pos = 8; pos + 12 <= b.length;) {
+        final len = ByteData.sublistView(b, pos, pos + 4).getUint32(0);
+        if (String.fromCharCodes(b.sublist(pos + 4, pos + 8)) == 'zTXt') {
+          final data = b.sublist(pos + 8, pos + 8 + len);
+          out.addAll(zlib.decode(data.sublist(data.indexOf(0) + 2)));
+        }
+        pos += 12 + len;
+      }
+      return out;
+    }
+
+    test('every canary ID is seeded in at least one fixture', () {
+      expect(expected.values.expand((ids) => ids).toSet(), containsAll(canaries.keys));
+      expect(canaries.keys, containsAll(expected.values.expand((ids) => ids).toSet()));
+    });
+
+    for (final MapEntry(key: name, value: ids) in expected.entries) {
+      test('$name exists and carries each of its canaries', () {
+        expect(File('$dir/$name').existsSync(), isTrue, reason: 'missing fixture');
+        final hits = canaryHits(searchable(name)).map((p) => p.name).toSet();
+        expect(hits, containsAll(ids));
+      });
+    }
+
+    test('manifest SHA-256 matches each meta_* file', () {
+      final manifest = File('$dir/MANIFEST.md').readAsStringSync();
+      for (final name in expected.keys) {
+        final hash = sha256.convert(File('$dir/$name').readAsBytesSync()).toString();
+        expect(manifest, contains('| `$name` |'), reason: name);
+        expect(manifest, contains('`$hash`'), reason: name);
+      }
     });
   });
 

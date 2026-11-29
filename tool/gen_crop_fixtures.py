@@ -143,9 +143,184 @@ def png_header_only(width, height):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IEND", b"")
 
 
+# FEAT-018: seeded metadata sources. One ASCII canary per field; the Dart list in
+# tool/metadata/check_output.dart must match (the host test checks each is present).
+CANARIES = {
+    "GPS_AREA": "[CANARY-GPS-AREA]", "GPS_METHOD": "[CANARY-GPS-METHOD]",
+    "MAKE": "[CANARY-MAKE]", "MODEL": "[CANARY-MODEL]",
+    "BODY_SERIAL": "[CANARY-BODY-SERIAL]", "LENS_SERIAL": "[CANARY-LENS-SERIAL]",
+    "OWNER": "[CANARY-OWNER]", "ARTIST": "[CANARY-ARTIST]", "COPYRIGHT": "[CANARY-COPYRIGHT]",
+    "MAKER_NOTE": "[CANARY-MAKER-NOTE]", "UNIQUE_ID": "[CANARY-UNIQUE-ID]",
+    "CAPTURE_TIME": "1901:02:03 04:05:06",  # valid EXIF time format, so ExifInterface still parses
+    "XMP": "[CANARY-XMP]", "IPTC": "[CANARY-IPTC]", "THUMB_COM": "[CANARY-THUMB-COM]",
+    "TRAILER": "[CANARY-TRAILER]", "PNG_TEXT": "[CANARY-PNG-TEXT]", "PNG_ZTXT": "[CANARY-PNG-ZTXT]",
+    "PNG_ITXT": "[CANARY-PNG-ITXT]", "PNG_EXIF_MAKE": "[CANARY-PNG-EXIF-MAKE]",
+}
+C = {k: v.encode("ascii") for k, v in CANARIES.items()}
+JPEG_CANARIES = ["GPS_AREA", "GPS_METHOD", "MAKE", "MODEL", "BODY_SERIAL", "LENS_SERIAL", "OWNER",
+                 "ARTIST", "COPYRIGHT", "MAKER_NOTE", "UNIQUE_ID", "CAPTURE_TIME", "XMP", "IPTC", "THUMB_COM"]
+META_EXPECT = {  # fixture -> canary IDs it must carry (PNG_ZTXT is checked inflated)
+    "meta_camera.jpg": JPEG_CANARIES,
+    "meta_trailer.jpg": JPEG_CANARIES + ["TRAILER"],
+    "meta_text.png": ["PNG_TEXT", "PNG_ZTXT", "PNG_ITXT", "PNG_EXIF_MAKE", "CAPTURE_TIME"],
+    "meta_camera.heic": [k for k in JPEG_CANARIES if k != "IPTC"],
+}
+ASCII, SHORT, LONG, RATIONAL, UNDEFINED, BYTE = 2, 3, 4, 5, 7, 1
+
+
+def tiff(ifds):
+    """Big-endian TIFF from a list of IFDs, each a list of (tag, type, count, value bytes).
+    A value of ("ifd", i) is a LONG pointer to IFD i; ("blob", data) appends data at the end
+    and is a LONG pointer to it. IFD 0 links to the IFD named by "next" (index) if given."""
+    def size(entries):
+        out = 2 + 12 * len(entries) + 4
+        return out + sum(len(v) + len(v) % 2 for _, _, _, v in entries if isinstance(v, bytes) and len(v) > 4)
+    starts, at = [], 8
+    for entries, _ in ifds:
+        starts.append(at)
+        at += size(entries)
+    blobs, blob_at = [], at
+    def ptr(v):
+        nonlocal blob_at
+        if v[0] == "ifd":
+            return starts[v[1]]
+        blobs.append(v[1]); off = blob_at; blob_at += len(v[1]) + len(v[1]) % 2
+        return off
+    out = b"MM\x00\x2a" + struct.pack(">I", 8)
+    for (entries, nxt), start in zip(ifds, starts):
+        head, data = struct.pack(">H", len(entries)), b""
+        data_at = start + 2 + 12 * len(entries) + 4
+        for tag, typ, count, v in sorted(entries, key=lambda e: e[0]):
+            if isinstance(v, tuple):
+                v = struct.pack(">I", ptr(v))
+            if len(v) > 4:
+                head += struct.pack(">HHII", tag, typ, count, data_at + len(data))
+                data += v + b"\x00" * (len(v) % 2)
+            else:
+                head += struct.pack(">HHI", tag, typ, count) + v.ljust(4, b"\x00")
+        out += head + struct.pack(">I", starts[nxt] if nxt is not None else 0) + data
+    assert len(out) == at
+    for b in blobs:
+        out += b + b"\x00" * (len(b) % 2)
+    return out
+
+
+def asc(s):
+    s = s if isinstance(s, bytes) else s.encode("ascii")
+    return (ASCII, len(s) + 1, s + b"\x00")
+
+
+def undef_text(token):
+    v = b"ASCII\x00\x00\x00" + token
+    return (UNDEFINED, len(v), v)
+
+
+def e(tag, spec):
+    return (tag,) + spec
+
+
+def camera_exif(thumb):
+    """APP1 payload: IFD0, Exif IFD, GPS IFD at [GPS-PLACEHOLDER] = 0/1, IFD1 with a thumbnail."""
+    zero3 = struct.pack(">6I", 0, 1, 0, 1, 0, 1)
+    ifd0 = [e(0x010F, asc(C["MAKE"])), e(0x0110, asc(C["MODEL"])), (0x0112, SHORT, 1, struct.pack(">H", 1)),
+            e(0x0132, asc(C["CAPTURE_TIME"])), e(0x013B, asc(C["ARTIST"])), e(0x8298, asc(C["COPYRIGHT"])),
+            (0x8769, LONG, 1, ("ifd", 1)), (0x8825, LONG, 1, ("ifd", 2))]
+    exif = [e(0x9003, asc(C["CAPTURE_TIME"])), e(0x9011, asc("+00:00")),
+            (0x927C, UNDEFINED, len(C["MAKER_NOTE"]), C["MAKER_NOTE"]),
+            e(0xA420, asc(C["UNIQUE_ID"])), e(0xA430, asc(C["OWNER"])),
+            e(0xA431, asc(C["BODY_SERIAL"])), e(0xA435, asc(C["LENS_SERIAL"]))]
+    gps = [(0x0000, BYTE, 4, bytes([2, 3, 0, 0])), e(0x0001, asc("N")), (0x0002, RATIONAL, 3, zero3),
+           e(0x0003, asc("E")), (0x0004, RATIONAL, 3, zero3),
+           e(0x001B, undef_text(C["GPS_METHOD"])), e(0x001C, undef_text(C["GPS_AREA"]))]
+    ifd1 = [(0x0103, SHORT, 1, struct.pack(">H", 6)), (0x0201, LONG, 1, ("blob", thumb)),
+            (0x0202, LONG, 1, struct.pack(">I", len(thumb)))]
+    return b"Exif\x00\x00" + tiff([(ifd0, 3), (exif, None), (gps, None), (ifd1, None)])
+
+
+def xmp_packet(token):
+    return (b'<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">'
+            b'<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description '
+            b'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>' + token +
+            b'</dc:creator></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>')
+
+
+def srgb_icc():
+    from PIL import ImageCms
+    icc = bytearray(ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes())
+    icc[24:36] = bytes(12)  # creation time: zeroed so the fixture is byte-stable
+    return bytes(icc)
+
+
+def jpeg_seg(marker, payload):
+    return bytes([0xFF, marker]) + struct.pack(">H", len(payload) + 2) + payload
+
+
+def after_app0(jpg, segments):
+    assert jpg[:4] == b"\xff\xd8\xff\xe0"
+    at = 4 + struct.unpack(">H", jpg[4:6])[0]
+    return jpg[:at] + segments + jpg[at:]
+
+
+def png_chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+
+def meta_set(up):
+    """FEAT-018 seeded sources (tech section 5). Returns name -> (bytes, purpose), XMP-in-HEIC note."""
+    thumb_im = Image.new("RGB", (16, 16), (40, 70, 220))  # different pixels from the main image
+    thumb = jpeg(thumb_im, comment=C["THUMB_COM"])
+    exif = camera_exif(thumb)
+    iptc = b"\x1c\x02\x50" + struct.pack(">H", len(C["IPTC"])) + C["IPTC"]  # 2:80 By-line
+    irb = b"8BIM" + struct.pack(">H", 0x0404) + b"\x00\x00" + struct.pack(">I", len(iptc)) + iptc + b"\x00" * (len(iptc) % 2)
+    icc = srgb_icc()
+    segs = (jpeg_seg(0xE1, exif) + jpeg_seg(0xE1, b"http://ns.adobe.com/xap/1.0/\x00" + xmp_packet(C["XMP"]))
+            + jpeg_seg(0xE2, b"ICC_PROFILE\x00\x01\x01" + icc) + jpeg_seg(0xED, b"Photoshop 3.0\x00" + irb))
+    camera = after_app0(jpeg(up), segs)
+    files = {"meta_camera.jpg": (camera, "FEAT-018: EXIF (IFD0, Exif, GPS at 0/1, IFD1 thumbnail), XMP, ICC, IPTC; one canary per field")}
+
+    mpf = b"MPF\x00" + tiff([([(0xB000, UNDEFINED, 4, b"0100"), (0xB001, LONG, 1, struct.pack(">I", 1)),
+                              (0xB002, UNDEFINED, 16, struct.pack(">IIIHH", 0x030000, 0, 0, 0, 0))], None)])
+    trailer = after_app0(camera, jpeg_seg(0xE2, mpf)) + jpeg(thumb_im) + b"\x00" + C["TRAILER"]
+    files["meta_trailer.jpg"] = (trailer, "FEAT-018: meta_camera plus APP2 MPF stub, then a second JPEG and a canary after EOI (motion-photo stand-in)")
+
+    info = PngImagePlugin.PngInfo()
+    info.add_text("Comment", CANARIES["PNG_TEXT"])
+    info.add_text("Description", CANARIES["PNG_ZTXT"], zip=True)
+    info.add_itxt("XML:com.adobe.xmp", xmp_packet(C["PNG_ITXT"]).decode("ascii"))
+    png_exif = b"Exif\x00\x00" + tiff([([e(0x010F, asc(C["PNG_EXIF_MAKE"])), e(0x0132, asc(C["CAPTURE_TIME"]))], None)])
+    raw = png(up, pnginfo=info, exif=png_exif, icc_profile=icc)
+    time_chunk = png_chunk(b"tIME", struct.pack(">HBBBBB", 1901, 2, 3, 4, 5, 6))
+    files["meta_text.png"] = (raw[:33] + time_chunk + raw[33:], "FEAT-018: PNG with tEXt, zTXt, iTXt (XMP), eXIf, iCCP, tIME; one canary per chunk")
+
+    note = "Exif and XMP"
+    try:
+        heif = heic(up, exif=exif, xmp=xmp_packet(C["XMP"]))
+    except (TypeError, ValueError):
+        heif, note = heic(up, exif=exif), "Exif only (pillow-heif rejected xmp=; XMP-in-HEIC row N/A)"
+        META_EXPECT["meta_camera.heic"].remove("XMP")
+    files["meta_camera.heic"] = (heif, f"FEAT-018: HEIC with the meta_camera {note}")
+    return files
+
+
+def meta_self_check(files):
+    """Every canary present in its fixture; Pillow (pillow-heif for HEIC) reads each back."""
+    for name, ids in META_EXPECT.items():
+        data = files[name][0]
+        if name.endswith(".heic"):
+            im = pillow_heif.open_heif(io.BytesIO(data)).to_pillow()
+        else:
+            im = Image.open(io.BytesIO(data))
+            im.load()
+        assert im.size == (120, 80), f"{name} size"
+        for k in ids:
+            found = C[k] in data or (k == "PNG_ZTXT" and im.text.get("Description") == CANARIES[k])
+            assert found, f"{name} lacks canary {k}"
+
+
 def small_set():
     files = {}  # name -> (bytes, purpose)
     up = arrow_pattern()
+    files.update(meta_set(up))
 
     # Orientation 1–8: JPEG with EXIF; HEIC three ways.
     for n in range(1, 9):
@@ -230,6 +405,7 @@ def self_check(files):
 def write_small():
     files = small_set()
     self_check(files)
+    meta_self_check(files)
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.iterdir():
         if old.name != "MANIFEST.md":

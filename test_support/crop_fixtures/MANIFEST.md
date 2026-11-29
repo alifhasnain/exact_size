@@ -31,6 +31,10 @@ is used. 12 MP takes about 10 s and 50 MP about 1 min on the dev PC.
 | `depth16.png` | 16-bit grayscale PNG | 201 | `56dcf3c862094a9d9812d8ae0a1a8c2e8de27e8d0c31a7bd8fb03b948957d7e1` |
 | `display_p3.png` | PNG tagged Display P3 (cHRM/gAMA) | 439 | `46f7f30edb4f5e22b812deb990c40307c9a1f8a65ea65e44695d6fa949043514` |
 | `gray.png` | 8-bit grayscale PNG | 260 | `cfe44e1f2e32d7de542da62e2f6a1b7c3df353507180bb392ce9a20d390370aa` |
+| `meta_camera.heic` | FEAT-018: HEIC with the meta_camera Exif and XMP | 3536 | `2cdc81279ac692114665f33114c8f77564fb42cca1516a8458b119df95ecd32f` |
+| `meta_camera.jpg` | FEAT-018: EXIF (IFD0, Exif, GPS at 0/1, IFD1 thumbnail), XMP, ICC, IPTC; one canary per field | 4463 | `7fcdc2ab26688956179d397179b167cd1bf4b49a0cfde8060d2896b0b7862a4d` |
+| `meta_text.png` | FEAT-018: PNG with tEXt, zTXt, iTXt (XMP), eXIf, iCCP, tIME; one canary per chunk | 1305 | `f47a0f3fc6de9c6d7036887161bdef4414f5c64cce6c0fd13071c8c9d270c3a4` |
+| `meta_trailer.jpg` | FEAT-018: meta_camera plus APP2 MPF stub, then a second JPEG and a canary after EOI (motion-photo stand-in) | 5188 | `527e855bd37728632177bfc909b7198d4358028d389ad09cd687dfc050c14495` |
 | `not_an_image.jpg` | Text file with a .jpg name | 52 | `8751c3fcb0e7b85ca86993a55bcb054e4e6695d9e91ce3357f5963d78a37e967` |
 | `orient_0_exif.jpg` | EXIF orientation 0 (invalid); treat as 1 | 2190 | `c47fdcc6218ad9e326b80780b0a8645a8555b99da2aa22298c45177cb6961d57` |
 | `orient_1.heic` | HEIC, no transform | 1775 | `666f18b686e569d90ad71cdd99ea2b4471bf0d8ae5e84feee8670df8695219c4` |

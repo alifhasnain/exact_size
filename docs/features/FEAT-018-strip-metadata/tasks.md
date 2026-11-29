@@ -48,7 +48,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 - **Scope:** `tool/metadata/check_output.dart` (tech section 4: `Problem`, `checkJpeg`, `checkPng`, `checkFile`, `signatureHits`, `canaryHits`, `canaries`, `main`); `test/features/metadata/output_allow_list_test.dart` with the parser and CLI self-tests only (planted byte buffers built in the test).
 - **Done when:** `flutter test test/features/metadata/output_allow_list_test.dart` passes with: each planted case of tech section 8 row FR-1/FR-2/FR-4 (APP1, APP2, APP13, APP14, non-0x20 COM, DRI, RST, bytes after EOI, 1×1 JFIF thumbnail, APP0 length 18; PNG `tEXt` … `iDOT`, two `pHYs`, `pHYs` after IDAT, data after IEND) gives exactly one Problem with the PRD section 8 rule and name (AC-5.3); a minimal valid JPEG and PNG give none; empty, unknown-magic and truncated input each give one Problem (NFR-8, AC-5.4); `main` exits 0 / 1 / 2 on a pass, a fail and an empty file, and its stdout holds no path, payload or canary token; the file imports only `dart:io` and `dart:typed_data` (NFR-3). `flutter analyze` clean.
 
-### - [ ] FEAT-018-T03 — Seeded synthetic fixtures and the canary-presence test
+### - [x] FEAT-018-T03 — Seeded synthetic fixtures and the canary-presence test
 - **Implements:** FR-3 (sources), FR-6 (fixtures), NFR-6, NFR-8, AC-1.1, AC-1.2, AC-2.2, AC-2.4 (inputs) · **ADRs:** ADR-004
 - **Depends on:** T02 (Dart canary list)
 - **Size:** M (0.5 d)
@@ -188,6 +188,7 @@ _Filled in by T03 to T10 (date, device or CI run, result). Synthetic fixtures an
 
 | Date | Task | Check | Device / run | Result |
 |---|---|---|---|---|
+| 2026-11-29 | T03 | Generator self-check (20 canaries present, Pillow/pillow-heif read back 120×80); two runs byte-identical; existing 56 hashes unchanged, 4 manifest rows added; pillow-heif 1.1.1 accepted `xmp=`, so the XMP-in-HEIC row runs (not N/A); host canary test passes and fails with `meta_text.png` removed | Dev PC, Pillow 11.3.0, pillow-heif 1.1.1 | Pass |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-002 and ADR-004 before starting a task.
