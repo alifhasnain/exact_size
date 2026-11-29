@@ -62,7 +62,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d; each task is o
 - **Scope:** `output_allow_list_test.dart` (every `goldenCases` output incl. padded and `dpi300`; DPI null / 200 / 300 via `TurboJpegEncoder`, `DartPngEncoder` and once via `CompressionRunner` with padding; two encodes byte-equal); `test/features/export/presentation/export_controller_test.dart` FR-9 test (tech section 8). No change to encoders, `ExportName` or `TempFiles`.
 - **Done when:** `flutter test test/features/metadata/ test/features/export/` passes with: every golden output passes `checkFile`; JPEG with DPI has the same length and differs only at offsets 13–17 (units 1, X = Y = DPI); PNG is +21 bytes with one `pHYs` after IHDR (units 1, ppu = round(DPI / 0.0254)), rest identical (AC-5.1); two encodes of the same pixels are byte-identical (NFR-2); saved and share-copy names match `ExportName.pattern`, temp name matches `^[0-9a-f]{32}\.(jpg|png)$`, none contains `[`, `_`, `SOURCE`, `PLACEHOLDER` or `IMG` (AC-4.1); the metadata test file's wall time is recorded in the Test record and is under 10 s (NFR-1).
 
-### - [ ] FEAT-018-T05 — FR-7 source guard (scan rules and package deny set) — gate G1, push P1
+### - [x] FEAT-018-T05 — FR-7 source guard (scan rules and package deny set) — gate G1, push P1
 - **Implements:** FR-7, AC-5.2, NFR-8 · **ADRs:** ADR-002
 - **Depends on:** T03, T04
 - **Size:** S (0.25 d)
@@ -190,6 +190,7 @@ _Filled in by T03 to T10 (date, device or CI run, result). Synthetic fixtures an
 |---|---|---|---|---|
 | 2026-11-29 | T03 | Generator self-check (20 canaries present, Pillow/pillow-heif read back 120×80); two runs byte-identical; existing 56 hashes unchanged, 4 manifest rows added; pillow-heif 1.1.1 accepted `xmp=`, so the XMP-in-HEIC row runs (not N/A); host canary test passes and fails with `meta_text.png` removed | Dev PC, Pillow 11.3.0, pillow-heif 1.1.1 | Pass |
 | 2026-11-29 | T04 | Every `goldenCases` output (incl. padded and `dpi300`, plus COM 4 B and 65,537 B) passes `checkFile`; FR-8 JPEG same length, only offsets 13-17 change; PNG +21 bytes, one `pHYs` after IHDR; runner with padding and DPI passes; NFR-2 two runs byte-identical; FR-9 names match patterns with no banned part. `output_allow_list_test.dart` wall time about 4 s in the runner (14 s with tool startup), under the 10 s NFR-1 budget | Dev PC host `flutter test` | Pass |
+| 2026-11-29 | T05 / G1 | FR-7 scan: 0 hits on the tree, 9 planted writer forms each one hit with the PRD message, read forms (`this.exif`, `exif: exif`, `ExifInterface.new$1`) no hit, `*.g.dart` skipped; deny set (6 entries, reasons checked on pub.dev 2026-11-29; `exif` is a reader, kept under FR-10; `exif_kit` added) absent from the runtime closure; local `flutter analyze` clean, `flutter test` 891 passed; fixture diff only `meta_*` and 4 manifest rows; **P1** pushed | CI run 46281804443 (build, tree shaking, API 28 emulator) | Pass |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-002 and ADR-004 before starting a task.
