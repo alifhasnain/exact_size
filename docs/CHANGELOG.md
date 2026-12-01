@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T12: probe time and memory measured on the API 36 phone and API 28 CI; P2 green (gate G2)
 - FEAT-015-T10: probe truth 19/19 and no JPEG below the floor, on host and the API 36 phone
 - FEAT-015-T02: render request lifted onto CropSession; two renders byte-identical on host, API 28 CI and the API 36 phone (gate G-D)
 - FEAT-015-T13: English strings for the failure screen, honest TOO_DEGRADED text, no '0 KB' when the size is unknown, banned-phrase test

@@ -179,7 +179,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - The chosen `qWarn` passes the T04 NFR-9 test and T07's notice tests.
   - Any change from 60 is noted in the Test record and in the P2 report to the Product Owner.
 
-### - [ ] FEAT-015-T12 — Probe timing, `probeTimeBox` tuning, memory at 2 MP and 24 MP — gate G2, push P2
+### - [x] FEAT-015-T12 — Probe timing, `probeTimeBox` tuning, memory at 2 MP and 24 MP — gate G2, push P2
 - **Implements:** NFR-1, NFR-2, FR-19, NFR-10, OQ-T2 · **ADRs:** ADR-003
 - **Depends on:** T11
 - **Size:** S (0.3 d)
@@ -388,6 +388,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T11 | `tool/qwarn_study.dart` on the FEAT-004-T26 set (4 photos, 4 signatures), marker = luma SSIM < 0.95 or more stroke parts than the original. Share marked, photo / signature: q40 50% / 100%; q45 to q55 50% / 50%; q60 to q90 50% / 0%; q95 and q100 0% / 0%. The two noisy photos stay under 0.95 SSIM up to q90 because of their own noise, so the photo column does not discriminate; signature strokes stop breaking at q60 | host | `qWarn` stays 60 (T04 NFR-9 and T07 notice tests pass). For PRD OQ-4: signature strokes break up at q55 and below, above the floor of 40; no per-kind floor in R1 |
 | 2026-12-01 | T13 | 18 English keys (plus the 2 notice keys from T07) with descriptions; banned-phrase test over the 20 FEAT-015 keys with a planted "will be accepted" caught and only `suggestJpegCaveat` allowed "accept"; `TOO_DEGRADED` ≠ `ABOVE_MAX`; null `closestBytes` never shows "0 KB"; FEAT-006 rounding (50.1 KB up, 19.5 KB down); NO_FIT narrow text; item caveats without numbers; the two notices show through `SpecCheckView` with no digit; full suite 935 tests | host | PASS. Other locales fall back to English and are listed in `untranslated_messages.json` until T18, so the presence test stays green |
 | 2026-12-01 | T02, T10, T12 | `crop_data_matrix` (47 tests) on the connected phone, API 36, in place of the API 36.1 emulator (Product Owner 2026-12-01: emulator stopped, use the device): `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled PASS; `truth:` 19/19, 19 exported, gate-no 5, misses 0; `probe-time:2mp` median 795 ms, p95 909 ms (target ≤ 3 s / ≤ 8 s); `probe-mem:2mp` peak RSS +33 MB (≤ 60 MB); `probe-mem:24mp` PNG_ABOVE_MAX, probe fits, peak RSS +244 MB (information only; no crash); FEAT-018 logcat scan 0 hits; test build removed after the run | physical phone, API 36 | PASS. `probeTimeBox` stays 8 s |
+| 2026-12-01 | T12, P2 | CI run 46703483880 (first try): build, analyze, test, tree shaking green; API 28 job green with `FEAT-015 determinism:` 5/5 PASS, `truth:` 19/19, gate misses 0, `probe-time:2mp` median 322 ms, p95 351 ms, `probe-mem:2mp` peak RSS +155 MB, `probe-mem:24mp` PNG_ABOVE_MAX, probe fits, +259 MB, no crash | CI API 28 | PASS (gate G2). Memory is above the PRD's 60 MB [Assumption] on API 28 (+155 MB, process RSS includes the PNG phase); information only per T12, reported to the Product Owner |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
