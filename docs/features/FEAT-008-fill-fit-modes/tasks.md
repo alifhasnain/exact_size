@@ -1,0 +1,459 @@
+---
+id: FEAT-008-TASKS
+title: Fill vs fit modes — Implementation Tasks
+status: Approved
+version: 1.0
+updated: 2026-12-01
+links: [FEAT-008, FEAT-008-TECH, FEAT-002, FEAT-004, FEAT-006, FEAT-011, FEAT-016, FEAT-018, FEAT-019, ROADMAP, ADR-001, ADR-003, ADR-004, ADR-005]
+---
+
+# FEAT-008 — Implementation Tasks
+
+Milestone: first update after launch, per PRD OQ-3 and tech OQ-T4 (both closed at their defaults). The roadmap still shows R1 Phase B until gate G-R passes. Work top to bottom, one task at a time.
+
+Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is one PR. Files, contracts and test names are in tech sections 2 to 8. Tasks point to those sections instead of repeating them.
+
+**Decisions used:** PRD 1.0: OQ-1 to OQ-12 at their defaults (white only, Fill default, per-image memory, option A three rows, confirmation under 25%, no Fit controls, no counter). Tech 1.0: OQ-T1 (Reset hidden in Fit), OQ-T2 (a Fit failure fails CI, with one `engineReview` per spec), OQ-T3 (the measured NFR-3 distance replaces 8 px if larger), OQ-T4 (out of R1), OQ-T5 (AC-3.2 = `CropMath.initial`), OQ-T6 (no ADR-003 edit), OQ-T7 (result outline alpha 0.5, Fill result goldens re-recorded). No new ADR. No new package, Gradle dependency, permission or network call.
+
+**Test devices and pushes:**
+- Local device runs use the emulator **Medium_Phone_API_36.1** (`-memory 2048`). Run `adb devices` first. Start the emulator only if none is listed, and never kill it (CLAUDE.md, Budget).
+- **API 28 runs only in CI**, through the existing `crop_data_matrix` and preset steps. `ci.yml` does not change.
+- **Four pushes only: P1 (G1, after T03), P2 (G2, after T09), P3 (G4, after T18), P4 (G-final, after T20).** Before each push, run `flutter analyze` and `flutter test` locally, and both must be green. Commits between pushes stay local.
+- **API 28 flake rule** (from FEAT-018): a failed CI integration job may be re-run once. If it fails again, stop and report to the Product Owner.
+- **Safety:** test images are synthetic only (generated gradients, noise and marked-edge sources, plus the existing `crop_fixtures`). Any form name is `[FORM_NAME]`, and any sensitive value is `[PLACEHOLDER]`. Never log, print or commit the mode, content rect, content share, percent or border geometry. Tools print row IDs, PASS/FAIL and hashes only. No real photo, signature or card goes anywhere.
+
+## Decision gates
+| Gate | Task | Passes when | If it fails / what it blocks |
+|---|---|---|---|
+| G0 PRD re-approvals | T01 → Product Owner | The Product Owner types `/approve FEAT-008` (1.1, AC-3.2 clarification), `/approve FEAT-002`, `/approve FEAT-004` and `/approve FEAT-006`. After T20, the Product Owner types `/approve FEAT-00x implemented` to restore `Implemented` on FEAT-002, 004 and 006 | **`/approve FEAT-008` blocks every code task (T02 onward)**, because CLAUDE.md allows no product code while the PRD is not Approved. `/approve FEAT-002` blocks T04 and later. `/approve FEAT-004` blocks T13. `/approve FEAT-006` blocks T13 and T14 |
+| G-R Roadmap placement | T01 → Product Owner | The Product Owner approves the roadmap edit proposed in T01, or keeps FEAT-008 in R1 (about 26.5 pw). The orchestrator applies the edit only after approval. This task list does not edit the roadmap | Must be decided **before T02**. With no feature flag, any Fit code merged to `main` before the R1 release build ships in R1 (Open item 1) |
+| G1 Fill baseline | T03 | Host and API 36.1 Fill SHA-256 baselines are committed. Local `flutter analyze` and `flutter test` are green. Then push **P1**: the CI build is green and the API 28 job prints the Fill SHA lines | **Blocks T04.** The stride change must not start before the baseline exists (tech R3) |
+| G-N3 NFR-3 number | T06 | The measured distance is 8 px or less: nothing to do. If it is above 8 px, the orchestrator proposes a FEAT-008 PRD minor bump with the measured number (OQ-T3), and the Product Owner re-approves it | Blocks the NFR-3 assertion in T08 only |
+| G2 Data layer | T09 | On API 36.1, `crop_data_matrix` passes with the Fill SHA gate, the Fit rows and the dual-mode preset run. Local `flutter analyze` and `flutter test` are green. Then push **P2**: CI API 28 is green, the Fill SHAs equal the API 28 baseline, and Fit preset failures fail the job (OQ-T2) | Blocks T10 |
+| G3 Design | T10 | The Product Owner accepts `design.md`, including the final labels (OQ-8) and the form-rule copy (OQ-12) | **Blocks T11 and every UI task (T14 to T18)** |
+| G4 UI and strings | T18 | The UI, notice, strings and six-locale tests are green locally with `flutter analyze` and `flutter test`. Then push **P3**: CI green | Blocks T19 |
+| G-final | T20 | The Product Owner accepts the key-state screenshots, the memory and offline rows pass, and local `flutter analyze` and `flutter test` are green. Then push **P4**: CI green | T20 stays unticked. G0's `implemented` re-approvals wait for it |
+
+## Tasks
+
+### - [ ] FEAT-008-T01 — PRD change requests and AC-3.2 clarification (docs only); roadmap proposal
+- **Implements:** FR-2, FR-10, FR-11, FR-22, FR-23, FR-24, FR-34 (enablers), tech section 12, OQ-T5 · **ADRs:** —
+- **Depends on:** —
+- **Size:** XS (≈ 0.05 d)
+- **Scope:** apply the change requests listed in tech section 12. Each file gets a minor version bump, `updated: 2026-12-01`, status `Under Discussion`, and one Change log line that cites FEAT-008-TECH section 12.
+  - `docs/features/FEAT-002-crop-resize/prd.md` (1.3 → 1.4): items 1 to 7 (section 1 wording, scope row, non-goals line, FR-7, FR-11, FR-19, FR-24).
+  - `docs/features/FEAT-006-*/prd.md`: items 1 to 3 (FR-9 Must when the borders notice is present; FR-13 hairline outside the bounds is not an overlay; FR-18 notice list gains "borders added" through the FEAT-004 text path).
+  - `docs/features/FEAT-004-*/prd.md`: `Notice` list gains `bordersAdded`, set from the buffer and excluded from the outcome log (NFR-7 there).
+  - `docs/features/FEAT-008-fill-fit-modes/prd.md` (1.0 → 1.1): AC-3.2 replaces "[Assumption: matches FEAT-002 rotate behaviour, Stage 6 confirms]" with "Fill starts from `CropMath.initial` for the new rotation, which equals FEAT-002's rotate reducer at full cover (tech OQ-T5)". Update section 9 row "Manual rotate in Fit" to match, if it needs it.
+  - **Roadmap (proposal only, not edited):** tell the Product Owner the proposed `docs/roadmap.md` change for G-R. The FEAT-008 row's effort goes from 0.4 to 1.1 pw and its RICE from 8000 to about 2909 (4000 × 1 × 80% ÷ 1.1). Its release moves from R1 Phase B to the first update after launch (OQ-3, OQ-T4), and the R1 total drops by 0.4 pw.
+  - Committed locally and pushed with P1.
+- **Done when:** `git diff` shows only those four PRD files, each with a version bump, a Change log line and status `Under Discussion`. No code, roadmap or ADR changed. The Product Owner is told that G0 (four `/approve` commands) and G-R are needed, and which tasks each one blocks.
+
+### - [ ] FEAT-008-T02 — `FitMode` enum and pure `FitMath.layout` with table tests
+- **Implements:** FR-1 (two values), FR-6, FR-7, FR-12 (pure), FR-13 (geometry), FR-21 (`small`), FR-34 (redacted `toString`), NFR-8, NFR-9 (ratio sweep) · **ADRs:** —
+- **Depends on:** G0 (`/approve FEAT-008`), G-R
+- **Size:** M (0.5 d)
+- **Scope:** `FitMode { fill, fit }` in the compression `pixel_buffer.dart` (enum only; no interface change yet). New `fit_math.dart` in the crop domain (`FitLayout`, `BorderAxis`, `FitMath.layout`, `FitMath.smallShare = 0.25`; tech section 4). New `test/.../crop/domain/fit_math_test.dart`.
+- **Done when:** `flutter test` on `fit_math_test.dart` passes with:
+  - the AC-1.1, 1.2, 6.1, 6.2, 6.3, 7.1 and 7.2 examples giving the PRD sizes, offsets and percents (for example, 4000×300 into 300×300 gives 300×23 at y = 138, 8%);
+  - odd leftovers on both axes going right or bottom;
+  - 1×1 into 300×80, equal ratio and 1001×1000 giving `hasBorders` false;
+  - a sweep from 1:10000 to 10000:1 with sides between 1 and W or H, `percent` between 1 and 99 when there are borders, and no overflow;
+  - `small` true exactly when `4·w·h < W·H`;
+  - `toString()` containing no digits of the geometry.
+
+  `FitMode` has exactly two values. `flutter analyze` is clean.
+
+### - [ ] FEAT-008-T03 — Fill SHA-256 regression baseline (before any `es_resample` change) — gate G1, push P1
+- **Implements:** FR-2 (regression gate), NFR-8, NFR-10 · **ADRs:** ADR-005, ADR-004
+- **Depends on:** T02
+- **Size:** S (0.2 d)
+- **Scope:**
+  - New `test/.../crop/data/fill_sha_baseline.dart`, a const map keyed `host:<case>` and `api<N>:<row>` to SHA-256 hex.
+  - New host test `fill_regression_test.dart`: Fill renders of the existing golden and orientation fixtures, compared with the baseline.
+  - `integration_test/crop_data_matrix.dart`: each Fill row hashes its pixel buffer. An API listed as recorded must match the baseline, and a missing row fails. On an API not yet recorded, the test prints `FILL-SHA <rowId> <sha>` and passes.
+  - Record the host and API 36.1 values with today's unchanged code. Then run G1 and push **P1**.
+- **Done when:**
+  - The host test passes against the committed host values.
+  - `crop_data_matrix` on API 36.1 passes against the committed api36 values.
+  - A planted one-byte change in one baseline makes each test fail.
+  - `git diff` shows no change under `lib/` or `native/`.
+  - P1 CI is green, and the API 28 log holds the `FILL-SHA` lines (row IDs and hashes only).
+  - The result is recorded in the Test record.
+
+### - [ ] FEAT-008-T04 — `es_resample` `out_stride`, Dart `outStride`, regenerated bindings
+- **Implements:** FR-2, FR-9, FR-10 (one resample into a sub-rect), NFR-3 (buffer bytes) · **ADRs:** ADR-005, ADR-003
+- **Depends on:** T03 (G1, P1), G0 (`/approve FEAT-002`)
+- **Size:** S (0.25 d)
+- **Scope:**
+  - First commit: add the API 28 values from the P1 CI log to `fill_sha_baseline.dart` and mark API 28 as recorded.
+  - Then add `out_stride` to `es_resample` in `es_codec` (it must be at least `out_w*4`, otherwise an error code). Add `{int? outStride}` to the Dart `resample`, where null means `out_w*4`, and regenerate the bindings. Fill callers stay unchanged.
+  - New host test: prefill 255, resample synthetic noise into an off-grid sub-rect with a wider stride, for both alpha layouts and every filter in use. Tech R1.
+- **Done when:**
+  - `fill_regression_test.dart` (host) and `crop_data_matrix` on API 36.1 pass with unchanged SHAs.
+  - The stride test passes: every byte outside the sub-rect is 255.
+  - A stride below `out_w*4` returns the error, not a write.
+  - No other C function was added.
+  - The `pubspec.lock` and Gradle diff is empty.
+
+### - [ ] FEAT-008-T05 — `PixelBuffer` fields, `RenderRequest.mode`, `CropRenderer` Fit branch
+- **Implements:** FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-22 (renderer side), NFR-2 (one buffer), NFR-8 · **ADRs:** ADR-003, ADR-004, ADR-005
+- **Depends on:** T04
+- **Size:** M (0.4 d)
+- **Scope:**
+  - `PixelBuffer` and `NativePixelBuffer` gain `mode`, `contentRect`, `contentShare` and `hasBorders`, all additive. Every test fake that implements `PixelBuffer` gets them in the same PR (R6).
+  - `RenderRequest.mode` defaults to `fill`.
+  - Add the Fit branch in `CropRenderer._render`, following the tech section 3 pipeline steps 1 to 9. It asserts that `cropRect` is the whole image in Fit (otherwise `INTERNAL_ERROR`), samples on fw×fh, prefills 255 in Dart, makes one strided `resample`, maps through `d4.mapRectToRaw`, and sets the content `upscaleFactor`.
+  - Add a debug-only resample call counter.
+  - New renderer host tests use synthetic marked-edge sources.
+- **Done when:** the renderer tests pass with:
+  - AC-1.1 and AC-1.2 buffers W×H with the content rect as specified;
+  - aspect error at most 0.5 px, and the marked edge pixels present in the output (FR-8);
+  - every border byte equal to 255 and border alpha 255 (FR-9, FR-15);
+  - exactly one `resample` call, and the sample computed on fw×fh (FR-10);
+  - 8 EXIF orientations × landscape and portrait targets × odd leftovers putting borders on the correct axis with the image upright (FR-14, AC-1.4, R4);
+  - a transparent PNG source giving `hasTransparency` true and an opaque source giving 3 channels (FR-11);
+  - two renders with equal SHA (FR-12);
+  - an equal-ratio Fit buffer whose SHA equals Fill at its initial crop, and 1001×1000 giving no border pixel (FR-13, AC-7.1, AC-7.2).
+
+  The Fill SHA gate is still green.
+
+### - [ ] FEAT-008-T06 — NFR-3 pad exactness after JPEG (measured distance, OQ-T3)
+- **Implements:** NFR-3, NFR-8 · **ADRs:** ADR-005
+- **Depends on:** T05
+- **Size:** S (0.15 d)
+- **Scope:** new host test `fit_pad_exactness_test.dart`, following the tech section 8 "NFR-3 plan". Inputs are synthetic saturated noise and a hard red/black edge, in off-grid content rects with borders on each axis. They are encoded with `TurboJpegEncoder` at `qFloor` 40 and at 100, in 4:2:0 and 4:4:4, and decoded with `package:image`. Assert:
+  1. buffer border bytes equal 255;
+  2. a PNG round trip is exact;
+  3. border pixels at Chebyshev distance ≥ D are at least 250 per channel.
+
+  The test prints the smallest D that holds, as a number only.
+- **Done when:** checks 1 and 2 pass, and check 3 passes at D = 8. If check 3 fails at 8, it passes at the measured D, D is recorded in the Test record, and G-N3 is raised with the orchestrator. Nothing forces 4:4:4 (R2).
+
+### - [ ] FEAT-008-T07 — `CropSession` / `CropController`: mode, `savedFill`, rotation, announcements
+- **Implements:** FR-2, FR-3, FR-4, FR-5 (no `TargetSpec` field), FR-17 (no-op actions), FR-18 (`BordersAnnouncement`), FR-22, FR-30 (`ModeAnnouncement`), NFR-9 (state) · **ADRs:** ADR-001
+- **Depends on:** T02, G0 (`/approve FEAT-008` 1.1 for AC-3.2)
+- **Size:** M (0.5 d)
+- **Scope:**
+  - `CropSession` gains `mode`, `savedFill`, and the mode-aware `cropRect`, `upscaleFactor` and `fit`.
+  - `CropController` gains `setMode`. It handles rotation in Fit and `start()`, following the tech section 5 table. Move, zoom, centre and reset do nothing in Fit. It emits `ModeAnnouncement` and `BordersAnnouncement`.
+  - Controller and reducer tests.
+- **Done when:** controller tests pass for:
+  - a new pick, `end()` and a restart giving `fill` (AC-2.1, AC-2.3);
+  - going back and a new W×H keeping Fit and recomputing the geometry (AC-2.4);
+  - drag and zoom, then Fit, then Fill restoring an equal `CropState` (AC-3.1);
+  - rotate in Fit, then Fill, giving `CropMath.initial` for the new turns (AC-3.2 as clarified in T01);
+  - Fit `upscaleFactor = min(W/sw, H/sh)` (AC-6.2 gives 3.0);
+  - 20 rapid toggles keeping the state;
+  - each announcement emitted once per change.
+
+  A privacy grep finds no `shared_preferences`, file write or log call that takes the mode under `lib/features/crop/`. `TargetSpec` and the preset types have no new field.
+
+### - [ ] FEAT-008-T08 — FEAT-018 metadata matrix Fit rows (allow-list, canary, NFR-3 on device)
+- **Implements:** FR-35, FR-12 (device), FR-14 (device), NFR-3 (device), NFR-7 · **ADRs:** ADR-004
+- **Depends on:** T05, T06 (and G-N3 if raised)
+- **Size:** S (0.25 d)
+- **Scope:** in `integration_test/metadata_matrix.dart`, `output()` gains a `mode` parameter. Add `fit:<name>:<fmt>` rows for the 4 file sources × JPEG and PNG, at a target whose ratio differs from the source. Add `fit-orient:orient_6_exif.jpg` and `orient_8` × 2 formats. Raise the minimum row count from 32 to 44 (tech section 8).
+- **Done when:** `crop_data_matrix` passes on API 36.1 via `push_fixtures_driver` with:
+  - every Fit output passing `checkFile`, `signatureHits` and `canaryHits`, with no PNG `bKGD` and no new JPEG marker (AC-11.1);
+  - `hasBorders` asserted;
+  - the NFR-3 check at the approved distance;
+  - the `fit-orient` rows showing side borders on a landscape target, with the image upright;
+  - two renders per row with equal SHA;
+  - at least 44 rows;
+  - a logcat scan with 0 hits.
+
+  The output holds row IDs and PASS/FAIL only.
+
+### - [ ] FEAT-008-T09 — Dual-mode preset CI run (Fit failures fail CI) — gate G2, push P2
+- **Implements:** FR-29, FR-27 (KB contract in both modes), AC-8.1, NFR-10 · **ADRs:** ADR-003
+- **Depends on:** T08
+- **Size:** S (0.15 d)
+- **Scope:** `preset_fixture_run.dart` `run()` loops over `FitMode.values`. In Fit it passes `cropRect` = the whole image and `mode: fit`. It prints `FR-20 <form> <kind> <mode> -> <outcome>`, with forms shown as fixture IDs or `[FORM_NAME]`. The existing `engineReview` gate applies to both modes, one review per spec (OQ-T2). The planted-unreachable test still reports exactly one spec. Then run G2 and push **P2**.
+- **Done when:**
+  - On API 36.1, every spec ends inside W×H and the KB window, or with FEAT-004's normal failure, in both modes.
+  - A planted Fit-only failure fails the run.
+  - The planted-unreachable test reports one spec.
+  - Local `flutter analyze` and `flutter test` are green.
+  - P2 CI API 28 is green, with the Fill SHAs equal to the API 28 baseline, the Fit matrix rows passing and the dual-mode run passing (one re-run rule).
+  - The CI step time is recorded in the Test record.
+
+### - [ ] FEAT-008-T10 — Design gate: tell the Product Owner, then one impeccable lean pass
+- **Implements:** FR-37, inputs to FR-16 to FR-21, FR-23, FR-24 and FR-30 to FR-32, PRD OQ-8, OQ-12 · **ADRs:** —
+- **Depends on:** T09 (G2). The Product Owner is told first, in chat, before any design work starts
+- **Size:** S (0.25 d)
+- **Scope:** one short impeccable pass in lean mode, on Material 3 and the Booth theme: no image comps, no reviewer subagents and one round only (CLAUDE.md, Budget). Output: `docs/features/FEAT-008-fill-fit-modes/design.md`, frontmatter `id: FEAT-008-DESIGN`, status `Proposed`. It covers:
+  - the mode-control form and its placement;
+  - the Fit canvas look (white borders, two-tone outline);
+  - notice and form-rule line placement in the `_Panel` live region;
+  - the combined confirmation dialog;
+  - tools hidden in Fit;
+  - the result-screen notice order;
+  - 200% and RTL reflow;
+  - final English labels and hints (OQ-8) and form-rule copy for the Product Owner to read (OQ-12, `[PLACEHOLDER: counsel]` if store text mentions borders);
+  - the list of key-state screenshots for T20.
+
+  No code changes.
+- **Done when:** `design.md` exists with every item above, and its English strings fit the PRD section 8 key list (15 keys). The Product Owner accepts it (G3), and that acceptance is recorded in the Test record.
+
+### - [ ] FEAT-008-T11 — English ARB keys and banned-claim test extension
+- **Implements:** FR-26, FR-28 (no "padding"), FR-32 (English), FR-31 (key), AC-10.2 · **ADRs:** ADR-001
+- **Depends on:** T10 (G3)
+- **Size:** S (0.25 d)
+- **Scope:**
+  - Add the 15 keys of PRD section 8 to `lib/l10n/app_en.arb`, worded as accepted in `design.md`. Each gets an `@` description and ICU placeholders (`percent`, `width`, `height`). Border axis words are physical. Run `flutter gen-l10n`.
+  - Add the new keys to the banned-claim tests, following the `privacy_copy_test` and `preset_copy_test` pattern: banned words "compliant", "certified", "official", "approved", "guaranteed", "accepted", plus "padding" for the border keys.
+  - **English only.** The six-locale presence check stays red locally until T12. Commit locally and push nothing.
+- **Done when:**
+  - `flutter gen-l10n` passes and the English banned-claim checks pass.
+  - A planted "approved" value fails the check, and so does a planted "padding" in a border key.
+  - No string concatenation is used for the new messages.
+  - The only expected failure is the six-locale presence check.
+
+### - [ ] FEAT-008-T12 — Translate the keys (es, pt, hi, id, ar); the Product Owner runs `/l10n-translate`
+- **Implements:** FR-32, FR-33, FR-26 (six ARBs), NFR-6, AC-10.1 · **ADRs:** —
+- **Depends on:** T11
+- **Size:** S (0.25 d; the Product Owner's run time comes on top)
+- **Scope:** hand-off. The Product Owner types `/l10n-translate <lang>` for es (es-419), pt (pt-BR), hi, id and ar (MSA, Western digits), one language at a time, using only the vendored `localize-*` skills.
+  - The reviewer brief carries the glossary (FR-33): "Fill = crops the edges; Fit = keeps the whole image and adds white borders". The blind back-translation must show both meanings, physical axis words, and nothing that implies form acceptance.
+  - Only app strings go to the model.
+  - Status is `AI-reviewed only`.
+  - One commit with all six ARBs turns the T11 red green.
+- **Done when:**
+  - All 15 keys are in all six ARBs, with placeholders and ICU identical to English.
+  - `untranslated_messages.json` lists none of them.
+  - `docs/l10n/ai-review-log.md` has one entry per language, marked `AI-reviewed only`, with the glossary noted.
+  - The six-locale presence and banned-claim tests pass.
+  - `flutter test` is green locally.
+
+### - [ ] FEAT-008-T13 — Notice path: `Notice.bordersAdded`, `CompressionService`, `OutcomeLog` filter, log-sink test
+- **Implements:** FR-24 (notice), FR-27, FR-28, FR-34, AC-8.2, AC-8.3, AC-11.3, NFR-7 · **ADRs:** ADR-003
+- **Depends on:** T12, T05, G0 (`/approve FEAT-004`, `/approve FEAT-006`)
+- **Size:** S (0.25 d)
+- **Scope:**
+  - Add `Notice.bordersAdded` and `OutcomeMessages.notice` with `noticeFitBorders`.
+  - `CompressionService` reads `pixels.hasBorders` before `run` and adds the notice on success only.
+  - `OutcomeLog` drops `bordersAdded` from `notices=`.
+  - New log-sink test: capture every log sink for a full Fit run (crop, then compress, then the result notices). Assert that no mode, "fit", "border", percent, rect or geometry digits appear, and that only enumerated outcome codes do.
+- **Done when:**
+  - The log-sink test passes, and a planted log of the mode makes it fail.
+  - A padded Fit JPEG shows both the byte-padding notice and the borders notice (AC-8.2).
+  - The Fit export name matches `exactsize-<W>x<H>-<TOKEN>.<ext>` with no mode (AC-8.3).
+  - A Fill run adds no `bordersAdded`.
+  - The existing FEAT-004 and FEAT-007 suites pass.
+
+### - [ ] FEAT-008-T14 — Result screen: outline alpha 0.5, Fit result golden, notice order
+- **Implements:** FR-23, FR-24, FR-25, AC-4.2, AC-4.3, NFR-4 (contrast) · **ADRs:** —
+- **Depends on:** T13, G3
+- **Size:** S (0.25 d)
+- **Scope:**
+  - Change the `spec_check_view.dart` hairline from `Booth.text` alpha 0.3 to 0.5 (OQ-T7).
+  - Re-record the Fill result goldens.
+  - Add a new Fit result golden made from a synthetic Fit file.
+  - Add a widget test for the notice and caveat appearing before `ExportPanel`.
+  - Add one FEAT-006 Fit fixture to the check tests.
+  - No change to `checkSpec` or the headline.
+- **Done when:**
+  - The goldens pass.
+  - A contrast assertion shows the outline on `Booth.plate` is at least 3:1.
+  - The notice and caveat precede `ExportPanel`.
+  - A Fit W×H output reads "Meets" with exactly three rows (AC-4.3).
+  - The existing FEAT-006 tests pass.
+  - The golden diff touches only result-screen goldens.
+
+### - [ ] FEAT-008-T15 — Crop canvas Fit paint (`CropCanvas`, `_CropPainter`, `CropPrint`)
+- **Implements:** FR-16, FR-7 (physical in RTL), FR-17 (no handles or gestures), FR-31 (canvas label) · **ADRs:** ADR-001
+- **Depends on:** T07, T11, G3
+- **Size:** M (0.4 d)
+- **Scope:** add the Fit paint path, following tech section 3 "Components" and `design.md`. With `fit != null`, the painter draws a white frame, then the whole image in the on-screen content rect through `paintPhoto`. The dim and the two-tone outline are unchanged, and there are no corner marks, gesture callbacks or handle semantics. The canvas label is `fitCropAreaLabel(W, H)` with borders and `fitSameShape` without.
+- **Done when:**
+  - Goldens pass for a light photo, a dark photo, an extreme ratio (`CropFrameLayout` unchanged) and RTL, with the same pixel positions as LTR.
+  - The canvas updates on toggle, rotate and target change.
+  - The semantics test shows no move or zoom actions and the correct label.
+  - The Fill goldens are unchanged.
+
+### - [ ] FEAT-008-T16 — Crop screen: mode control, notices, tools hidden, a11y
+- **Implements:** FR-1, FR-5 (preset row), FR-13 (same-shape note), FR-17, FR-18, FR-19, FR-30, FR-31, NFR-4, AC-2.5, AC-3.3, AC-4.1, AC-5.1, AC-5.3, AC-9.1 to AC-9.3 · **ADRs:** ADR-001
+- **Depends on:** T15
+- **Size:** M (0.5 d)
+- **Scope:**
+  - `CropScreen` and `_Panel` get the two-segment control from `design.md`, with text labels, hints, 48 dp targets and a selected state.
+  - The Fit notices (`fitBordersSides` / `fitBordersTopBottom` with `percent` in isolates, and `fitFormRuleNote`) appear in the live region.
+  - `fitSameShape` shows when there are no borders.
+  - The tool groups, Centre and Reset are hidden in Fit (OQ-T1). Rotate stays.
+  - One polite announcement per change.
+- **Done when:** the widget, semantics and a11y tests pass:
+  - exactly 2 options, and grep finds no non-uniform scale call (FR-1);
+  - "<form> · <kind>" and the five values are unchanged after toggling (AC-2.5);
+  - the notice and rule line appear only in Fit with borders (AC-5.1, AC-5.3), and the same-shape note appears with none;
+  - the tools are hidden in Fit;
+  - `androidTapTargetGuideline` and the text-contrast guideline pass;
+  - the announcement is captured once per change;
+  - at 360×640 and 200% text in en, ar and hi, nothing clips and the control mirrors in RTL.
+
+### - [ ] FEAT-008-T17 — Combined Continue confirmation and debounce
+- **Implements:** FR-21, FR-22 (notice), NFR-9, AC-6.1 to AC-6.3 · **ADRs:** —
+- **Depends on:** T16
+- **Size:** S (0.25 d)
+- **Scope:** `_continue` collects the reasons: `small` (`FitMath.smallShare`) and a strong enlargement on the content scale. One dialog lists every reason, uses `fitSmallConfirm` and FEAT-002's existing strings, and has one "Continue anyway". `_busy` debounces double taps. Fit is never blocked.
+- **Done when:**
+  - Dialog tests pass for each reason alone and both together. AC-6.2 shows 2% and 3.0× in one dialog with one action.
+  - AC-6.3 gives an output of exactly 1000×10.
+  - With no reason, no dialog shows.
+  - A double tap on Continue triggers one render (the debug counter equals 1).
+  - The widget test with 20 toggles followed by a double tap passes.
+
+### - [ ] FEAT-008-T18 — Preset background line (Should) — gate G4, push P3
+- **Implements:** FR-20, AC-5.2 · **ADRs:** —
+- **Depends on:** T16
+- **Size:** S (0.25 d)
+- **Scope:**
+  - Move `_applied` from `preset_row.dart` to a shared presets-domain `appliedSpec(...)`. `PresetRow` behaviour stays unchanged.
+  - `openCropStep` passes `backgroundRule: bool` into `CropScreen`.
+  - `fitPresetBackgroundNote` replaces `fitFormRuleNote` when the rule is set and there are borders.
+  - The test fixture is a Test Form `[FORM_NAME]` carrying `background`.
+  - Then run G4 and push **P3**.
+  - Cut first if effort runs over (tech R13). If cut, the generic line stays and this task is ticked as "cut by the Product Owner".
+- **Done when:**
+  - The widget test passes: the stronger line shows with the preset in Fit with borders, the generic line shows without the preset, and neither shows in Fill.
+  - The existing `PresetRow` tests pass.
+  - Local `flutter analyze` and `flutter test` are green.
+  - P3 CI is green (one re-run rule).
+
+### - [ ] FEAT-008-T19 — 24 MP Fit memory check, offline row, dependency diff, toggle timing
+- **Implements:** NFR-2, NFR-9, NFR-10, FR-36, NFR-5, NFR-1 (information), AC-11.2, tech R8, R10 · **ADRs:** ADR-003
+- **Depends on:** T18 (G4)
+- **Size:** S (0.3 d)
+- **Scope:**
+  - **Memory:** add a `fit-24mp` row to `crop_data_matrix`. A synthetic source is generated at runtime (not committed) and rendered in Fit to a 24 MP target with borders. The row runs on API 36.1 locally (`-memory 2048`) and on API 28 in CI at P4. It records peak PSS from `dumpsys meminfo` as a number only, and the Dart `fillRange` time. If the fill takes more than 100 ms, the R10 `memset` fallback is raised as an open item (no unplanned C change).
+  - **Offline:** add the FEAT-016 offline matrix row "Crop with Fit" in airplane mode.
+  - **Dependencies:** `git diff --stat <commit before T02> -- pubspec.yaml pubspec.lock android/**/build.gradle* android/app/src/main/AndroidManifest.xml` is empty, and the import-ban test passes.
+  - **Timing:** one profile trace of a toggle on API 36.1, for information.
+- **Done when:**
+  - The `fit-24mp` row ends in success, `IMAGE_TOO_LARGE` or `OUT_OF_MEMORY_HANDLED`, with no crash or ANR, on API 36.1 and then on API 28 (at P4).
+  - Peak PSS is recorded against the 350 MB budget.
+  - The airplane row passes with no network wait.
+  - The diff is empty.
+  - The toggle median is recorded. Over 300 ms is only noted, as best effort.
+  - Everything is recorded in the Test record.
+
+### - [ ] FEAT-008-T20 — G-final: key-state screenshots, closing checks — push P4
+- **Implements:** FR-37 (verification), FR-16, FR-18, FR-21, FR-24 (visual), NFR-4, NFR-6 · **ADRs:** —
+- **Depends on:** T19
+- **Size:** S (0.1 d)
+- **Scope:**
+  - One emulator screenshot per key state from tech section 13, on a debug build in English with a synthetic image: Fill; Fit with side borders; Fit top/bottom with the small-share dialog; same shape; result with the borders notice.
+  - Save them under `build/feat008_gfinal/`. Do not commit them.
+  - Delete the synthetic image from the device afterwards.
+  - Local `flutter analyze` and `flutter test`, then push **P4**.
+  - One `docs/CHANGELOG.md` line per task.
+  - Tell the Product Owner that G0's `/approve FEAT-002 implemented`, `/approve FEAT-004 implemented` and `/approve FEAT-006 implemented` can now be typed.
+- **Done when:**
+  - The five screenshots show the states with nothing clipped, and the Product Owner accepts them.
+  - P4 CI is green, including the API 28 `fit-24mp` row (one re-run rule).
+  - The Test record is complete.
+  - The Product Owner accepts the Open items.
+
+## Effort reconciliation
+| Tech Effort line | Tech days | Tasks | Task days |
+|---|---|---|---|
+| `FitMath` + table tests | 0.5 | T02 M | 0.5 |
+| Stride, bindings, fields, renderer, SHA gate, pad-exactness, determinism | 1.0 | T03 0.2, T04 0.25, T05 0.4, T06 0.15 | 1.0 |
+| Controller | 0.5 | T07 M | 0.5 |
+| Crop screen with the lean design pass | 1.5 | T10 0.25, T15 0.4, T16 0.5, T17 0.25, T20 0.1 | 1.5 |
+| Notice path, outline alpha, goldens | 0.5 | T13 0.25, T14 0.25 | 0.5 |
+| FR-20 (Should) | 0.25 | T18 | 0.25 |
+| Strings, translations, review | 0.5 | T11 0.25, T12 0.25 | 0.5 |
+| FEAT-018 rows, dual-mode run, offline row, banned-claim tests | 0.5 | T08 0.25, T09 0.15, T19 offline 0.05, T01 docs 0.05 (not in tech) | 0.5 |
+| 24 MP memory, API 28 pass | 0.25 | T19 0.25 | 0.25 |
+| **Total** | **5.5 d ≈ 1.1 pw** | 20 tasks | **5.5 d ≈ 1.1 pw** |
+
+The banned-claim extension sits inside T11, and T01 takes its place in the table. Not counted: Product Owner review time, `/l10n-translate` time, CI wall time. Tight tasks: T05 (renderer plus orientation table), T16 (control plus a11y at 200% and RTL).
+
+## Traceability
+| Requirement | Tasks | Notes |
+|---|---|---|
+| FR-1 | T02, T16 | |
+| FR-2 | T01, T03, T04, T07 | Fill SHA gate is recorded before the stride change |
+| FR-3 | T07, T13 | |
+| FR-4 | T07 | |
+| FR-5 | T07, T16 | |
+| FR-6 | T02 | |
+| FR-7 | T02, T15 | |
+| FR-8 | T05 | |
+| FR-9 | T04, T05 | |
+| FR-10 | T01, T04, T05 | |
+| FR-11 | T01, T05 | |
+| FR-12 | T02, T05, T08 | |
+| FR-13 | T02, T05, T16 | |
+| FR-14 | T05, T08 | |
+| FR-15 | T05 | |
+| FR-16 | T15, T20 | |
+| FR-17 | T07, T15, T16 | |
+| FR-18 | T07, T16, T20 | |
+| FR-19 | T16 | |
+| FR-20 | T18 | Should; cut first |
+| FR-21 | T02, T17, T20 | |
+| FR-22 | T01, T05, T07, T17 | |
+| FR-23 | T01, T14 | |
+| FR-24 | T01, T13, T14, T20 | |
+| FR-25 | T14 | |
+| FR-26 | T11, T12 | |
+| FR-27 | T09, T13 | |
+| FR-28 | T11, T13 | |
+| FR-29 | T09 | Should; Fit failures fail CI (OQ-T2) |
+| FR-30 | T07, T16 | |
+| FR-31 | T11, T15, T16 | |
+| FR-32 | T11, T12 | |
+| FR-33 | T12 | Should |
+| FR-34 | T01, T02, T13 | Log-sink test in T13 |
+| FR-35 | T08 | |
+| FR-36 | T19 | |
+| FR-37 | T10, T20 | |
+| NFR-1 | T19 | Information only |
+| NFR-2 | T05, T19 | |
+| NFR-3 | T04, T06, T08 | Distance per G-N3 |
+| NFR-4 | T14, T16, T20 | |
+| NFR-5 | T19 | |
+| NFR-6 | T12, T20 | `AI-reviewed only` |
+| NFR-7 | T08, T13, T19 | Every task: synthetic data only |
+| NFR-8 | T02, T03, T05, T06 | |
+| NFR-9 | T02, T07, T17, T19 | |
+| NFR-10 | T03, T09, T19 | API 28 runs in CI at P1, P2 and P4 |
+
+**Untraced (no task covers it fully):**
+- AC-11.3 "no crash report holds one": R1 has no crash SDK, so the log-sink test and logcat cover everything that can be checked.
+- NFR-1 300 ms toggle and the FEAT-002 NFR-1 render time are information only (best effort), not a gate.
+- TalkBack speech is covered by semantics tests only. No manual TalkBack run is planned.
+- The PRD section 3 goal "Fit exports inside W×H and the KB range in at least 99%" is checked by the T09 run over presets and fixtures only, not over real user images.
+
+## Open items
+1. **Release placement versus `main` (G-R).** No feature flag is planned (none is needed if the code waits). If FEAT-008 leaves R1 but its code merges to `main` before the R1 release build, it ships in R1 anyway. The Product Owner either starts T02 after the R1 release build is cut, or keeps FEAT-008 in R1.
+2. **G0 blocks all code.** Re-opening FEAT-008 for AC-3.2 means T02 cannot start until `/approve FEAT-008` (1.1) is typed.
+3. **T11 to T12 local red.** The six-locale presence check stays red until T12. Nothing is pushed in between.
+4. **NFR-3 distance** may change through G-N3 (tech R2).
+5. **CI emulator RAM for API 28** is not confirmed to be 2 GB [Assumption]. T19 records it. If it is larger, the API 28 memory row is noted as not representative.
+6. **API 28 flake rule:** one re-run per push, then stop and report.
+
+## Test record
+_Filled in by T03 to T20 with the date, the device or CI run, and the result. Use row IDs, hashes and numbers only: no image content, log lines, geometry of user images or personal data. Use `[PLACEHOLDER]` for anything sensitive._
+
+| Date | Task | Check | Device / run | Result |
+|---|---|---|---|---|
+
+## Instructions for Claude Code
+- Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
+- Implement only the current task, in order. When done, tick its checkbox, commit, and add a line to `docs/CHANGELOG.md`. Push only at P1 (T03), P2 (T09), P3 (T18) and P4 (T20), after local `flutter analyze` and `flutter test`.
+- Stop at every failing gate and report to the Product Owner. T02 waits for G0 and G-R. T04 waits for G1. T11 and the UI tasks wait for G3.
+- Before T10, tell the Product Owner and start no crop-screen or result-screen UI work.
+- No new package, Gradle dependency, permission, network call, C function (except the `out_stride` argument), persisted state or counter. Never loosen the Fill SHA gate, the banned-claim lists or the FEAT-018 allow-lists.
+- Translations go only through `/l10n-translate <lang>`, typed by the Product Owner, with status `AI-reviewed only`.
+- Never log or print the mode, content rect, share, percent or border geometry. Use synthetic images and `[PLACEHOLDER]` values only.
+- Never set a PRD, tech or tasks status to Approved, Rejected or Implemented.
+- If a requirement is unclear or wrong, stop and propose a PRD change.
+
+## Change log
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-01 | First draft |
+| 1.0 | 2026-12-01 | Approved (/approve) |
