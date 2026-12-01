@@ -6,6 +6,7 @@ import 'crop_renderer_matrix.dart' as crop_renderer;
 import 'crop_screen_flow.dart' as crop_screen;
 import 'crop_to_compression.dart' as crop_to_compression;
 import 'metadata_matrix.dart' as metadata;
+import '../test_support/probe_truth_cases.dart' as probe_truth;
 import 'preview_decoder_matrix.dart' as preview_decoder;
 import 'source_probe_matrix.dart' as source_probe;
 
@@ -22,4 +23,5 @@ void main() {
   group('crop_screen', crop_screen.main);
   group('crop_to_compression', crop_to_compression.main);
   group('metadata', metadata.main); // FEAT-018-T06
+  group('truth', () => probe_truth.defineProbeTruthTests(prefix: 'truth: ')); // FEAT-015-T10
 }
