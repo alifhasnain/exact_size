@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T06: PNG size failures report early, then a cancellable, time-boxed JPEG probe on the same buffer (no progress, no file, buffer freed once)
 - FEAT-015-T05: pure suggestion engine suggest() following the PRD catalog, with a 6,300-case table test
 - FEAT-015-T04: JpegProbe, probe and format-switch fields, FEAT-015 constants and qualityLowered()
 - FEAT-015-T03: TOO_DEGRADED closestBytes equals the A@qFloor encode (gate G-C); P1 CI green with the determinism rows on API 28

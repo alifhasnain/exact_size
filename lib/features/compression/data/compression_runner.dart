@@ -14,6 +14,7 @@ import '../domain/jpeg_plan.dart';
 import '../domain/png_plan.dart';
 import '../domain/size_search.dart';
 import '../domain/subsampling.dart';
+import '../domain/suggestions.dart' as suggestions;
 import 'dart_png_encoder.dart';
 import 'memory_preflight.dart';
 import 'native_pixel_buffer.dart';
@@ -55,6 +56,7 @@ class CompressionRunner {
   const CompressionRunner({
     this.preflight = const MemoryPreflight(),
     this.wrapEncoder,
+    this.probeTimeBox = suggestions.probeTimeBox,
   });
 
   final MemoryPreflight preflight;
@@ -63,10 +65,18 @@ class CompressionRunner {
   /// allocation failure). Must be a top-level or static function.
   final Encoder Function(Encoder)? wrapEncoder;
 
+  /// FEAT-015 FR-19: the phase-2 JPEG probe stops after this long and counts
+  /// as skipped. A parameter so tests can shorten it.
+  final Duration probeTimeBox;
+
+  /// [onFailureEarly] gets a PNG size failure as soon as phase 1 ends, before
+  /// the FEAT-015 JPEG probe runs (FR-2, FEAT-004 FR-11); the returned result
+  /// is the same failure with [CompressionFailure.probe] filled in.
   Future<PlanResult> run(
     CompressionRequest request, {
     CancelSignal? cancel,
     void Function(int pass, int maxPasses)? onProgress,
+    void Function(CompressionFailure failure)? onFailureEarly,
   }) async {
     final px = request.pixels;
     try {
@@ -81,9 +91,13 @@ class CompressionRunner {
       // One port for progress and the result, so progress can't arrive late.
       final port = ReceivePort();
       final result = Completer<Object?>();
+      Timer? timeBox;
       port.listen((m) {
         if (m is int) {
           onProgress?.call(m, maxPasses);
+        } else if (m is _Early) {
+          onFailureEarly?.call(m.failure);
+          timeBox = Timer(probeTimeBox, signal.cancel); // phase 2 sees it as skipped
         } else if (!result.isCompleted) {
           result.complete(m);
         }
@@ -105,6 +119,7 @@ class CompressionRunner {
             cancelAddress: signal._flag.address,
             port: port.sendPort,
             wrapEncoder: wrapEncoder,
+            probe: request.probe,
           ),
           onExit: port.sendPort, // null if the worker dies without a result
         );
@@ -112,6 +127,7 @@ class CompressionRunner {
         if (message is PlanResult) return message;
         throw StateError('compression worker failed: $message');
       } finally {
+        timeBox?.cancel();
         port.close();
         ownCancel?.dispose();
       }
@@ -149,9 +165,10 @@ final class _Job {
     required this.cancelAddress,
     required this.port,
     required this.wrapEncoder,
+    required this.probe,
   });
   final int address, width, height, channels, byteLength, maxKb, cancelAddress;
-  final bool hasTransparency;
+  final bool hasTransparency, probe;
   final int? minKb, dpi;
   final OutputFormat format;
   final SendPort port; // progress ints, then the PlanResult (or an error text)
@@ -160,6 +177,12 @@ final class _Job {
 
 final class _Cancelled implements Exception {
   const _Cancelled();
+}
+
+/// Phase 1 of a PNG run failed on size; the probe follows (FEAT-015).
+final class _Early {
+  const _Early(this.failure);
+  final CompressionFailure failure;
 }
 
 void _workerMain(_Job job) {
@@ -191,12 +214,44 @@ PlanResult _compress(_Job job) {
   final encoder = job.wrapEncoder?.call(bound) ?? bound;
   final window = ByteWindow.fromKb(minKb: job.minKb, maxKb: job.maxKb);
   if (job.format == OutputFormat.png) {
-    return planPng(encoder, window, prepareForJpegProbe: () => flattenForJpeg(px));
+    Set<Notice>? flattened;
+    final plan = planPng(encoder, window, prepareForJpegProbe: () => flattened = flattenForJpeg(px));
+    if (!job.probe || plan is! PlanFailed) return plan;
+    final f = plan.failure;
+    job.port.send(_Early(f));
+    if (f.reason == Reason.pngAboveMax && !f.jpegWouldFit) return PlanFailed(_withProbe(f, JpegProbe.noFit, false));
+    bound.muted = true; // a Done screen is never turned back into Running
+    JpegProbe probe;
+    try {
+      flattened ??= flattenForJpeg(px);
+      probe = switch (planJpeg(encoder, window)) {
+        // The bytes are dropped here and never written (FR-5, FR-20).
+        ReadyToWrite r => suggestions.qualityLowered(OutputFormat.jpeg, r.quality, r.paddingBytes)
+            ? JpegProbe.fitsLowQuality
+            : JpegProbe.fits,
+        PlanFailed() => JpegProbe.noFit,
+      };
+    } on _Cancelled {
+      probe = JpegProbe.skipped; // user cancel or time box (FR-19)
+    } catch (e) {
+      if (!isAllocationFailure(e)) rethrow;
+      probe = JpegProbe.skipped;
+    }
+    return PlanFailed(_withProbe(f, probe, flattened?.isNotEmpty ?? false));
   }
   final flattened = flattenForJpeg(px);
   final plan = planJpeg(encoder, window);
   return flattened.isEmpty ? plan : _withNotices(plan, flattened);
 }
+
+CompressionFailure _withProbe(CompressionFailure f, JpegProbe probe, bool flattened) => CompressionFailure(
+    reason: f.reason,
+    closestBytes: f.closestBytes,
+    direction: f.direction,
+    jpegWouldFit: f.jpegWouldFit,
+    probe: probe,
+    probeFlattened: flattened,
+    notices: f.notices);
 
 PlanResult _withNotices(PlanResult plan, Set<Notice> extra) => switch (plan) {
       ReadyToWrite r => ReadyToWrite(
@@ -225,9 +280,13 @@ final class _BoundEncoder implements Encoder {
   final SendPort progress;
   var _pass = 0;
 
+  /// Phase 2 (FEAT-015 probe): passes still check cancel but send no progress.
+  var muted = false;
+
   void _beginPass() {
     if (cancelFlag.value != 0) throw const _Cancelled();
-    progress.send(++_pass);
+    _pass++;
+    if (!muted) progress.send(_pass);
   }
 
   @override

@@ -102,7 +102,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - `noneLeft` true exactly when a switch was tried and no conditional item remains; `switches == maxSwitches` offers no switch;
   - non-size reasons give an empty set (FR-1).
 
-### - [ ] FEAT-015-T06 — Runner phase 2: probe, time box, cancel, progress mute, buffer release
+### - [x] FEAT-015-T06 — Runner phase 2: probe, time box, cancel, progress mute, buffer release
 - **Implements:** FR-5, FR-19, FR-20 (bytes dropped, buffer freed), NFR-1 (early failure), NFR-2 (no second buffer) · **ADRs:** ADR-001, ADR-002, ADR-003
 - **Depends on:** T05, G-D
 - **Size:** L (0.75 d)
@@ -379,6 +379,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | P1 | CI build, analyze, test, tree shaking; API 28 job failed once in `pick_share_test` (warm shares, element lookup, unrelated), green on the one allowed re-run | CI run 46683759485 | PASS |
 | 2026-12-01 | T04 | `JpegProbe`, `probe`/`probeFlattened`, `formatSwitched`/`probe` flag, `suggestions.dart` constants and `qualityLowered()`; NFR-9 band with planted failure; no digits in `toString()`; compression suite unchanged (80 tests) | host | PASS. Deviation: `Notice.qualityLowered` and `Notice.formatChanged` move to T13 with their strings, since `OutcomeMessages.notice` is an exhaustive switch and untranslated text must not ship |
 | 2026-12-01 | T05 | `suggest()` table test: 6,300 combinations (7 reasons × format × fit/borders × 5 probe values × flattened × 5 tried lists × 3 switch counts), catalog examples, three kinds only | host | PASS |
+| 2026-12-01 | T06 | `runner_probe_test`: early failure before the probe, no progress after it, `noFit` with zero probe passes, `PNG_BELOW_MIN` probe, `probeFlattened`, `probe: false`, time box (700 ms box, skipped in under box + 1 s), cancel gives skipped, OOM gives skipped, ≤ 10 probe passes, buffer freed once, no temp file; full suite 914 tests | host | PASS. `planPng` keeps its one-pass gate unchanged, so no FEAT-004 test changed |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
