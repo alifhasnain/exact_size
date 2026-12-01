@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T05: pure suggestion engine suggest() following the PRD catalog, with a 6,300-case table test
 - FEAT-015-T04: JpegProbe, probe and format-switch fields, FEAT-015 constants and qualityLowered()
 - FEAT-015-T03: TOO_DEGRADED closestBytes equals the A@qFloor encode (gate G-C); P1 CI green with the determinism rows on API 28
 - FEAT-008-T01: FEAT-002 PRD 1.4 and FEAT-008 PRD 1.1 (AC-3.2) opened; FEAT-004 1.4 and FEAT-006 1.2 gain the FEAT-008 items (all Under Discussion until re-approved)

@@ -89,7 +89,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
 
   Existing FEAT-004 tests pass unchanged.
 
-### - [ ] FEAT-015-T05 — Pure suggestion engine `suggest()` with table tests
+### - [x] FEAT-015-T05 — Pure suggestion engine `suggest()` with table tests
 - **Implements:** FR-1, FR-4, FR-6 (offer rule), FR-8, FR-9, FR-10 (branch only, input `false`), FR-11, FR-14, FR-15 (`noneLeft`, `maxSwitches`), FR-25 (no Won't kinds), NFR-8 · **ADRs:** —
 - **Depends on:** T04
 - **Size:** M (0.5 d)
@@ -378,6 +378,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T02/T03 | P1 CI: `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled (gate G-D) | CI run 46683759485, API 28 | PASS |
 | 2026-12-01 | P1 | CI build, analyze, test, tree shaking; API 28 job failed once in `pick_share_test` (warm shares, element lookup, unrelated), green on the one allowed re-run | CI run 46683759485 | PASS |
 | 2026-12-01 | T04 | `JpegProbe`, `probe`/`probeFlattened`, `formatSwitched`/`probe` flag, `suggestions.dart` constants and `qualityLowered()`; NFR-9 band with planted failure; no digits in `toString()`; compression suite unchanged (80 tests) | host | PASS. Deviation: `Notice.qualityLowered` and `Notice.formatChanged` move to T13 with their strings, since `OutcomeMessages.notice` is an exhaustive switch and untranslated text must not ship |
+| 2026-12-01 | T05 | `suggest()` table test: 6,300 combinations (7 reasons × format × fit/borders × 5 probe values × flattened × 5 tried lists × 3 switch counts), catalog examples, three kinds only | host | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
