@@ -205,7 +205,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - The new notices show through FEAT-006's notice loop in an existing result-screen widget test, before Save and Share, with no number.
   - The only expected failure is the six-locale presence check.
 
-### - [ ] FEAT-015-T14 — Design gate: tell the Product Owner, then one impeccable lean pass
+### - [x] FEAT-015-T14 — Design gate: tell the Product Owner, then one impeccable lean pass
 - **Implements:** FR-2, FR-21, NFR-4 (inputs), tech section 10 design gate · **ADRs:** —
 - **Depends on:** T13. The Product Owner is told first, in chat, before any design work starts
 - **Size:** S (0.25 d)
@@ -389,6 +389,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T13 | 18 English keys (plus the 2 notice keys from T07) with descriptions; banned-phrase test over the 20 FEAT-015 keys with a planted "will be accepted" caught and only `suggestJpegCaveat` allowed "accept"; `TOO_DEGRADED` ≠ `ABOVE_MAX`; null `closestBytes` never shows "0 KB"; FEAT-006 rounding (50.1 KB up, 19.5 KB down); NO_FIT narrow text; item caveats without numbers; the two notices show through `SpecCheckView` with no digit; full suite 935 tests | host | PASS. Other locales fall back to English and are listed in `untranslated_messages.json` until T18, so the presence test stays green |
 | 2026-12-01 | T02, T10, T12 | `crop_data_matrix` (47 tests) on the connected phone, API 36, in place of the API 36.1 emulator (Product Owner 2026-12-01: emulator stopped, use the device): `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled PASS; `truth:` 19/19, 19 exported, gate-no 5, misses 0; `probe-time:2mp` median 795 ms, p95 909 ms (target ≤ 3 s / ≤ 8 s); `probe-mem:2mp` peak RSS +33 MB (≤ 60 MB); `probe-mem:24mp` PNG_ABOVE_MAX, probe fits, peak RSS +244 MB (information only; no crash); FEAT-018 logcat scan 0 hits; test build removed after the run | physical phone, API 36 | PASS. `probeTimeBox` stays 8 s |
 | 2026-12-01 | T12, P2 | CI run 46703483880 (first try): build, analyze, test, tree shaking green; API 28 job green with `FEAT-015 determinism:` 5/5 PASS, `truth:` 19/19, gate misses 0, `probe-time:2mp` median 322 ms, p95 351 ms, `probe-mem:2mp` peak RSS +155 MB, `probe-mem:24mp` PNG_ABOVE_MAX, probe fits, +259 MB, no crash | CI API 28 | PASS (gate G2). Memory is above the PRD's 60 MB [Assumption] on API 28 (+155 MB, process RSS includes the PNG phase); information only per T12, reported to the Product Owner |
+| 2026-12-01 | T14, G3 | `design.md` (FEAT-015-DESIGN) accepted by the Product Owner as proposed: amber on the JPEG switch (Edit target amber only when no switch), tip as text, notice order format changed, quality lowered, then FEAT-004 notices | Product Owner | Accepted |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
