@@ -1,8 +1,8 @@
 ---
 id: FEAT-008
 title: Fill vs fit modes
-status: Approved
-version: 1.0
+status: Under Discussion
+version: 1.1
 updated: 2026-12-01
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-020, FEAT-028, FEAT-029]
 ---
@@ -84,7 +84,7 @@ FEAT-008 lets the user choose how the picture sits inside the target W×H on the
   - **AC-2.5** Given a preset is applied, when I switch modes, then the target step still shows "<form> · <kind>" and no value changes.
 - **US-3** As a user, I want to switch modes without losing my work.
   - **AC-3.1** Given a Fill crop I set by drag and zoom, when I choose Fit and then Fill, then the previous cropRect and zoom are restored exactly.
-  - **AC-3.2** Given Fit, when I rotate 90°, then borders and notice update live; given I then return to Fill, then Fill starts from FEAT-002's normal initial crop for the new rotation [Assumption: matches FEAT-002 rotate behaviour, Stage 6 confirms].
+  - **AC-3.2** Given Fit, when I rotate 90°, then borders and notice update live; given I then return to Fill, then Fill starts from `CropMath.initial` for the new rotation, which equals FEAT-002's rotate reducer at full cover (tech OQ-T5).
   - **AC-3.3** Given Fit, then no pan, zoom, corner handle, nudge or centre control is shown; Rotate stays.
 - **US-4** As a user, I want to see the borders before I export, so that I decide with the real result.
   - **AC-4.1** Given Fit and borders exist, when the crop screen shows, then the whole image sits inside the frame with white borders and an outline visible on any background, and a text notice states the axis and the percent.
@@ -235,7 +235,7 @@ Priorities are inside this feature; the roadmap rates the feature itself Should.
 | Source smaller than target | Fit scale is never larger than Fill's for the same source, so enlargement is no worse; FEAT-002 notice applies (FR-22) |
 | Source exactly the target size | No borders; identity within the pinned algorithm |
 | EXIF orientation 5 to 8, mirrored values | Geometry uses oriented size; image upright; borders on the correct axis (FR-14, AC-1.4) |
-| Manual rotate in Fit | Geometry and notices update live; Fill state restores only if rotation is unchanged (FR-4, AC-3.2) |
+| Manual rotate in Fit | Geometry and notices update live; Fill state restores only if rotation is unchanged, otherwise Fill starts from `CropMath.initial` for the new rotation (FR-4, AC-3.2) |
 | Toggle Fill, Fit, Fill repeatedly | No state lost; one render only; double-tap on Continue debounced |
 | Transparent PNG, Fit, PNG output | Image alpha kept, borders opaque white; checkerboard shows next to the white borders; `hasTransparency` counts content only |
 | Transparent source, JPEG output | FEAT-004 flattens onto white with its notice; borders and flattened area are both white |
@@ -307,3 +307,4 @@ Each has a recommended default; the default applies if the Product Owner does no
 |---|---|---|
 | 0.1 | 2026-12-01 | First draft |
 | 1.0 | 2026-12-01 | Approved (/approve); open questions closed with their recommended defaults |
+| 1.1 | 2026-12-01 | Clarification (FEAT-008-TECH section 12), OQ-T5: AC-3.2 and the section 9 rotate row state that Fill starts from `CropMath.initial` for the new rotation. No behaviour change. Under Discussion until re-approved |

@@ -1,16 +1,16 @@
 ---
 id: FEAT-002
 title: Crop and resize to exact target dimensions
-status: Implemented
-version: 1.3
-updated: 2026-11-21
+status: Under Discussion
+version: 1.4
+updated: 2026-12-01
 links: [ROADMAP, FEAT-001, FEAT-004, FEAT-005, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-018]
 ---
 
 # FEAT-002 — Crop and resize to exact target dimensions
 
 ## 1. Overview
-FEAT-002 takes the image chosen through FEAT-001 (camera or gallery) and the target width×height from FEAT-005 (manual entry) or FEAT-011 (preset). It shows a crop screen whose frame is locked to the target aspect ratio, lets the user frame the subject (drag, pinch-zoom and proportional corner handles, plus a non-gesture alternative), then renders decoded pixels at **exactly W×H**. It also corrects EXIF orientation, decodes very large photos without running out of memory, and warns when the crop must be enlarged. It runs fully on-device and offline on Android (Flutter). It is crop-to-fill only: the whole W×H area is always covered by image content.
+FEAT-002 takes the image chosen through FEAT-001 (camera or gallery) and the target width×height from FEAT-005 (manual entry) or FEAT-011 (preset). It shows a crop screen whose frame is locked to the target aspect ratio, lets the user frame the subject (drag, pinch-zoom and proportional corner handles, plus a non-gesture alternative), then renders decoded pixels at **exactly W×H**. It also corrects EXIF orientation, decodes very large photos without running out of memory, and warns when the crop must be enlarged. It runs fully on-device and offline on Android (Flutter). Fill is the default: the whole W×H area is covered by image content. FEAT-008 adds Fit, which keeps the whole image and adds white borders.
 
 **Release:** MVP (R1 Phase A, roadmap effort 1.3 person-weeks, Must, RICE 23077; this row absorbed the former FEAT-003 resize, PO decision 2026-11-19) [ROADMAP]. The scope below probably exceeds 1.3 pw (see OQ-9).
 
@@ -31,7 +31,7 @@ FEAT-002 takes the image chosen through FEAT-001 (camera or gallery) and the tar
 | Downsampled decode of very large sources (FEAT-004 relies on this for 50 MP) | File size (KB), output format, JPEG flattening of transparency: **FEAT-004** |
 | Crop screen: aspect locked to target, pinch-zoom, drag, proportional corner handles (Should), non-gesture controls | Target W×H values and validation UI: **FEAT-005** (manual), **FEAT-011** (presets) |
 | High-quality resampling to exact W×H; conversion to 8-bit sRGB | Picking the image (camera/gallery, permissions): **FEAT-001** |
-| Upscale warning when the source is smaller than the target | Fill vs fit/pad modes: **FEAT-008** (FEAT-002 is fill only) |
+| Upscale warning when the source is smaller than the target | Fill vs fit modes: **FEAT-008** extends this crop screen and render (Fit keeps the whole image with white borders) |
 | Manual 90° rotate in the crop screen (Should, accepted) | Preview and "meets spec": **FEAT-006**. Signature cleanup and auto-crop: **FEAT-020 / FEAT-021**. On-device/offline guarantee and privacy copy: **FEAT-016** |
 
 ## 2. Problem statement
@@ -49,7 +49,7 @@ Applicants need photo and signature uploads at exact pixel sizes such as 300×30
 | Task speed | Median time from crop screen open to "Continue" for a first-time user | ≤ 15 s [Assumption] |
 
 **Non-goals**
-- Fit/pad, letterbox, background fill, or any mode that leaves unfilled areas (FEAT-008). FEAT-002 never stretches (no non-uniform scaling beyond rounding, FR-8).
+- Fit/pad, letterbox or background fill: delivered by FEAT-008 (Fit, white borders only), not by FEAT-002. Neither mode ever stretches (no non-uniform scaling beyond rounding, FR-8).
 - File size, JPEG/PNG encoding, flattening transparency for JPEG (FEAT-004).
 - Preview with the real compressed file and "meets spec" badge (FEAT-006).
 - Stripping or writing metadata (FEAT-018, FEAT-010). FEAT-002 only reads the orientation value.
@@ -173,11 +173,11 @@ Applicants need photo and signature uploads at exact pixel sizes such as 300×30
 | FR-4 | The system shall show a crop frame whose ratio is exactly W:H, with image drag and pinch-zoom under a frame whose ratio is fixed at W:H (its on-screen size can also change through corner handles, FR-28). The initial crop is the largest centred area at ratio W:H. Minimum zoom is the "cover" scale (no empty area inside the frame); maximum zoom is the point where the crop region's shorter side is 32 source pixels or 8× the cover scale, whichever comes first [Assumption]. The frame shall be fully visible and at least 48 dp in its shorter dimension, even at ratios of 3.75:1 or more. Where the screen cannot show an exact-ratio frame that is fully visible and at least 48 dp (beyond about 6.5:1 in portrait), the frame is drawn at the true ratio at full width with a touch band of at least 48 dp and the "limited on-screen precision" hint pointing to the buttons; the output stays exactly W×H (OQ-14, 2026-11-20). | US-1 | Must |
 | FR-5 | The system shall provide TalkBack custom accessibility actions on the crop area (move up/down/left/right, zoom in/out, centre, reset) and visible "Centre" and "Reset" buttons (≥ 48 dp, labelled). Results are identical to gesture results (same `cropRect` rules). | US-9 | Must |
 | FR-6 | The system shall support sources up to a ceiling of 200 MP (Product Owner decision 2026-11-20; best effort: a file that must be decoded in full and does not fit in memory gets the too-large message); above it, or if memory runs out at any step, it shall return `IMAGE_TOO_LARGE` or `OUT_OF_MEMORY_HANDLED` and never crash. Target pixels (W×H) shall be at most 24 MP [Assumption, FEAT-004 OQ-4]. | US-4 | Must |
-| FR-7 | **Downsampled decode, single resample.** The preview shall be a reduced decode used only for display. The final render shall decode only what is needed from the original file (region decode where the codec supports it, otherwise a full decode at a reduced sample size) at the largest power-of-two reduction such that the decoded crop region is still at least target W×H in both axes. The decode shall never reduce the crop region below the target size; if the crop region is smaller than the target, no reduction is applied. The preview bitmap shall never be used as a render input. | US-4, US-8 | Must |
+| FR-7 | **Downsampled decode, single resample.** The preview shall be a reduced decode used only for display. The final render shall decode only what is needed from the original file (region decode where the codec supports it, otherwise a full decode at a reduced sample size) at the largest power-of-two reduction such that the decoded crop region is still at least target W×H in both axes. The decode shall never reduce the crop region below the target size; if the crop region is smaller than the target, no reduction is applied. In FEAT-008 Fit the reduction uses the fitted content size fw×fh in place of W×H. The preview bitmap shall never be used as a render input. | US-4, US-8 | Must |
 | FR-8 | The system shall define the crop as an integer rectangle `cropRect` (x, y, w, h) in oriented-source pixels with `abs(w/h − W/H)` as small as possible given integers (the rounding error is under 1 source pixel on each side). The resample maps cropRect onto W×H with separate x and y scale factors only to absorb that rounding. | US-2 | Must |
 | FR-9 | The system shall resample once from the decoded region to exactly W×H using one pinned, anti-aliased algorithm chosen in Stage 6 and recorded in an ADR, with alpha handled in premultiplied form. (Linear-light and PSNR targets removed, Product Owner decision 2026-11-19.) | US-2 | Must |
 | FR-10 | The system shall obtain 8-bit sRGB pixels by asking the platform decoder for 8-bit sRGB output (which covers grayscale, 16-bit and ICC-tagged/wide-gamut sources where the platform supports them). It shall not implement its own colour conversion. Sources the platform can't decode to 8-bit sRGB (for example CMYK JPEGs on devices that don't support them) shall return `UNSUPPORTED_INPUT` with the normal message. Scope trimmed by Product Owner decision 2026-11-19. | US-2 | Must |
-| FR-11 | **Upscale warning.** upscaleFactor = `max(W/cropW, H/cropH)` computed on the current cropRect. At > 1.0 up to 2.0 the system shall show a visible information notice; above 2.0 [Assumption] it shall require explicit confirmation ("Continue anyway") before rendering. Upscaling is never blocked. The notice shall not rely on colour alone and updates live while zooming. | US-5 | Must |
+| FR-11 | **Upscale warning.** upscaleFactor = `max(W/cropW, H/cropH)` computed on the current cropRect; in FEAT-008 Fit it is the content scale `min(W/w, H/h)` on the oriented source. At > 1.0 up to 2.0 the system shall show a visible information notice; above 2.0 [Assumption] it shall require explicit confirmation ("Continue anyway") before rendering. Upscaling is never blocked. The notice shall not rely on colour alone and updates live while zooming. | US-5 | Must |
 | FR-12 | The system shall be deterministic: the same source bytes, `cropRect`, target, rotation and app version on the same device and the same OS build shall give byte-identical pixel buffers (an OS update may change the platform decoder's output). The gesture-to-cropRect conversion shall also be deterministic (same final gesture state, same cropRect). Cross-device identity is Should (depends on the platform decoder; OS decoders may differ); kept as Should by the Product Owner, 2026-11-20 (OQ-12). | US-8 | Must |
 | FR-13 | Every render shall start from the original source (re-read and re-decoded), never from a prior output, preview or intermediate resize. The crop state (cropRect, zoom, rotation) shall be restored when the user returns to the screen in the same session. | US-8 | Must |
 | FR-14 | The system shall keep alpha through crop and resample (straight alpha, 4 channels) when the source has transparency, set `hasTransparency` accurately, and show a checkerboard under transparent areas. It shall not flatten transparency; this is FEAT-004 FR-12. | US-6 | Must |
@@ -185,12 +185,12 @@ Applicants need photo and signature uploads at exact pixel sizes such as 300×30
 | FR-16 | The system shall assert before hand-off that the buffer is exactly W×H with 8-bit sRGB channels; on failure it shall hand off nothing and report an internal error ("Something went wrong preparing your image. Please try again."). | US-2 | Must |
 | FR-17 | The system shall never modify, move, rename or delete the original file, and shall only read it. | US-11 | Must |
 | FR-18 | The system shall run decode and render off the UI thread, show progress for operations over 500 ms [Assumption], be cancellable, and delete all temp files on success, cancel, failure and at app start (orphan sweep, shared with FEAT-004 FR-20). | US-11 | Must |
-| FR-19 | The system shall expose outcome codes, `upscaleFactor`, `cropRect` and `rotationApplied` to FEAT-004 and FEAT-006, and no other data derived from the source. | US-2 | Must |
+| FR-19 | The system shall expose outcome codes, `upscaleFactor`, `cropRect` and `rotationApplied` to FEAT-004 and FEAT-006, plus FEAT-008's `mode`, `contentRect` and `contentShare`, and no other data derived from the source. | US-2 | Must |
 | FR-20 | The system shall keep the crop UI usable on device rotation, split-screen and font scaling to 200%, preserving the crop state. | US-9 | Should |
 | FR-21 | The system should offer a 90° rotate (clockwise and counter-clockwise) in the crop screen; rotation shall combine with EXIF correction into one transform in the single resample. Accepted (Product Owner decision 2026-11-19, OQ-1). | US-12 | Should |
 | FR-22 | The system shall show the checkerboard and "enlarged" notices, errors and labels from localisable resources in all 6 languages, with no string concatenation. | US-10 | Must |
 | FR-23 | Crop screen controls shall mirror in RTL, while the image, crop frame and nudge arrow directions keep their physical orientation. | US-10 | Must |
-| FR-24 | The system shall not write logs, analytics fields or crash reports containing pixel data, file names, paths, EXIF values or crop coordinates; only enumerated outcome codes. | US-11 | Must |
+| FR-24 | The system shall not write logs, analytics fields or crash reports containing pixel data, file names, paths, EXIF values or crop coordinates, nor FEAT-008's mode, content rect, content share or percents; only enumerated outcome codes. | US-11 | Must |
 | FR-25 | The system shall, where a decoded source is wider than the screen preview, keep drag/zoom at ≥ 30 fps on the R1 low-end device [Assumption] by using the preview bitmap for display only. | US-1 | Should |
 | FR-26 | On Android 13 and later, the system shall hide the crop screen from the recent-apps thumbnail without blocking screenshots (no FLAG_SECURE). FEAT-006 should apply the same rule to its preview. Product Owner decision 2026-11-19 (OQ-8). | US-11 | Must |
 | FR-27 | The system should also show visible nudge buttons (up/down/left/right, step 5% of the visible crop region [Assumption], long-press repeats) and zoom in/out buttons, each ≥ 48 dp with a label. Split from FR-5, Product Owner decision 2026-11-19. | US-9 | Should |
@@ -323,3 +323,4 @@ Applicants need photo and signature uploads at exact pixel sizes such as 300×30
 | 1.2 | 2026-11-20 | Re-approved by Product Owner |
 | 1.3 | 2026-11-20 | Test environment note: emulators only (2 GB RAM profile), timing targets best effort, no physical low-end device (Product Owner). OQ-9 ticked: Shoulds stay in R1 (decided 2026-11-20). Under Discussion until re-approved |
 | 1.3 | 2026-11-20 | Re-approved by Product Owner |
+| 1.4 | 2026-12-01 | FEAT-008 change requests (FEAT-008-TECH section 12): section 1 Fill is the default and FEAT-008 adds Fit; scope row; non-goals line; FR-7 decode reduction on fw×fh in Fit; FR-11 content scale in Fit; FR-19 exposes mode, contentRect, contentShare; FR-24 never logs them. Under Discussion until re-approved |

@@ -36,7 +36,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
 
 ## Tasks
 
-### - [ ] FEAT-008-T01 — PRD change requests and AC-3.2 clarification (docs only); roadmap proposal
+### - [x] FEAT-008-T01 — PRD change requests and AC-3.2 clarification (docs only); roadmap proposal
 - **Implements:** FR-2, FR-10, FR-11, FR-22, FR-23, FR-24, FR-34 (enablers), tech section 12, OQ-T5 · **ADRs:** —
 - **Depends on:** —
 - **Size:** XS (≈ 0.05 d)

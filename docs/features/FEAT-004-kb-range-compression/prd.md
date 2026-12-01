@@ -130,7 +130,7 @@ Note: because failures are never exported, "99% inside range" is only meaningful
 | FR-18 | The system shall handle out-of-memory and oversized images without crashing, returning `IMAGE_TOO_LARGE` or `OUT_OF_MEMORY_HANDLED`. | US-5 | Must |
 | FR-19 | The system shall expose the achieved size, quality used and outcome to FEAT-006 so the preview shows real numbers (it shall not recompute them differently). | US-1 | Must |
 | FR-20 | The system shall delete all intermediate and candidate files on success, cancel, failure and at next app start (orphan sweep). | US-6 | Must |
-| FR-22 | **Notices for FEAT-015.** Success notices shall gain `qualityLowered` (a JPEG success whose quality used lies in [floor, `qWarn`), `qWarn` default 60; not for PNG, and not for files raised by quality 100 or padding) and `formatChanged` (a run with `formatSwitched`). No quality number is shown. | US-4 | Should |
+| FR-22 | **Notices for FEAT-015.** Success notices shall gain `qualityLowered` (a JPEG success whose quality used lies in [floor, `qWarn`), `qWarn` default 60; not for PNG, and not for files raised by quality 100 or padding) and `formatChanged` (a run with `formatSwitched`), and FEAT-008's `bordersAdded` (set from the buffer when Fit added borders). No quality number is shown. | US-4 | Should |
 
 ## 7. Non-functional requirements
 
@@ -143,7 +143,7 @@ Note: because failures are never exported, "99% inside range" is only meaningful
 | NFR-4 | Localisation | All FEAT-004 messages exist in English, Spanish, Portuguese (Brazil), Hindi, Indonesian and Arabic. Numbers and units use placeholders so word order can change; Arabic is RTL with bidi-isolated numbers and "KB". No message is built by string concatenation. Native-speaker review is part of the R1 Phase B exit criteria. |
 | NFR-5 | Accessibility | Progress, success and every failure are announced by TalkBack (live region); outcomes are never conveyed by colour alone; text scales with the system font size; touch targets ≥ 48 dp; messages state what happened and one next action. |
 | NFR-6 | Offline / poor network | Fully offline. The image pipeline makes no network calls (verified, per the Phase A exit criteria). No dependency on a server or downloadable codec. |
-| NFR-7 | Privacy | No logging of image content, file names, paths or pixel data; release builds log only enumerated outcome codes with no user data (section 10). `OutcomeLog` adds one enum-only suggestion line (FEAT-015 FR-20) and filters `qualityLowered` out of the logged notices, so no image-derived quality signal is logged. |
+| NFR-7 | Privacy | No logging of image content, file names, paths or pixel data; release builds log only enumerated outcome codes with no user data (section 10). `OutcomeLog` adds one enum-only suggestion line (FEAT-015 FR-20) and filters `qualityLowered` out of the logged notices, so no image-derived quality signal is logged. It also filters FEAT-008's `bordersAdded`, so the mode never reaches a log. |
 | NFR-8 | Reliability | The 99% first-try target is measured on the R1 device matrix; the 100% in-range rule for exported files has no tolerance. |
 | NFR-9 | Testability | The core search is a pure function over (pixels, target, settings), unit-testable with synthetic images and a golden-file determinism test. |
 
@@ -232,3 +232,4 @@ Note: because failures are never exported, "99% inside range" is only meaningful
 | 1.3 | 2026-11-21 | Clarification: AC-5.2 splits corrupt files (`CORRUPT_INPUT`, "we can't read this file") from formats the device cannot decode (`UNSUPPORTED_INPUT`), matching FEAT-002 gate G1 and ADR-004 v1.1. Under Discussion until re-approved |
 | 1.3 | 2026-11-21 | Re-approved by Product Owner |
 | 1.4 | 2026-12-01 | FEAT-015 change requests (FEAT-015-TECH section 10): (a) FR-10 probe as a cancellable phase 2 with the full JPEG search, `jpegWouldFit` as the gate; (b) probe also for `PNG_BELOW_MIN`; (c) new FR-22 notices `qualityLowered` and `formatChanged`, plus `CompressionRequest.formatSwitched`; (d) FR-11 early-failure callback; (e) FR-7 distinct `TOO_DEGRADED` message, size sentence left out when `closestBytes` is null; (f) NFR-7 suggestion log line and `qualityLowered` filter. Under Discussion until re-approved |
+| 1.4 | 2026-12-01 | FEAT-008 change request (FEAT-008-TECH section 12), added to the pending 1.4: `Notice.bordersAdded` set from the buffer (FR-22) and excluded from the outcome log (NFR-7). Under Discussion until re-approved |
