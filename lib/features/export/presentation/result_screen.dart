@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../ui/booth.dart';
 import '../../compression/domain/compression_result.dart';
+import '../../compression/domain/suggestions.dart';
 import '../../compression/presentation/compression_providers.dart';
+import '../../compression/presentation/failure_suggestions.dart';
 import '../../compression/presentation/outcome_messages.dart';
+import '../../compression/presentation/suggestion_controller.dart';
 import '../../crop/presentation/recents_guard.dart';
 import '../../preview/presentation/spec_check_controller.dart';
 import '../../preview/presentation/spec_check_view.dart';
@@ -23,7 +26,15 @@ import 'export_panel.dart';
 /// Leaving a match asks first when nothing was saved or shared (FEAT-007 FR-23), waits for a
 /// running save, drops the result and then calls [onStartOver].
 class ResultScreen extends ConsumerStatefulWidget {
-  const ResultScreen({super.key, required this.spec, required this.onStartOver, this.recentsBinding = const AndroidRecentsBinding()});
+  const ResultScreen({
+    super.key,
+    required this.spec,
+    required this.onStartOver,
+    this.recentsBinding = const AndroidRecentsBinding(),
+    this.onEditTarget,
+    this.onSwitchToJpeg,
+    this.onTryFill,
+  });
 
   /// The target as entered (FEAT-006 FR-3); the check compares against it and
   /// [ExportPanel] gets its dimensions.
@@ -32,6 +43,9 @@ class ResultScreen extends ConsumerStatefulWidget {
 
   /// Platform side of the recents protection (FR-19), swappable in tests.
   final RecentsBinding recentsBinding;
+
+  /// FEAT-015 failure screen actions (FR-6, FR-10, FR-12); the flow wires them.
+  final VoidCallback? onEditTarget, onSwitchToJpeg, onTryFill;
 
   @override
   ConsumerState<ResultScreen> createState() => _ResultScreenState();
@@ -99,8 +113,35 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         // FR-1: progress and no verdict until the file is measured. Leaving asks as a match does (OQ-T7).
         onBack = success == null ? () {} : () => _leave(success);
         body = const Padding(padding: EdgeInsets.only(top: 48), child: Center(child: CircularProgressIndicator()));
+      case CheckIdle()
+          when run is CompressionDone &&
+              run.result is CompressionFailure &&
+              suggestionReasons.contains((run.result as CompressionFailure).reason) &&
+              widget.onEditTarget != null:
+        // FEAT-015 failure screen for the six size reasons (FR-1, design.md).
+        onBack = null;
+        final f = run.result as CompressionFailure;
+        final tried = ref.watch(suggestionControllerProvider);
+        final runFormat = run.formatSwitched ? OutputFormat.jpeg : widget.spec.format;
+        body = FailureSuggestions(
+          done: run,
+          suggestions: suggest(SuggestionInput(
+            reason: f.reason,
+            runFormat: runFormat,
+            probe: f.probe,
+            probeFlattened: f.probeFlattened,
+            tried: {...tried.tried, (format: runFormat, fit: false)}, // fit and borders arrive with FEAT-008 (T21)
+            switches: tried.switches,
+          )),
+          switching: tried.switching,
+          onSwitchJpeg: widget.onSwitchToJpeg,
+          onTryFill: widget.onTryFill,
+          onEditTarget: widget.onEditTarget!,
+          onChooseAnother: widget.onStartOver,
+          onBack: () => Navigator.of(context).maybePop(),
+        );
       case CheckIdle():
-        // FEAT-007's running and failure branches, unchanged.
+        // FEAT-007's running and non-size failure branches, unchanged.
         onBack = null;
         final text = announcementFor(run, OutcomeMessages(l)) ?? '';
         final failed = run is CompressionDone;
