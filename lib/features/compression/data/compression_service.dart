@@ -28,8 +28,9 @@ class CompressionService {
     switch (result) {
       case CompressionSuccess(:final format, :final notices):
         _log.success(format, notices);
-      case CompressionFailure(:final reason, :final notices):
+      case CompressionFailure(:final reason, :final notices, :final probe):
         _log.failure(reason, notices);
+        if (probe == JpegProbe.skipped) _log.suggestion(SuggestionCode.probeSkipped); // FEAT-015 FR-19
     }
     return result;
   }
