@@ -203,6 +203,18 @@ abstract class AppLocalizations {
   /// **'JPEG has no transparency, so transparent areas are now white.'**
   String get noticeTransparencyFlattened;
 
+  /// FEAT-015 FR-16. Shown before Save and Share when the JPEG quality had to be lowered to fit. Never a number. Never say the form will accept the file.
+  ///
+  /// In en, this message translates to:
+  /// **'To fit your size limit, the quality was lowered. Check the preview before you upload.'**
+  String get noticeQualityLowered;
+
+  /// FEAT-015 FR-7. Shown before Save and Share after the user tapped the switch to JPEG. PNG and JPEG are format names, keep them in Latin letters.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed the format from PNG to JPEG. Check that your form allows it.'**
+  String get noticeFormatChanged;
+
   /// Screen-reader announcement during compression (NFR-5). pass and total are already formatted numbers wrapped in bidi isolates.
   ///
   /// In en, this message translates to:

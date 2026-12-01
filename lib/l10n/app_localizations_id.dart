@@ -76,6 +76,14 @@ class AppLocalizationsId extends AppLocalizations {
       'JPEG tidak mendukung transparansi, jadi area transparan sekarang berwarna putih.';
 
   @override
+  String get noticeQualityLowered =>
+      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+
+  @override
+  String get noticeFormatChanged =>
+      'You changed the format from PNG to JPEG. Check that your form allows it.';
+
+  @override
   String announceProgress(String pass, String total) {
     return 'Mengompresi, langkah $pass dari $total.';
   }

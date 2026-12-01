@@ -76,6 +76,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'JPEG não tem transparência, então as áreas transparentes agora são brancas.';
 
   @override
+  String get noticeQualityLowered =>
+      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+
+  @override
+  String get noticeFormatChanged =>
+      'You changed the format from PNG to JPEG. Check that your form allows it.';
+
+  @override
   String announceProgress(String pass, String total) {
     return 'Comprimindo, etapa $pass de $total.';
   }

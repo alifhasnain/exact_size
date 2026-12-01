@@ -29,12 +29,43 @@ final class FakeCompressionService implements CompressionService {
   Completer<void> release = Completer();
   void Function(int pass, int max)? progress;
 
+  /// FEAT-015: when set, a failure is first reported early, then the run waits
+  /// for [probeRelease] and returns the failure with this probe value.
+  JpegProbe? probeResult;
+  Completer<void> probeRelease = Completer();
+  int live = 0, maxLive = 0;
+
   @override
   Future<CompressionResult> compress(CompressionRequest request,
-      {CancelSignal? cancel, void Function(int pass, int maxPasses)? onProgress}) async {
+      {CancelSignal? cancel,
+      void Function(int pass, int maxPasses)? onProgress,
+      void Function(CompressionFailure failure)? onFailureEarly}) async {
     calls++;
+    live++;
+    if (live > maxLive) maxLive = live;
+    try {
+      return await _compress(request, cancel, onProgress, onFailureEarly);
+    } finally {
+      live--;
+    }
+  }
+
+  Future<CompressionResult> _compress(CompressionRequest request, CancelSignal? cancel,
+      void Function(int pass, int maxPasses)? onProgress, void Function(CompressionFailure failure)? onFailureEarly) async {
     progress = onProgress;
     await release.future;
+    final probe = probeResult;
+    if (probe != null) {
+      const early = CompressionFailure(reason: Reason.pngAboveMax, closestBytes: 61300, direction: Direction.tooBig);
+      onFailureEarly?.call(early);
+      await probeRelease.future;
+      final skipped = cancel?.isCancelled ?? false;
+      return CompressionFailure(
+          reason: Reason.pngAboveMax,
+          closestBytes: 61300,
+          direction: Direction.tooBig,
+          probe: skipped ? JpegProbe.skipped : probe);
+    }
     if (cancel?.isCancelled ?? false) return const CompressionFailure(reason: Reason.cancelled);
     final reason = failWith;
     if (reason != null) {
@@ -127,6 +158,77 @@ void main() {
     await tester.pump();
     expect(service.calls, 1);
     c.dispose();
+  });
+
+  group('FEAT-015-T07 probe states', () {
+    CompressionRequest png({bool switched = false}) => CompressionRequest(
+        pixels: TestPixels(2, 2, 3, Uint8List(12), hasTransparency: false),
+        minKb: 20,
+        maxKb: 50,
+        format: switched ? OutputFormat.jpeg : OutputFormat.png,
+        formatSwitched: switched);
+
+    test('Running, then Done(probing), then Done(probe); the message stays the same (AC-1.4)', () async {
+      final c = container();
+      service
+        ..probeResult = JpegProbe.fits
+        ..release.complete();
+      final run = c.read(compressionControllerProvider.notifier).start(png());
+      await pumpEventQueue();
+      final early = c.read(compressionControllerProvider) as CompressionDone;
+      expect(early.probing, isTrue);
+      expect((early.result as CompressionFailure).probe, JpegProbe.notRun);
+      final firstText = announcementFor(early, messages);
+      service.probeRelease.complete();
+      await run;
+      final last = c.read(compressionControllerProvider) as CompressionDone;
+      expect(last.probing, isFalse);
+      expect((last.result as CompressionFailure).probe, JpegProbe.fits);
+      expect(announcementFor(last, messages), firstText);
+    });
+
+    test('start() during a probe cancels and awaits it: one run at a time, the new result wins', () async {
+      final c = container();
+      service
+        ..probeResult = JpegProbe.fits
+        ..release.complete();
+      final first = c.read(compressionControllerProvider.notifier).start(png());
+      await pumpEventQueue();
+      expect((c.read(compressionControllerProvider) as CompressionDone).probing, isTrue);
+      final second = c.read(compressionControllerProvider.notifier).start(png(switched: true));
+      await pumpEventQueue();
+      expect(service.calls, 1, reason: 'the second run waits for the probe to stop');
+      service.probeResult = null; // the switched run succeeds
+      service.probeRelease.complete();
+      await Future.wait([first, second]);
+      expect((service.calls, service.maxLive), (2, 1));
+      final done = c.read(compressionControllerProvider) as CompressionDone;
+      expect(done.result, isA<CompressionSuccess>());
+      expect(done.formatSwitched, isTrue);
+    });
+
+    test('cancel() during a probe stops it: probe skipped, failure kept', () async {
+      final c = container();
+      service
+        ..probeResult = JpegProbe.fits
+        ..release.complete();
+      final run = c.read(compressionControllerProvider.notifier).start(png());
+      await pumpEventQueue();
+      await c.read(compressionControllerProvider.notifier).cancel();
+      service.probeRelease.complete();
+      await run;
+      final done = c.read(compressionControllerProvider) as CompressionDone;
+      expect((done.result as CompressionFailure).reason, Reason.pngAboveMax);
+      expect((done.result as CompressionFailure).probe, JpegProbe.skipped);
+      expect(done.probing, isFalse);
+    });
+
+    test('an unswitched run is not marked formatSwitched', () async {
+      final c = container();
+      service.release.complete();
+      await c.read(compressionControllerProvider.notifier).start(request());
+      expect((c.read(compressionControllerProvider) as CompressionDone).formatSwitched, isFalse);
+    });
   });
 
   test('cancel during a run gives CANCELLED and leaves no file', () async {

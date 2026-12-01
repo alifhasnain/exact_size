@@ -120,7 +120,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
 
   FEAT-004's other suites pass unchanged.
 
-### - [ ] FEAT-015-T07 — Service notices and `CompressionController` (early failure, `probing`, cancel-and-await)
+### - [x] FEAT-015-T07 — Service notices and `CompressionController` (early failure, `probing`, cancel-and-await)
 - **Implements:** FR-2 (early), FR-7 (notice), FR-16 (notice), FR-19 (one probe at a time), NFR-1 · **ADRs:** ADR-001, ADR-003
 - **Depends on:** T06
 - **Size:** M (0.5 d)
@@ -380,6 +380,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T04 | `JpegProbe`, `probe`/`probeFlattened`, `formatSwitched`/`probe` flag, `suggestions.dart` constants and `qualityLowered()`; NFR-9 band with planted failure; no digits in `toString()`; compression suite unchanged (80 tests) | host | PASS. Deviation: `Notice.qualityLowered` and `Notice.formatChanged` move to T13 with their strings, since `OutcomeMessages.notice` is an exhaustive switch and untranslated text must not ship |
 | 2026-12-01 | T05 | `suggest()` table test: 6,300 combinations (7 reasons × format × fit/borders × 5 probe values × flattened × 5 tried lists × 3 switch counts), catalog examples, three kinds only | host | PASS |
 | 2026-12-01 | T06 | `runner_probe_test`: early failure before the probe, no progress after it, `noFit` with zero probe passes, `PNG_BELOW_MIN` probe, `probeFlattened`, `probe: false`, time box (700 ms box, skipped in under box + 1 s), cancel gives skipped, OOM gives skipped, ≤ 10 probe passes, buffer freed once, no temp file; full suite 914 tests | host | PASS. `planPng` keeps its one-pass gate unchanged, so no FEAT-004 test changed |
+| 2026-12-01 | T07 | Controller: `Running` → `Done(probing)` → `Done(probe)` with the same message; `start()` during a probe cancels and awaits it (one run at a time, max 1 live); `cancel()` during a probe gives skipped; `formatSwitched` carried. Service: soft-band JPEG success carries `qualityLowered`, quality ≥ `qWarn` and PNG do not; switched success carries `formatChanged`; log lines hold neither `qualityLowered` nor digits; full suite 919 tests | host | PASS. `Notice.qualityLowered`/`formatChanged` and their English strings landed here after all (English-first keys listed in `untranslated_messages.json` until T18), together with the `OutcomeLog` filter so no build logs the quality signal; this replaces the T04 deviation note |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.

@@ -1,6 +1,7 @@
 import '../domain/compression_request.dart';
 import '../domain/compression_result.dart';
 import '../domain/jpeg_plan.dart';
+import '../domain/suggestions.dart';
 import 'compression_runner.dart';
 import 'outcome_log.dart';
 import 'temp_files.dart';
@@ -21,8 +22,9 @@ class CompressionService {
     CompressionRequest request, {
     CancelSignal? cancel,
     void Function(int pass, int maxPasses)? onProgress,
+    void Function(CompressionFailure failure)? onFailureEarly,
   }) async {
-    final result = await _compress(request, cancel, onProgress);
+    final result = await _compress(request, cancel, onProgress, onFailureEarly);
     switch (result) {
       case CompressionSuccess(:final format, :final notices):
         _log.success(format, notices);
@@ -36,8 +38,10 @@ class CompressionService {
     CompressionRequest request,
     CancelSignal? cancel,
     void Function(int pass, int maxPasses)? onProgress,
+    void Function(CompressionFailure failure)? onFailureEarly,
   ) async {
-    final plan = await _runner.run(request, cancel: cancel, onProgress: onProgress);
+    final plan =
+        await _runner.run(request, cancel: cancel, onProgress: onProgress, onFailureEarly: onFailureEarly);
     switch (plan) {
       case PlanFailed(:final failure):
         return failure;
@@ -61,7 +65,11 @@ class CompressionService {
           subsampling: r.subsampling,
           optimisedHuffman: r.optimisedHuffman,
           paddingBytes: r.paddingBytes,
-          notices: r.notices,
+          notices: {
+            ...r.notices,
+            if (qualityLowered(r.format, r.quality, r.paddingBytes)) Notice.qualityLowered, // FEAT-015 FR-16
+            if (request.formatSwitched) Notice.formatChanged, // FEAT-015 FR-7
+          },
         );
     }
   }

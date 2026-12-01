@@ -76,6 +76,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'JPEG में पारदर्शिता नहीं होती, इसलिए पारदर्शी हिस्से सफ़ेद कर दिए गए हैं।';
 
   @override
+  String get noticeQualityLowered =>
+      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+
+  @override
+  String get noticeFormatChanged =>
+      'You changed the format from PNG to JPEG. Check that your form allows it.';
+
+  @override
   String announceProgress(String pass, String total) {
     return 'कंप्रेस हो रहा है, $total में से चरण $pass।';
   }

@@ -1,1 +1,31 @@
-{}
+{
+  "ar": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ],
+
+  "es": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ],
+
+  "hi": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ],
+
+  "id": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ],
+
+  "pt": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ],
+
+  "pt_BR": [
+    "noticeQualityLowered",
+    "noticeFormatChanged"
+  ]
+}

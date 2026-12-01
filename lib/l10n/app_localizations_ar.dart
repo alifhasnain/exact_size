@@ -76,6 +76,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يدعم JPEG الشفافية، لذا أصبحت المناطق الشفافة بيضاء.';
 
   @override
+  String get noticeQualityLowered =>
+      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+
+  @override
+  String get noticeFormatChanged =>
+      'You changed the format from PNG to JPEG. Check that your form allows it.';
+
+  @override
   String announceProgress(String pass, String total) {
     return 'جارٍ ضغط الصورة، الخطوة $pass من $total.';
   }
