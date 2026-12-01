@@ -19,8 +19,22 @@ final class TargetSpec {
   Target get dimensions => Target(width, height);
 
   /// FEAT-004 job; ownership of [pixels] moves with the request (ADR-003).
-  CompressionRequest request(PixelBuffer pixels) =>
-      CompressionRequest(pixels: pixels, minKb: minKb, maxKb: maxKb, format: format);
+  /// FEAT-015: [format] overrides this run only ([formatSwitched]); [probe]
+  /// is false when the JPEG option was already tried.
+  CompressionRequest request(PixelBuffer pixels,
+          {OutputFormat? format, bool formatSwitched = false, bool probe = true}) =>
+      CompressionRequest(
+          pixels: pixels,
+          minKb: minKb,
+          maxKb: maxKb,
+          format: format ?? this.format,
+          formatSwitched: formatSwitched,
+          probe: probe);
+
+  /// A copy with another format, for the spec check of a switched run
+  /// (FEAT-015 FR-7). The typed spec is never replaced.
+  TargetSpec withFormat(OutputFormat f) =>
+      TargetSpec(width: width, height: height, minKb: minKb, maxKb: maxKb, format: f);
 
   @override
   bool operator ==(Object other) =>

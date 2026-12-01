@@ -142,7 +142,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - A planted log of the quality number, a KB value or a path makes the test fail.
   - No log or crash path passes failure, probe or suggestion data to any SDK (grep of the ad and analytics call sites finds none).
 
-### - [ ] FEAT-015-T09 — `SuggestionController`, `TargetSpec.request`/`withFormat`, double-tap guard
+### - [x] FEAT-015-T09 — `SuggestionController`, `TargetSpec.request`/`withFormat`, double-tap guard
 - **Implements:** FR-15, FR-24, FR-7 (typed spec untouched), AC-7.3, AC-7.4, AC-9.4 · **ADRs:** ADR-001
 - **Depends on:** T05
 - **Size:** M (0.5 d)
@@ -382,6 +382,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T06 | `runner_probe_test`: early failure before the probe, no progress after it, `noFit` with zero probe passes, `PNG_BELOW_MIN` probe, `probeFlattened`, `probe: false`, time box (700 ms box, skipped in under box + 1 s), cancel gives skipped, OOM gives skipped, ≤ 10 probe passes, buffer freed once, no temp file; full suite 914 tests | host | PASS. `planPng` keeps its one-pass gate unchanged, so no FEAT-004 test changed |
 | 2026-12-01 | T07 | Controller: `Running` → `Done(probing)` → `Done(probe)` with the same message; `start()` during a probe cancels and awaits it (one run at a time, max 1 live); `cancel()` during a probe gives skipped; `formatSwitched` carried. Service: soft-band JPEG success carries `qualityLowered`, quality ≥ `qWarn` and PNG do not; switched success carries `formatChanged`; log lines hold neither `qualityLowered` nor digits; full suite 919 tests | host | PASS. `Notice.qualityLowered`/`formatChanged` and their English strings landed here after all (English-first keys listed in `untranslated_messages.json` until T18), together with the `OutcomeLog` filter so no build logs the quality signal; this replaces the T04 deviation note |
 | 2026-12-01 | T08 | `suggestion_log_sink_test`: wrapper, `debugPrint` and `FlutterError.onError` captured over ABOVE_MAX, TOO_DEGRADED, soft-band success, PNG_ABOVE_MAX fit and no-fit, PNG_BELOW_MIN, probe skipped (logs `PROBE_SKIPPED`), switched success, NO_FIT line, every `SuggestionCode`; all lines enum-only, no digit, no `qualityLowered`; planted quality, KB and path lines are caught; no ad, analytics, crash or `dart:developer` call site in `lib/`; full suite 922 tests | host | PASS |
+| 2026-12-01 | T09 | `SuggestionController`: 4-tap chain with the engine never repeats a (format, mode) pair and stops at 2 switches; double tap starts once; `clear()` empties, no clear keeps; `withFormat` copy keeps the typed PNG; `request(format, formatSwitched, probe)`; no storage, file or log call; full suite 927 tests | host | PASS. The `clear()` call sites (edit target, choose another, start over, route pop, crop end) are wired with the flow in T16 |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
