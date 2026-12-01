@@ -37,7 +37,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
 
 ## Tasks
 
-### - [ ] FEAT-015-T01 — PRD change requests for FEAT-004 and FEAT-006 (docs only); notes to FEAT-002, FEAT-007, FEAT-008
+### - [x] FEAT-015-T01 — PRD change requests for FEAT-004 and FEAT-006 (docs only); notes to FEAT-002, FEAT-007, FEAT-008
 - **Implements:** FR-1, FR-3, FR-5, FR-7, FR-16, FR-20 (enablers), tech section 10 · **ADRs:** —
 - **Depends on:** —
 - **Size:** XS (≈ 0.05 d)
