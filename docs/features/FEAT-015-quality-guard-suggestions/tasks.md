@@ -66,7 +66,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - The existing FEAT-002 crop tests and goldens pass unchanged.
   - The result is in the Test record. If any pair differs, G-D fails: stop and report.
 
-### - [ ] FEAT-015-T03 — Spike: `closestBytes` at the floor for `TOO_DEGRADED` (OQ-7) — gate G-C, push P1
+### - [x] FEAT-015-T03 — Spike: `closestBytes` at the floor for `TOO_DEGRADED` (OQ-7) — gate G-C, push P1
 - **Implements:** FR-3, AC-1.1, AC-1.5 (input) · **ADRs:** ADR-002
 - **Depends on:** T02 (G-D)
 - **Size:** XS (0.1 d)
@@ -375,6 +375,8 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T02 | `FEAT-015 determinism:` rows (jpeg, jpeg_exif6, png_alpha, png_chart, upscaled) with planted one-byte check | API 36.1 emulator | Pending: emulator stuck offline after start; API 28 runs them in P1 CI |
 | 2026-12-01 | T03 | G-C: `TOO_DEGRADED` `closestBytes` equals A@qFloor on 3 synthetic photos (real libjpeg-turbo) | host | PASS |
 | 2026-12-01 | T03 | Local `flutter analyze`, `flutter test` (898 tests) | host | PASS |
+| 2026-12-01 | T02/T03 | P1 CI: `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled (gate G-D) | CI run 46683759485, API 28 | PASS |
+| 2026-12-01 | P1 | CI build, analyze, test, tree shaking; API 28 job failed once in `pick_share_test` (warm shares, element lookup, unrelated), green on the one allowed re-run | CI run 46683759485 | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
