@@ -5,6 +5,8 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T10: probe truth 19/19 and no JPEG below the floor, on host and the API 36 phone
+- FEAT-015-T02: render request lifted onto CropSession; two renders byte-identical on host, API 28 CI and the API 36 phone (gate G-D)
 - FEAT-015-T13: English strings for the failure screen, honest TOO_DEGRADED text, no '0 KB' when the size is unknown, banned-phrase test
 - FEAT-015-T11: qWarn study on the synthetic set: signature strokes stop breaking at q60, so qWarn stays 60
 - FEAT-015-T09: memory-only tried list with a 2-switch limit and double-tap guard; TargetSpec format override on a copy

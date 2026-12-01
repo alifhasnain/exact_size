@@ -52,7 +52,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - Committed locally and pushed with P1.
 - **Done when:** `git diff` shows only the FEAT-004 and FEAT-006 PRD files, each with a Change log line, status `Under Discussion`, and either one new version or FEAT-015 lines added to FEAT-008's pending version (never two bumps). No FEAT-002, FEAT-007 or FEAT-008 doc, code, roadmap or ADR changed. The Product Owner is told that G0 is needed, which tasks each `/approve` blocks, and the three notes.
 
-### - [ ] FEAT-015-T02 — Spike: re-render the current crop, determinism test (NFR-3) — gate G-D
+### - [x] FEAT-015-T02 — Spike: re-render the current crop, determinism test (NFR-3) — gate G-D
 - **Implements:** NFR-3 (precondition), FR-6 (re-render path), tech risks 1 and 2 · **ADRs:** ADR-001, ADR-003
 - **Depends on:** T01 (FEAT-002 note answered)
 - **Size:** M (0.5 d, time-boxed spike)
@@ -154,7 +154,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - `withFormat(jpeg)` returns a copy; the typed spec still reads PNG (AC-2.4);
   - no `shared_preferences`, file write or log call in the controller (grep).
 
-### - [ ] FEAT-015-T10 — Probe truth corpus and no-export-below-floor test
+### - [x] FEAT-015-T10 — Probe truth corpus and no-export-below-floor test
 - **Implements:** NFR-3, AC-2.7, FR-17, AC-6.4, FR-5, OQ-T3 · **ADRs:** ADR-002, ADR-003
 - **Depends on:** T02, T07, T09
 - **Size:** M (0.4 d)
@@ -387,6 +387,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T10 | `truth:` rows in `crop_data_matrix` | API 36.1 emulator | Pending (emulator offline); API 28 at P2 CI |
 | 2026-12-01 | T11 | `tool/qwarn_study.dart` on the FEAT-004-T26 set (4 photos, 4 signatures), marker = luma SSIM < 0.95 or more stroke parts than the original. Share marked, photo / signature: q40 50% / 100%; q45 to q55 50% / 50%; q60 to q90 50% / 0%; q95 and q100 0% / 0%. The two noisy photos stay under 0.95 SSIM up to q90 because of their own noise, so the photo column does not discriminate; signature strokes stop breaking at q60 | host | `qWarn` stays 60 (T04 NFR-9 and T07 notice tests pass). For PRD OQ-4: signature strokes break up at q55 and below, above the floor of 40; no per-kind floor in R1 |
 | 2026-12-01 | T13 | 18 English keys (plus the 2 notice keys from T07) with descriptions; banned-phrase test over the 20 FEAT-015 keys with a planted "will be accepted" caught and only `suggestJpegCaveat` allowed "accept"; `TOO_DEGRADED` ≠ `ABOVE_MAX`; null `closestBytes` never shows "0 KB"; FEAT-006 rounding (50.1 KB up, 19.5 KB down); NO_FIT narrow text; item caveats without numbers; the two notices show through `SpecCheckView` with no digit; full suite 935 tests | host | PASS. Other locales fall back to English and are listed in `untranslated_messages.json` until T18, so the presence test stays green |
+| 2026-12-01 | T02, T10, T12 | `crop_data_matrix` (47 tests) on the connected phone, API 36, in place of the API 36.1 emulator (Product Owner 2026-12-01: emulator stopped, use the device): `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled PASS; `truth:` 19/19, 19 exported, gate-no 5, misses 0; `probe-time:2mp` median 795 ms, p95 909 ms (target ≤ 3 s / ≤ 8 s); `probe-mem:2mp` peak RSS +33 MB (≤ 60 MB); `probe-mem:24mp` PNG_ABOVE_MAX, probe fits, peak RSS +244 MB (information only; no crash); FEAT-018 logcat scan 0 hits; test build removed after the run | physical phone, API 36 | PASS. `probeTimeBox` stays 8 s |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
