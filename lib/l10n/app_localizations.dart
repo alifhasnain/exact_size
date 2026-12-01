@@ -149,6 +149,114 @@ abstract class AppLocalizations {
   /// **'PNG can\'t be made bigger. If the form accepts JPEG, try JPEG.'**
   String get outcomeHintTryJpeg;
 
+  /// FEAT-015 FR-3. TOO_DEGRADED: the app chose not to make the file. target is the size range or maximum ('20–50 KB' or '50 KB'); smallest is the size at the lowest quality the app accepts ('61.3 KB'). Both are formatted and bidi-isolated. Must read differently from outcomeCantReachRange. Never say the form will accept a file.
+  ///
+  /// In en, this message translates to:
+  /// **'To fit {target} this picture would need very low quality, so we didn\'t make it. The smallest we\'d make is about {smallest}.'**
+  String outcomeTooDegradedWithSize(String target, String smallest);
+
+  /// FEAT-015 FR-3, AC-1.5. Same as outcomeTooDegradedWithSize when the smallest size is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'To fit {target} this picture would need very low quality, so we didn\'t make it.'**
+  String outcomeTooDegraded(String target);
+
+  /// FEAT-015 AC-1.5. outcomeCantReachRange when the closest size is unknown (never show '0 KB').
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t reach {range} for this image at this size.'**
+  String outcomeCantReachRangeNoSize(String range);
+
+  /// FEAT-015 AC-1.5. outcomeCantReachMax when the closest size is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t get this image down to {max} at this size.'**
+  String outcomeCantReachMaxNoSize(String max);
+
+  /// FEAT-015 section 5, NO_FIT. achieved is the closest size, formatted and bidi-isolated.
+  ///
+  /// In en, this message translates to:
+  /// **'This range is very narrow, so no file size fits inside it. Closest: {achieved}.'**
+  String outcomeNoFitNarrow(String achieved);
+
+  /// FEAT-015 FR-6. Button on the failure screen: runs the same picture again as a JPEG. JPEG and PNG stay in Latin letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a JPEG instead'**
+  String get suggestJpeg;
+
+  /// FEAT-015 FR-6, FR-18. Caveat under suggestJpeg. A condition, not a promise that the form accepts the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if your form accepts JPEG.'**
+  String get suggestJpegCaveat;
+
+  /// FEAT-015 FR-8. Extra caveat under suggestJpeg when the picture has transparent areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent areas become white.'**
+  String get suggestJpegTransparent;
+
+  /// FEAT-015 FR-9. Extra caveat under suggestJpeg when the JPEG fits only at lower quality. Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The JPEG will be at lower quality.'**
+  String get suggestJpegLowerQuality;
+
+  /// FEAT-015 FR-10. Button: back to the crop step with the Fill mode (crops the edges, no white borders). Fill is the mode name from FEAT-008.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Fill'**
+  String get suggestFill;
+
+  /// FEAT-015 FR-10. Caveat under suggestFill. 'May help', never a promise.
+  ///
+  /// In en, this message translates to:
+  /// **'It may help. Fill crops the edges.'**
+  String get suggestFillCaveat;
+
+  /// FEAT-015 FR-14. Tip on the failure screen when the file is too big.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo with a plain background and even light makes a smaller file.'**
+  String get suggestTipPhoto;
+
+  /// FEAT-015 FR-15. Shown when the suggestions are used up.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve tried the options we can. Check the limits on your form.'**
+  String get suggestNoneLeft;
+
+  /// FEAT-015 FR-19. Shown while the app checks whether a JPEG would fit.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking options'**
+  String get suggestChecking;
+
+  /// FEAT-015 FR-21. Polite screen-reader announcement when the suggestions are ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Things to try: {count}.'**
+  String suggestReady(String count);
+
+  /// FEAT-015 FR-12. Button on the failure screen: back to the target step with the typed values kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit target'**
+  String get actionEditTarget;
+
+  /// FEAT-015 FR-13. Information under Edit target when the file is too big. No computed value.
+  ///
+  /// In en, this message translates to:
+  /// **'A smaller picture size makes a smaller file. Change it only if your form allows.'**
+  String get editTargetSmaller;
+
+  /// FEAT-015 FR-13. Information under Edit target when the file is too small. No computed value.
+  ///
+  /// In en, this message translates to:
+  /// **'A larger picture size makes a larger file. Change it only if your form allows.'**
+  String get editTargetLarger;
+
   /// FEAT-004 AC-5.2: the device can't decode the chosen file.
   ///
   /// In en, this message translates to:

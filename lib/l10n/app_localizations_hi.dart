@@ -41,6 +41,76 @@ class AppLocalizationsHi extends AppLocalizations {
       'PNG फ़ाइल का साइज़ बढ़ाया नहीं जा सकता। अगर फ़ॉर्म JPEG स्वीकार करता है, तो JPEG आज़माएँ।';
 
   @override
+  String outcomeTooDegradedWithSize(String target, String smallest) {
+    return 'To fit $target this picture would need very low quality, so we didn\'t make it. The smallest we\'d make is about $smallest.';
+  }
+
+  @override
+  String outcomeTooDegraded(String target) {
+    return 'To fit $target this picture would need very low quality, so we didn\'t make it.';
+  }
+
+  @override
+  String outcomeCantReachRangeNoSize(String range) {
+    return 'We can\'t reach $range for this image at this size.';
+  }
+
+  @override
+  String outcomeCantReachMaxNoSize(String max) {
+    return 'We can\'t get this image down to $max at this size.';
+  }
+
+  @override
+  String outcomeNoFitNarrow(String achieved) {
+    return 'This range is very narrow, so no file size fits inside it. Closest: $achieved.';
+  }
+
+  @override
+  String get suggestJpeg => 'Make a JPEG instead';
+
+  @override
+  String get suggestJpegCaveat => 'Only if your form accepts JPEG.';
+
+  @override
+  String get suggestJpegTransparent => 'Transparent areas become white.';
+
+  @override
+  String get suggestJpegLowerQuality => 'The JPEG will be at lower quality.';
+
+  @override
+  String get suggestFill => 'Try Fill';
+
+  @override
+  String get suggestFillCaveat => 'It may help. Fill crops the edges.';
+
+  @override
+  String get suggestTipPhoto =>
+      'A photo with a plain background and even light makes a smaller file.';
+
+  @override
+  String get suggestNoneLeft =>
+      'We\'ve tried the options we can. Check the limits on your form.';
+
+  @override
+  String get suggestChecking => 'Checking options';
+
+  @override
+  String suggestReady(String count) {
+    return 'Things to try: $count.';
+  }
+
+  @override
+  String get actionEditTarget => 'Edit target';
+
+  @override
+  String get editTargetSmaller =>
+      'A smaller picture size makes a smaller file. Change it only if your form allows.';
+
+  @override
+  String get editTargetLarger =>
+      'A larger picture size makes a larger file. Change it only if your form allows.';
+
+  @override
   String get outcomeUnsupportedInput =>
       'इस डिवाइस पर यह फ़ाइल प्रकार समर्थित नहीं है।';
 

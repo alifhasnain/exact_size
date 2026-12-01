@@ -190,7 +190,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - Local `flutter analyze` and `flutter test` are green.
   - P2 CI API 28 is green, including the `truth:`, floor and `probe-` rows (one re-run rule).
 
-### - [ ] FEAT-015-T13 — English ARB keys, `OutcomeMessages`, banned-phrase test
+### - [x] FEAT-015-T13 — English ARB keys, `OutcomeMessages`, banned-phrase test
 - **Implements:** FR-3, FR-13, FR-14 (text), FR-18, FR-23 (English), FR-7 and FR-16 (notice text), FR-8, FR-9 (caveats), AC-1.2, AC-1.5, AC-5.4, AC-6.5 · **ADRs:** —
 - **Depends on:** T12 (G2), T03 (G-C result), G0 (`/approve FEAT-006`)
 - **Size:** S (0.3 d)
@@ -386,6 +386,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T10 | Probe truth corpus (26 synthetic rows: photos, noise, transparent photos, signatures, transparent signatures, tiny photos; PNG_ABOVE_MAX and PNG_BELOW_MIN): probe fits ⇒ switched run success 19/19; 19 exported JPEGs, 0 below `qFloor`; planted `qFloor - 1` caught; `jpegWouldFit` gate said no 5 times, misses 0 | host | PASS |
 | 2026-12-01 | T10 | `truth:` rows in `crop_data_matrix` | API 36.1 emulator | Pending (emulator offline); API 28 at P2 CI |
 | 2026-12-01 | T11 | `tool/qwarn_study.dart` on the FEAT-004-T26 set (4 photos, 4 signatures), marker = luma SSIM < 0.95 or more stroke parts than the original. Share marked, photo / signature: q40 50% / 100%; q45 to q55 50% / 50%; q60 to q90 50% / 0%; q95 and q100 0% / 0%. The two noisy photos stay under 0.95 SSIM up to q90 because of their own noise, so the photo column does not discriminate; signature strokes stop breaking at q60 | host | `qWarn` stays 60 (T04 NFR-9 and T07 notice tests pass). For PRD OQ-4: signature strokes break up at q55 and below, above the floor of 40; no per-kind floor in R1 |
+| 2026-12-01 | T13 | 18 English keys (plus the 2 notice keys from T07) with descriptions; banned-phrase test over the 20 FEAT-015 keys with a planted "will be accepted" caught and only `suggestJpegCaveat` allowed "accept"; `TOO_DEGRADED` ≠ `ABOVE_MAX`; null `closestBytes` never shows "0 KB"; FEAT-006 rounding (50.1 KB up, 19.5 KB down); NO_FIT narrow text; item caveats without numbers; the two notices show through `SpecCheckView` with no digit; full suite 935 tests | host | PASS. Other locales fall back to English and are listed in `untranslated_messages.json` until T18, so the presence test stays green |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.

@@ -99,6 +99,25 @@ void main() {
     expect(find.textContaining('JPEG has no transparency'), findsOneWidget);
   });
 
+  testWidgets('FEAT-015: quality-lowered and format-changed notices show through the notice loop, with no number',
+      (tester) async {
+    const s = CompressionSuccess(
+      tempFilePath: '[PLACEHOLDER].jpg',
+      sizeBytes: 48200,
+      format: OutputFormat.jpeg,
+      quality: 47,
+      notices: {Notice.qualityLowered, Notice.formatChanged},
+    );
+    await pump(tester, meets(out(300, 300), await image(tester, 30, 30), s: s));
+    expect(find.byType(BoothNotice), findsNWidgets(2));
+    final q = find.textContaining('the quality was lowered'), f = find.textContaining('from PNG to JPEG');
+    expect(q, findsOneWidget);
+    expect(f, findsOneWidget);
+    for (final finder in [q, f]) {
+      expect(tester.widget<Text>(finder).data, isNot(matches(RegExp('[0-9]'))));
+    }
+  });
+
   test('preview box keeps the measured aspect, ≤ 40% of the height, ≤ 4 device px per px (AC-4.1, FR-14)', () {
     for (final (w, h) in [(300, 300), (140, 60), (6000, 4000), (60, 2000)]) {
       final box = previewBoxSize(w, h, maxWidth: 278, screenHeight: 640, devicePixelRatio: 3);

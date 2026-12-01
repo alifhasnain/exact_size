@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../domain/compression_result.dart';
+import '../domain/suggestions.dart';
 import '../domain/target_validator.dart';
 
 /// Text for a failure: the message, plus an optional hint line (FR-10, PRD
@@ -28,8 +29,10 @@ class OutcomeMessages {
   FailureText failure(CompressionFailure f, {required int? minKb, required int maxKb}) {
     final l = _l10n;
     return switch (f.reason) {
+      Reason.tooDegraded => FailureText(_tooDegraded(f, minKb: minKb, maxKb: maxKb)),
+      Reason.noFit when f.closestBytes != null =>
+        FailureText(l.outcomeNoFitNarrow(_kb(achievedKb(f.closestBytes!, f.direction)))),
       Reason.aboveMax ||
-      Reason.tooDegraded ||
       Reason.noFit ||
       Reason.belowMin ||
       Reason.pngAboveMax ||
@@ -83,12 +86,57 @@ class OutcomeMessages {
   String get internalError => _l10n.outcomeInternalError;
 
   String _cantReach(CompressionFailure f, {required int? minKb, required int maxKb}) {
-    final achieved = _kb(achievedKb(f.closestBytes ?? 0, f.direction));
+    final closest = f.closestBytes;
+    // FEAT-015 AC-1.5: an unknown size is left out, never shown as "0 KB".
+    if (closest == null) {
+      return minKb == null
+          ? _l10n.outcomeCantReachMaxNoSize(_kb(maxKb))
+          : _l10n.outcomeCantReachRangeNoSize(_range(minKb, maxKb));
+    }
+    final achieved = _kb(achievedKb(closest, f.direction));
     return minKb == null
         ? _l10n.outcomeCantReachMax(_kb(maxKb), achieved)
-        : _l10n.outcomeCantReachRange(
-            _iso(_l10n.kbRange(_number.format(minKb), _number.format(maxKb))), achieved);
+        : _l10n.outcomeCantReachRange(_range(minKb, maxKb), achieved);
   }
+
+  /// FEAT-015 FR-3: the app chose not to make the file. The smallest size is
+  /// the file at the quality floor (gate G-C held), rounded away from the target.
+  String _tooDegraded(CompressionFailure f, {required int? minKb, required int maxKb}) {
+    final target = minKb == null ? _kb(maxKb) : _range(minKb, maxKb);
+    final closest = f.closestBytes;
+    return closest == null
+        ? _l10n.outcomeTooDegraded(target)
+        : _l10n.outcomeTooDegradedWithSize(target, _kb(achievedKb(closest, Direction.tooBig)));
+  }
+
+  String _range(int minKb, int maxKb) => _iso(_l10n.kbRange(_number.format(minKb), _number.format(maxKb)));
+
+  /// FEAT-015 FR-6 to FR-10, FR-14: the button or tip text of an item, then
+  /// its caveat lines (no numbers).
+  ({String label, List<String> caveats}) suggestion(SuggestionItem item) => switch (item.kind) {
+        SuggestionKind.formatJpeg => (
+            label: _l10n.suggestJpeg,
+            caveats: [
+              _l10n.suggestJpegCaveat,
+              if (item.transparencyLost) _l10n.suggestJpegTransparent,
+              if (item.lowerQuality) _l10n.suggestJpegLowerQuality,
+            ]
+          ),
+        SuggestionKind.modeFill => (label: _l10n.suggestFill, caveats: [_l10n.suggestFillCaveat]),
+        SuggestionKind.tipPhoto => (label: _l10n.suggestTipPhoto, caveats: const []),
+      };
+
+  /// FEAT-015 FR-13: what a picture-size change would do, as information only.
+  String? editTargetInfo(Direction? direction) => switch (direction) {
+        Direction.tooBig => _l10n.editTargetSmaller,
+        Direction.tooSmall => _l10n.editTargetLarger,
+        null => null,
+      };
+
+  String get checkingOptions => _l10n.suggestChecking;
+  String get noneLeft => _l10n.suggestNoneLeft;
+  String get editTarget => _l10n.actionEditTarget;
+  String suggestionsReady(int count) => _l10n.suggestReady(_iso(_number.format(count)));
 
   String _kb(num value) => _iso(_l10n.kbAmount(_number.format(value)));
 
