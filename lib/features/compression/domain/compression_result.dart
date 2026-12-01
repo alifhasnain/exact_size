@@ -26,6 +26,10 @@ enum Reason {
 /// Notices shown with a result (FR-4, FR-8, FR-12).
 enum Notice { narrowRange, paddingAdded, transparencyFlattened }
 
+/// Result of the FEAT-015 JPEG probe after a PNG size failure (FR-5). An
+/// enum only: no size or quality from the probe leaves the worker.
+enum JpegProbe { notRun, fits, fitsLowQuality, noFit, skipped }
+
 /// Which way the closest achievable size misses the target (FR-11).
 enum Direction { tooBig, tooSmall }
 
@@ -67,6 +71,8 @@ final class CompressionFailure extends CompressionResult {
     this.closestBytes,
     this.direction,
     this.jpegWouldFit = false,
+    this.probe = JpegProbe.notRun,
+    this.probeFlattened = false,
     Set<Notice> notices = const {},
   }) : super(notices);
 
@@ -76,4 +82,10 @@ final class CompressionFailure extends CompressionResult {
 
   /// PNG_ABOVE_MAX only: one JPEG probe fitted (FR-10).
   final bool jpegWouldFit;
+
+  /// FEAT-015 phase-2 probe for PNG_ABOVE_MAX and PNG_BELOW_MIN.
+  final JpegProbe probe;
+
+  /// The probe flattened transparency onto white (FEAT-015 FR-8). Not logged.
+  final bool probeFlattened;
 }

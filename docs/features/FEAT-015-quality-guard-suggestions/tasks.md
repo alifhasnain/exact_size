@@ -77,7 +77,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - P1 CI is green, and the API 28 `determinism:` rows pass (one re-run rule).
   - Both results are in the Test record.
 
-### - [ ] FEAT-015-T04 — Domain types, constants and `qualityLowered()`
+### - [x] FEAT-015-T04 — Domain types, constants and `qualityLowered()`
 - **Implements:** FR-5 (`JpegProbe`), FR-7 (`formatSwitched`), FR-16 (pure rule), FR-17 (band starts at floor), NFR-9 · **ADRs:** —
 - **Depends on:** T03 (G1), G0 (`/approve FEAT-004`)
 - **Size:** S (0.25 d)
@@ -377,6 +377,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T03 | Local `flutter analyze`, `flutter test` (898 tests) | host | PASS |
 | 2026-12-01 | T02/T03 | P1 CI: `FEAT-015 determinism:` jpeg, jpeg_exif6, png_alpha, png_chart, upscaled (gate G-D) | CI run 46683759485, API 28 | PASS |
 | 2026-12-01 | P1 | CI build, analyze, test, tree shaking; API 28 job failed once in `pick_share_test` (warm shares, element lookup, unrelated), green on the one allowed re-run | CI run 46683759485 | PASS |
+| 2026-12-01 | T04 | `JpegProbe`, `probe`/`probeFlattened`, `formatSwitched`/`probe` flag, `suggestions.dart` constants and `qualityLowered()`; NFR-9 band with planted failure; no digits in `toString()`; compression suite unchanged (80 tests) | host | PASS. Deviation: `Notice.qualityLowered` and `Notice.formatChanged` move to T13 with their strings, since `OutcomeMessages.notice` is an exhaustive switch and untranslated text must not ship |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
