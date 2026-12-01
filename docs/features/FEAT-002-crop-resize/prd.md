@@ -1,7 +1,7 @@
 ---
 id: FEAT-002
 title: Crop and resize to exact target dimensions
-status: Under Discussion
+status: Approved
 version: 1.4
 updated: 2026-12-01
 links: [ROADMAP, FEAT-001, FEAT-004, FEAT-005, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-018]
@@ -324,3 +324,4 @@ Applicants need photo and signature uploads at exact pixel sizes such as 300×30
 | 1.3 | 2026-11-20 | Test environment note: emulators only (2 GB RAM profile), timing targets best effort, no physical low-end device (Product Owner). OQ-9 ticked: Shoulds stay in R1 (decided 2026-11-20). Under Discussion until re-approved |
 | 1.3 | 2026-11-20 | Re-approved by Product Owner |
 | 1.4 | 2026-12-01 | FEAT-008 change requests (FEAT-008-TECH section 12): section 1 Fill is the default and FEAT-008 adds Fit; scope row; non-goals line; FR-7 decode reduction on fw×fh in Fit; FR-11 content scale in Fit; FR-19 exposes mode, contentRect, contentShare; FR-24 never logs them. Under Discussion until re-approved |
+| 1.4 | 2026-12-01 | Re-approved by Product Owner |

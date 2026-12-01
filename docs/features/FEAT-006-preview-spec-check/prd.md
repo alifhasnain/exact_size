@@ -1,7 +1,7 @@
 ---
 id: FEAT-006
 title: Preview with "meets spec" check
-status: Under Discussion
+status: Approved
 version: 1.2
 updated: 2026-12-01
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-002, FEAT-004, FEAT-005, FEAT-007, FEAT-010, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-025, FEAT-027]
@@ -239,3 +239,4 @@ First-try success (99%) is measured in pre-release device tests, not production 
 | 1.1 | 2026-11-25 | Clarification (FEAT-006-TECH OQ-T3): FR-6 states the existing display rule exactly (inside the window ÷ 1000 to the nearest tenth; above the maximum ÷ 1000 rounded up; below the minimum ÷ 1024 rounded down). No behaviour change. Approved by Product Owner |
 | 1.2 | 2026-12-01 | FEAT-015 change requests (FEAT-015-TECH section 10): FR-20 failure state gains the FEAT-015 area; FR-18 shows the two new notices (quality lowered, format changed); FR-3 Format row uses the run's spec. Under Discussion until re-approved |
 | 1.2 | 2026-12-01 | FEAT-008 change requests (FEAT-008-TECH section 12), added to the pending 1.2: FR-9 Must when the borders notice is present; FR-13 hairline outside the bounds is not an overlay and is required with borders; FR-18 notice list gains "borders added" through the FEAT-004 text path. Under Discussion until re-approved |
+| 1.2 | 2026-12-01 | Re-approved by Product Owner |

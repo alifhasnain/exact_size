@@ -1,7 +1,7 @@
 ---
 id: FEAT-008
 title: Fill vs fit modes
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-01
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-020, FEAT-028, FEAT-029]
@@ -308,3 +308,4 @@ Each has a recommended default; the default applies if the Product Owner does no
 | 0.1 | 2026-12-01 | First draft |
 | 1.0 | 2026-12-01 | Approved (/approve); open questions closed with their recommended defaults |
 | 1.1 | 2026-12-01 | Clarification (FEAT-008-TECH section 12), OQ-T5: AC-3.2 and the section 9 rotate row state that Fill starts from `CropMath.initial` for the new rotation. No behaviour change. Under Discussion until re-approved |
+| 1.1 | 2026-12-01 | Re-approved by Product Owner |

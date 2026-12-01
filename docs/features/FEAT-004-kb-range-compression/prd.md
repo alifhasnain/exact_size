@@ -1,7 +1,7 @@
 ---
 id: FEAT-004
 title: Compress to a min–max KB range with JPEG/PNG choice
-status: Under Discussion
+status: Approved
 version: 1.4
 updated: 2026-12-01
 links: [ROADMAP, FEAT-002, FEAT-005, FEAT-006, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-010]
@@ -233,3 +233,4 @@ Note: because failures are never exported, "99% inside range" is only meaningful
 | 1.3 | 2026-11-21 | Re-approved by Product Owner |
 | 1.4 | 2026-12-01 | FEAT-015 change requests (FEAT-015-TECH section 10): (a) FR-10 probe as a cancellable phase 2 with the full JPEG search, `jpegWouldFit` as the gate; (b) probe also for `PNG_BELOW_MIN`; (c) new FR-22 notices `qualityLowered` and `formatChanged`, plus `CompressionRequest.formatSwitched`; (d) FR-11 early-failure callback; (e) FR-7 distinct `TOO_DEGRADED` message, size sentence left out when `closestBytes` is null; (f) NFR-7 suggestion log line and `qualityLowered` filter. Under Discussion until re-approved |
 | 1.4 | 2026-12-01 | FEAT-008 change request (FEAT-008-TECH section 12), added to the pending 1.4: `Notice.bordersAdded` set from the buffer (FR-22) and excluded from the outcome log (NFR-7). Under Discussion until re-approved |
+| 1.4 | 2026-12-01 | Re-approved by Product Owner |
