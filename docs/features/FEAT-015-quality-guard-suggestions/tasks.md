@@ -371,6 +371,10 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 
 | Date | Task | Check | Device / run | Result |
 |---|---|---|---|---|
+| 2026-12-01 | T02 | `CropSession.renderRequest` built twice equals the current crop (host, `crop_controller_test`) | host | PASS |
+| 2026-12-01 | T02 | `FEAT-015 determinism:` rows (jpeg, jpeg_exif6, png_alpha, png_chart, upscaled) with planted one-byte check | API 36.1 emulator | Pending: emulator stuck offline after start; API 28 runs them in P1 CI |
+| 2026-12-01 | T03 | G-C: `TOO_DEGRADED` `closestBytes` equals A@qFloor on 3 synthetic photos (real libjpeg-turbo) | host | PASS |
+| 2026-12-01 | T03 | Local `flutter analyze`, `flutter test` (898 tests) | host | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.

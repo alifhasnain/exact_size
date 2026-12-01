@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/crop_renderer.dart';
+import '../data/source_handle.dart';
 import '../domain/crop_math.dart';
 import '../domain/crop_reducers.dart';
 import '../domain/crop_types.dart';
@@ -67,6 +69,12 @@ final class CropSession {
   CropRect get cropRect => CropMath.toCropRect(crop, info, target);
   double get upscaleFactor => CropMath.upscaleFactor(cropRect, target);
   UpscaleLevel get upscaleLevel => UpscaleLevel.of(upscaleFactor);
+
+  /// The render for the current crop. Continue uses it, and FEAT-015's switched
+  /// run calls it again for the same session; equal inputs give byte-identical
+  /// output on one device (FEAT-002 AC-8.3).
+  RenderRequest renderRequest(SourceHandle src) =>
+      RenderRequest(src: src, info: info, cropRect: cropRect, quarterTurns: crop.quarterTurns, target: target);
 }
 
 /// Kept alive for the flow session (Riverpod 3 providers are not auto-disposed);

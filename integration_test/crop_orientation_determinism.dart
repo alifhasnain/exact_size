@@ -11,6 +11,7 @@ import 'package:exact_size/features/crop/domain/crop_math.dart';
 import 'package:exact_size/features/crop/domain/crop_reducers.dart';
 import 'package:exact_size/features/crop/domain/crop_types.dart';
 import 'package:exact_size/features/crop/domain/orientation.dart';
+import 'package:exact_size/features/crop/presentation/crop_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -108,6 +109,40 @@ void main() {
       expect(sha256.convert(a.bytes), sha256.convert(b.bytes), reason: name);
       a.free();
       b.free();
+    }
+  });
+
+  // FEAT-015-T02 (gate G-D, NFR-3): the request Continue uses, built twice from
+  // the same session, renders byte-identical buffers. Prints row IDs only.
+  testWidgets('FEAT-015 determinism: the session render request twice gives identical buffers', (_) async {
+    final rows = [
+      ('jpeg', 'orient_1_exif.jpg', const Target(97, 61)),
+      ('jpeg_exif6', 'orient_6_exif.jpg', const Target(97, 61)),
+      ('png_alpha', 'alpha_partial.png', const Target(97, 61)),
+      ('png_chart', 'chart_zone_plate.png', const Target(97, 61)),
+      ('upscaled', 'orient_1_exif.jpg', const Target(1500, 1000)),
+    ];
+    for (final (row, name, t) in rows) {
+      final (h, info) = await probe(name);
+      final s = CropSession(info: info, target: t, crop: CropMath.initial(info, t));
+      if (row == 'upscaled') expect(s.upscaleFactor, greaterThan(1.0), reason: row);
+      Future<NativePixelBuffer> once() async {
+        final r = await const CropRenderer().render(s.renderRequest(h));
+        expect(r, isA<RenderOk>(), reason: row);
+        return (r as RenderOk).pixels as NativePixelBuffer;
+      }
+
+      final a = await once(), b = await once();
+      final same = sha256.convert(a.bytes) == sha256.convert(b.bytes);
+      // Planted one-byte change: the comparison must notice it.
+      b.bytes[0] ^= 1;
+      final caught = sha256.convert(a.bytes) != sha256.convert(b.bytes);
+      a.free();
+      b.free();
+      // ignore: avoid_print
+      print('FEAT-015 determinism:$row ${same && caught ? 'PASS' : 'FAIL'}');
+      expect(same, isTrue, reason: row);
+      expect(caught, isTrue, reason: row);
     }
   });
 

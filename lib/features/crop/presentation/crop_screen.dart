@@ -119,16 +119,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     _progressTimer = Timer(CropScreen.progressDelay, () {
       if (mounted) setState(() => _showProgress = true);
     });
-    final r = await widget.render(
-      RenderRequest(
-        src: widget.src,
-        info: s.info,
-        cropRect: s.cropRect,
-        quarterTurns: s.crop.quarterTurns,
-        target: s.target,
-      ),
-      cancel,
-    );
+    final r = await widget.render(s.renderRequest(widget.src), cancel);
     _progressTimer?.cancel();
     _cancel = null;
     cancel.dispose();

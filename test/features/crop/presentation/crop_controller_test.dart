@@ -1,3 +1,4 @@
+import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/domain/crop_math.dart';
 import 'package:exact_size/features/crop/domain/crop_reducers.dart';
 import 'package:exact_size/features/crop/domain/crop_types.dart';
@@ -29,6 +30,21 @@ void main() {
     controller().start(info, target);
   });
   tearDown(() => container.dispose());
+
+  test('FEAT-015-T02: renderRequest is the current crop, and asking again gives the same request', () {
+    controller().pinch(1.6, 1000, 1000);
+    controller().perform(CropAction.rotateClockwise);
+    final src = SourceHandle('file:///synthetic/photo.jpg');
+    final a = session().renderRequest(src), b = session().renderRequest(src);
+    for (final r in [a, b]) {
+      expect(r.src, same(src));
+      expect(r.info, same(info));
+      expect(r.cropRect, session().cropRect);
+      expect(r.quarterTurns, session().crop.quarterTurns);
+      expect(r.target, target);
+    }
+    expect((a.cropRect, a.quarterTurns, a.target), (b.cropRect, b.quarterTurns, b.target));
+  });
 
   test('each action handler gives the same cropRect as the matching reducer', () {
     controller().pinch(1.6, 1000, 1000); // off-centre and zoomed, so moves are free
