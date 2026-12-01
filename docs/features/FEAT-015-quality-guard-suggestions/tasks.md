@@ -169,7 +169,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d, **L** ≈ 0.75
   - A planted floor change (`qFloor - 1`) fails the floor assertion.
   - The gate miss rate is recorded in the Test record (number only, no image data).
 
-### - [ ] FEAT-015-T11 — `qWarn` tuning on FEAT-004's synthetic set
+### - [x] FEAT-015-T11 — `qWarn` tuning on FEAT-004's synthetic set
 - **Implements:** FR-16, OQ-3, NFR-9 · **ADRs:** ADR-002
 - **Depends on:** T10
 - **Size:** S (0.3 d)
@@ -385,6 +385,7 @@ _Filled in by T02 to T21 with the date, the device or CI run, and the result. Us
 | 2026-12-01 | T09 | `SuggestionController`: 4-tap chain with the engine never repeats a (format, mode) pair and stops at 2 switches; double tap starts once; `clear()` empties, no clear keeps; `withFormat` copy keeps the typed PNG; `request(format, formatSwitched, probe)`; no storage, file or log call; full suite 927 tests | host | PASS. The `clear()` call sites (edit target, choose another, start over, route pop, crop end) are wired with the flow in T16 |
 | 2026-12-01 | T10 | Probe truth corpus (26 synthetic rows: photos, noise, transparent photos, signatures, transparent signatures, tiny photos; PNG_ABOVE_MAX and PNG_BELOW_MIN): probe fits ⇒ switched run success 19/19; 19 exported JPEGs, 0 below `qFloor`; planted `qFloor - 1` caught; `jpegWouldFit` gate said no 5 times, misses 0 | host | PASS |
 | 2026-12-01 | T10 | `truth:` rows in `crop_data_matrix` | API 36.1 emulator | Pending (emulator offline); API 28 at P2 CI |
+| 2026-12-01 | T11 | `tool/qwarn_study.dart` on the FEAT-004-T26 set (4 photos, 4 signatures), marker = luma SSIM < 0.95 or more stroke parts than the original. Share marked, photo / signature: q40 50% / 100%; q45 to q55 50% / 50%; q60 to q90 50% / 0%; q95 and q100 0% / 0%. The two noisy photos stay under 0.95 SSIM up to q90 because of their own noise, so the photo column does not discriminate; signature strokes stop breaking at q60 | host | `qWarn` stays 60 (T04 NFR-9 and T07 notice tests pass). For PRD OQ-4: signature strokes break up at q55 and below, above the floor of 40; no per-kind floor in R1 |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-001, ADR-002 and ADR-003.
