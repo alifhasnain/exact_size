@@ -32,6 +32,9 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
+    // FEAT-008: the mode control sits above the notices, so Continue may be below the fold.
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     for (var i = 0; i < 100 && got == null; i++) {
       await tester.pump(const Duration(milliseconds: 100));
