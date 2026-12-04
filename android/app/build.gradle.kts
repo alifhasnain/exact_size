@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import java.util.Base64
 import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
@@ -46,7 +47,7 @@ android {
     // FEAT-025 ads (FR-37, ADR-008): the ad network app ID per build type. Debug and profile use
     // Google's published sample app ID. Release reads `exactsize.adsAppId` from a -P property (CI
     // repository variable) or the git-ignored android/local.properties; never committed.
-    // shortcut: release falls back to the sample ID until FEAT-025-T10 adds the release-ID check.
+    // Without it, release keeps the sample ID and checkAdIds fails the build (FEAT-025-T10).
     val sampleAdsAppId = "ca-app-pub-3940256099942544~3347511713"
     val localProps = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
@@ -397,7 +398,63 @@ abstract class CheckReviewedDependencies : DefaultTask() {
     }
 }
 
+// FEAT-025-T10 (FR-37, tech section 7.3): release must carry real ad IDs, debug and profile only
+// Google's sample IDs. The app ID comes from the manifest placeholder; the banner ID from the
+// dart-defines Flutter passes to Gradle (base64 entries, comma-separated). Self-tests plant each
+// wrong combination and expect a refusal with the PRD section 8 message.
+abstract class CheckAdIds : DefaultTask() {
+    @get:Input abstract val buildType: Property<String>
+    @get:Input abstract val appId: Property<String>
+    @get:Input @get:Optional abstract val dartDefines: Property<String>
+
+    private val sample = "ca-app-pub-3940256099942544"
+    private val help = "Release IDs go in android/local.properties (exactsize.adsAppId) and ads.env.json " +
+        "(--dart-define-from-file=ads.env.json), or the CI repository variables; never in code or docs."
+
+    private fun banner(defines: String?): String = (defines ?: "").split(',').filter { it.isNotBlank() }
+        .map { String(Base64.getDecoder().decode(it)) }
+        .firstOrNull { it.startsWith("EXACTSIZE_ADS_BANNER_ID=") }?.substringAfter('=') ?: ""
+
+    private fun problems(type: String, app: String, bannerId: String): List<String> {
+        val p = mutableListOf<String>()
+        if (type == "release") {
+            if (!Regex("""^ca-app-pub-\d+~\d+$""").matches(app) || app.startsWith(sample)) p += "Release build uses a test ad unit. App ID is missing, a placeholder or Google's sample (FEAT-025 FR-37). $help"
+            if (!Regex("""^ca-app-pub-\d+/\d+$""").matches(bannerId) || bannerId.startsWith(sample)) p += "Release build uses a test ad unit. Banner ID is missing, a placeholder or Google's sample (FEAT-025 FR-37). $help"
+        } else if (!app.startsWith(sample) || (bannerId.isNotEmpty() && !bannerId.startsWith(sample))) {
+            p += "Debug build uses a live ad unit (FEAT-025 FR-37). Debug and profile builds use only Google's sample IDs."
+        }
+        return p
+    }
+
+    @TaskAction
+    fun check() {
+        val problems = problems(buildType.get(), appId.get(), banner(dartDefines.orNull)).toMutableList()
+        val realApp = "ca-app-pub-1111111111111111~2222222222" // shape only, not a real ID
+        val realBanner = "ca-app-pub-1111111111111111/2222222222"
+        for ((label, args) in listOf(
+            "release with the sample app ID" to Triple("release", "$sample~3347511713", realBanner),
+            "release with [PLACEHOLDER]" to Triple("release", "[PLACEHOLDER]", realBanner),
+            "release with an empty banner ID" to Triple("release", realApp, ""),
+            "debug with a non-sample app ID" to Triple("debug", realApp, ""),
+        )) {
+            if (problems(args.first, args.second, args.third).isEmpty()) problems += "Self-test failed: $label was not refused."
+        }
+        if (problems(buildType.get(), realApp, realBanner).let { buildType.get() == "release" && it.isNotEmpty() }) problems += "Self-test failed: real-shaped IDs were refused."
+        if (problems.isNotEmpty()) throw GradleException("checkAdIds failed:\n- " + problems.joinToString("\n- "))
+        logger.lifecycle("checkAdIds: OK (${buildType.get()}, 4 self-tests refused)")
+    }
+}
+
 androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val ids = tasks.register<CheckAdIds>("checkAdIds$name") {
+            buildType.set(variant.buildType ?: variant.name)
+            appId.set(variant.manifestPlaceholders.getting("adsAppId"))
+            dartDefines.set(providers.gradleProperty("dart-defines"))
+        }
+        tasks.matching { it.name == "assemble$name" || it.name == "bundle$name" }.configureEach { dependsOn(ids) }
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         val check = tasks.register<CheckMergedManifest>("checkMergedManifest") {
             manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))

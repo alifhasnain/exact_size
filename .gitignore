@@ -26,3 +26,6 @@ android/app/release
 *.jks
 *.keystore
 key.properties
+
+# FEAT-025-T10: real ad IDs for release builds (never committed)
+/ads.env.json
