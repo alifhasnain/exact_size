@@ -181,3 +181,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-04 | FEAT-008 | Approved | 1.2 | NFR-3 at 15 px; unblocks T08 |
 | 2026-12-04 | FEAT-008 G3 design | Accepted | 0.1 | Product Owner accepted `design.md` as written: labels "Fill"/"Fit" with a visible hint (OQ-8), control first in the panel, `fitSmallConfirm` without a question, form-rule line as a plain line, the OQ-12 copy, outline alpha 0.5 |
 | 2026-12-04 | FEAT-008 T19/T20 devices | Decided | — | Product Owner: the local emulator restarts the laptop, so device runs use the connected phone (868ac42e, API 36) instead of API 36.1 `-memory 2048`; synthetic data only, test builds uninstalled after each run |
+| 2026-12-04 | FEAT-008 G-final | Accepted | — | Product Owner accepted the five T20 key-state screenshots (with the booth dialog, `design.md` 0.2) and Open items 7 (R10 prefill over 100 ms; memset fallback not scheduled) and 8 (device runs on the phone); P4 push approved |
