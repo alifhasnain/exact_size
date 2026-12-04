@@ -1,7 +1,7 @@
 ---
 id: FEAT-025
 title: Ads with consent flow
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-001, FEAT-005, FEAT-014, FEAT-016, FEAT-019, FEAT-026, FEAT-027]
@@ -323,4 +323,4 @@ Recommended defaults are written into the requirements above. The Product Owner 
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved; OQ-1 decided: option A (general audience 13+, non-personalised only, no age gate); under-13 risk goes to the OQ-15 review before release |
-| 1.1 | 2026-12-05 | Clarifications from the FEAT-025 Stage 7 spike (G0): CR-1 refusal read from TCF purpose 1 (FR-4); CR-2 re-ask on a later cold start with no stored count (FR-4; replaces the OQ-4 limit of 3); CR-3 policy link when no app can open it (FR-10, AC-4.4); CR-4 key `adsChoicesNotNeeded` (FR-35); CR-6 `adFree` while the form is open (section 9); CR-7 warm share-in under an open form (FR-3, AC-1.5); CR-8 non-personalised flag as `npa` extra (FR-22); CR-11 no initialise call and no traffic (FR-25, AC-5.1, NFR-12); CR-12 Back does not close the form (FR-4, AC-1.2, section 9); CR-13 no ad on an offline cold start (FR-2, flow D). CR-5 goes to the FEAT-026 PRD; CR-9 and CR-10 not triggered |
+| 1.1 | 2026-12-05 | Clarifications from the FEAT-025 Stage 7 spike (G0): CR-1 refusal read from TCF purpose 1 (FR-4); CR-2 re-ask on a later cold start with no stored count (FR-4; replaces the OQ-4 limit of 3); CR-3 policy link when no app can open it (FR-10, AC-4.4); CR-4 key `adsChoicesNotNeeded` (FR-35); CR-6 `adFree` while the form is open (section 9); CR-7 warm share-in under an open form (FR-3, AC-1.5); CR-8 non-personalised flag as `npa` extra (FR-22); CR-11 no initialise call and no traffic (FR-25, AC-5.1, NFR-12); CR-12 Back does not close the form (FR-4, AC-1.2, section 9); CR-13 no ad on an offline cold start (FR-2, flow D). CR-5 goes to the FEAT-026 PRD; CR-9 and CR-10 not triggered Re-approved by the Product Owner 2026-12-05 |

@@ -82,7 +82,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `lib/features/ads/domain/{ad_free,consent_state,ad_placement,ad_gate}.dart` per tech section 4: `AdFreeState`, `AdFreeEntitlement`, `AlwaysNotAdFree`, `ConsentState`, `enum AdPlacement { pick }`, `mayRequestAd`. Pure Dart (`dart:async` only). Nothing imports it yet; no DI registration; no `pubspec.yaml` change. `test/ads/ad_gate_test.dart`: the full truth table (true only for `notAdFree` + `obtained|notRequired` + `sdkReady` + `placementActive` + `cooledDown` + `idsValid`); `AlwaysNotAdFree` current value and stream; `AdPlacement.values` equals `{pick}` with the PRD section 8 message.
 - **Done when:** the tests pass; `flutter analyze` is clean; the FEAT-016 whole-tree scan passes with its `exempt` map still empty.
 
-### - [ ] FEAT-025-T03 — PRD 1.1 and FEAT-016 change requests F1–F11 — gate D1
+### - [x] FEAT-025-T03 — PRD 1.1 and FEAT-016 change requests F1–F11 — gate D1
 - **Implements:** document prerequisites for FR-4, FR-5, FR-7, FR-10, FR-22, FR-23, FR-24, FR-25, FR-31, FR-32, FR-35, AC-2.5, AC-5.1 · **ADRs:** ADR-008
 - **Depends on:** T01 (G0)
 - **Size:** 0.25 d (not in tech section 12.4)
@@ -373,6 +373,7 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 | 2026-12-05 | T01 | V13 closure and scan | Local `flutter test test/privacy/` | **Pass.** Whole-tree scan hits only the file importing the plugin; `GeneratedPluginRegistrant.java` gives no hit, so the exemption is the ads folder only. Dart closure adds `google_mobile_ads`, `webview_flutter` (+ android, platform_interface, wkwebview), `url_launcher` (+ 7 platform packages), `flutter_web_plugins`, `web` |
 | 2026-12-05 | T01 | V14 url_launcher | Merged manifest | **Partial.** No own `queries` entry needed: the ads SDK already declares VIEW https; `url_launcher` adds a non-exported `WebViewActivity`. "No browser" result not tested on the phone (would need a setting change); covered by a fake in T19 [Hypothesis] |
 | 2026-12-05 | T01 | G0 | Product Owner | **Accepted as proposed:** (1) V2 permission and component list accepted; Topics and Attribution permissions removed under F3, the rest kept; (2) V3: CR-11, not ADR-008 Option B; (3) new CR-12 (the consent form is answered, not dismissed: Back does not close it) and CR-13 (each cold start is `unknown` until the consent update returns, so an offline cold start shows no ad) join the D1 bundle with CR-8 and CR-11; (4) proxy hostname logging and TalkBack on the real phone are asked for again at T23 and T25 |
+| 2026-12-05 | T03 | D1 | Product Owner | **Passed.** FEAT-025 PRD 1.1 and FEAT-016 PRD 2.0 re-approved (`/approve`); CR-2 = no limit, no stored count (no `PromptCounter`, -0.25 d); FEAT-016 major bump accepted, back to Approved; E1 not ready (no publisher account yet), OQ-T2 (b) asked again at T10 |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-008, ADR-001, ADR-006 and ADR-007 before starting a task.

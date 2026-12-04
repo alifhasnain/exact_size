@@ -1,7 +1,7 @@
 ---
 id: FEAT-016
 title: On-device-only, offline-capable processing with in-app privacy explainer
-status: Under Discussion
+status: Approved
 version: 2.0
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, ADR-006, ADR-007, FEAT-001, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-012, FEAT-013, FEAT-018, FEAT-019, FEAT-025, FEAT-026, FEAT-027]
@@ -257,4 +257,4 @@ There is no user input. The rules apply to content and build inputs; messages ar
 | 1.0 | 2026-11-26 | Approved by the Product Owner with open questions at their proposed defaults; OQ-1 decided (app-scoped claim) |
 | 1.1 | 2026-11-27 | Minor clarification (FEAT-016-T12, tech OQ-T1): AC-4.3 says the Gradle dependency list fails in the release build, not in `flutter test`; FR-11 says CI asserts gate marker files instead of a log line. No scope change. Re-approved by the Product Owner 2026-11-27 |
 | 1.2 | 2026-11-29 | Minor change: FR-3 cap (and the matching section 3 metric) 150 to 160 words, for FEAT-018 FR-11 (tech OQ-T1 decided 2026-11-28). Re-approved by the Product Owner 2026-11-29 |
-| 2.0 | 2026-12-05 | Major change for FEAT-025 ads (proposed at FEAT-025-T03, D1): F1 permission allow-list widened for the ads build (FR-8); F2 provider, receiver, service and `queries` allow-lists (FR-8); F3 named `tools:node="remove"` exception for Topics and Attribution (FR-8); F4 scan exemption for `lib/features/ads/` (FR-9); F5 reviewed-list entries (FR-10); F6 Ads part with its own 50-word cap (FR-3); F7 one policy link and the Ad choices row (FR-4); F8 neutral Ad choices message (FR-15); F9 literal vendor name (FR-6); F10 register, inventory and checklist for the ads build (FR-13; `claims.md` edited in FEAT-025-T22); F11 ads-build offline rows (FR-14). Status Under Discussion until re-approved; the Product Owner decides whether it returns to Approved or Implemented |
+| 2.0 | 2026-12-05 | Major change for FEAT-025 ads (proposed at FEAT-025-T03, D1): F1 permission allow-list widened for the ads build (FR-8); F2 provider, receiver, service and `queries` allow-lists (FR-8); F3 named `tools:node="remove"` exception for Topics and Attribution (FR-8); F4 scan exemption for `lib/features/ads/` (FR-9); F5 reviewed-list entries (FR-10); F6 Ads part with its own 50-word cap (FR-3); F7 one policy link and the Ad choices row (FR-4); F8 neutral Ad choices message (FR-15); F9 literal vendor name (FR-6); F10 register, inventory and checklist for the ads build (FR-13; `claims.md` edited in FEAT-025-T22); F11 ads-build offline rows (FR-14). Status Under Discussion until re-approved; the Product Owner decides whether it returns to Approved or Implemented Re-approved by the Product Owner 2026-12-05 |
