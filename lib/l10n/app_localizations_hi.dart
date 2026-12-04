@@ -24,12 +24,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String outcomeCantReachRange(String range, String achieved) {
-    return 'इस पिक्सेल माप पर हम इस इमेज को $range तक नहीं ला पा रहे हैं। सबसे नज़दीकी: $achieved।';
+    return 'इस पिक्सेल माप पर हम इस इमेज से $range की फ़ाइल नहीं बना पा रहे हैं। सबसे नज़दीकी साइज़: $achieved।';
   }
 
   @override
   String outcomeCantReachMax(String max, String achieved) {
-    return 'इस पिक्सेल माप पर हम इस इमेज को $max तक छोटा नहीं कर पा रहे हैं। सबसे नज़दीकी: $achieved।';
+    return 'इस पिक्सेल माप पर हम इस इमेज की फ़ाइल को $max तक छोटा नहीं कर पा रहे हैं। सबसे नज़दीकी साइज़: $achieved।';
   }
 
   @override
@@ -42,73 +42,75 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String outcomeTooDegradedWithSize(String target, String smallest) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it. The smallest we\'d make is about $smallest.';
+    return '$target में लाने के लिए इस इमेज की क्वालिटी बहुत कम करनी पड़ती, इसलिए हमने फ़ाइल न बनाने का फ़ैसला किया। हम जो सबसे छोटी फ़ाइल बनाने को तैयार हैं, वह लगभग $smallest की है।';
   }
 
   @override
   String outcomeTooDegraded(String target) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it.';
+    return '$target में लाने के लिए इस इमेज की क्वालिटी बहुत कम करनी पड़ती, इसलिए हमने फ़ाइल न बनाने का फ़ैसला किया।';
   }
 
   @override
   String outcomeCantReachRangeNoSize(String range) {
-    return 'We can\'t reach $range for this image at this size.';
+    return 'इस पिक्सेल माप पर हम इस इमेज से $range की फ़ाइल नहीं बना पा रहे हैं।';
   }
 
   @override
   String outcomeCantReachMaxNoSize(String max) {
-    return 'We can\'t get this image down to $max at this size.';
+    return 'इस पिक्सेल माप पर हम इस इमेज की फ़ाइल को $max तक छोटा नहीं कर पा रहे हैं।';
   }
 
   @override
   String outcomeNoFitNarrow(String achieved) {
-    return 'This range is very narrow, so no file size fits inside it. Closest: $achieved.';
+    return 'यह साइज़ रेंज बहुत संकरी है, इसलिए हम इसके अंदर कोई फ़ाइल नहीं बना पा रहे हैं। सबसे नज़दीकी साइज़: $achieved।';
   }
 
   @override
-  String get suggestJpeg => 'Make a JPEG instead';
+  String get suggestJpeg => 'इसके बजाय JPEG बनाएँ';
 
   @override
-  String get suggestJpegCaveat => 'Only if your form accepts JPEG.';
+  String get suggestJpegCaveat =>
+      'सिर्फ़ तभी, जब आपका फ़ॉर्म JPEG स्वीकार करता हो।';
 
   @override
-  String get suggestJpegTransparent => 'Transparent areas become white.';
+  String get suggestJpegTransparent => 'पारदर्शी हिस्से सफ़ेद हो जाएँगे।';
 
   @override
-  String get suggestJpegLowerQuality => 'The JPEG will be at lower quality.';
+  String get suggestJpegLowerQuality => 'JPEG फ़ाइल की क्वालिटी कम होगी।';
 
   @override
-  String get suggestFill => 'Try Fill';
+  String get suggestFill => 'फ़िल मोड आज़माएँ';
 
   @override
-  String get suggestFillCaveat => 'It may help. Fill crops the edges.';
+  String get suggestFillCaveat =>
+      'इससे मदद मिल सकती है। फ़िल मोड इमेज के किनारे काट देता है।';
 
   @override
   String get suggestTipPhoto =>
-      'A photo with a plain background and even light makes a smaller file.';
+      'सादे बैकग्राउंड और एक जैसी रोशनी वाली फ़ोटो से फ़ाइल छोटी बनती है।';
 
   @override
   String get suggestNoneLeft =>
-      'We\'ve tried the options we can. Check the limits on your form.';
+      'जो विकल्प हम आज़मा सकते थे, वे सब आज़मा लिए हैं। अपने फ़ॉर्म की सीमाएँ जाँचें।';
 
   @override
-  String get suggestChecking => 'Checking options';
+  String get suggestChecking => 'विकल्प जाँचे जा रहे हैं';
 
   @override
   String suggestReady(String count) {
-    return 'Things to try: $count.';
+    return 'आज़माने के लिए विकल्प: $count।';
   }
 
   @override
-  String get actionEditTarget => 'Edit target';
+  String get actionEditTarget => 'माप और साइज़ बदलें';
 
   @override
   String get editTargetSmaller =>
-      'A smaller picture size makes a smaller file. Change it only if your form allows.';
+      'छोटे पिक्सेल माप से फ़ाइल छोटी बनती है। इसे सिर्फ़ तभी बदलें, जब आपका फ़ॉर्म ऐसा करने की अनुमति देता हो।';
 
   @override
   String get editTargetLarger =>
-      'A larger picture size makes a larger file. Change it only if your form allows.';
+      'बड़े पिक्सेल माप से फ़ाइल बड़ी बनती है। इसे सिर्फ़ तभी बदलें, जब आपका फ़ॉर्म ऐसा करने की अनुमति देता हो।';
 
   @override
   String get outcomeUnsupportedInput =>
@@ -147,11 +149,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noticeQualityLowered =>
-      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+      'फ़ाइल को आपकी साइज़ सीमा में लाने के लिए क्वालिटी कम की गई है। अपलोड करने से पहले प्रीव्यू देख लें।';
 
   @override
   String get noticeFormatChanged =>
-      'You changed the format from PNG to JPEG. Check that your form allows it.';
+      'आपने फ़ाइल का फ़ॉर्मेट PNG से JPEG में बदला है। जाँच लें कि आपका फ़ॉर्म JPEG फ़ाइल स्वीकार करता है या नहीं।';
 
   @override
   String announceProgress(String pass, String total) {

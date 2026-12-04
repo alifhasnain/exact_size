@@ -146,8 +146,10 @@ void main() {
   });
 
   test('no file is left in the system temp folder by a probe run', () async {
-    final before = Directory.systemTemp.listSync().length;
+    // Loose files only: other test files running in parallel create and delete temp folders here.
+    Set<String> files() => Directory.systemTemp.listSync().whereType<File>().map((f) => f.path).toSet();
+    final before = files();
     await run(CompressionRequest(pixels: syntheticBuffer(320, 240), maxKb: 30, format: OutputFormat.png));
-    expect(Directory.systemTemp.listSync().length, before);
+    expect(files().difference(before), isEmpty);
   });
 }

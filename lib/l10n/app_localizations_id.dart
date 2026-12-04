@@ -24,12 +24,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String outcomeCantReachRange(String range, String achieved) {
-    return 'Kami tidak dapat mencapai $range untuk gambar ini pada dimensi ini. Hasil terdekat: $achieved.';
+    return 'Kami tidak dapat membuat file berukuran $range dari gambar ini pada dimensi ini. Hasil terdekat: $achieved.';
   }
 
   @override
   String outcomeCantReachMax(String max, String achieved) {
-    return 'Kami tidak dapat memperkecil ukuran file gambar ini hingga $max pada dimensi ini. Hasil terdekat: $achieved.';
+    return 'Kami tidak dapat memperkecil ukuran file gambar ini hingga $max atau kurang pada dimensi ini. Hasil terdekat: $achieved.';
   }
 
   @override
@@ -42,73 +42,74 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String outcomeTooDegradedWithSize(String target, String smallest) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it. The smallest we\'d make is about $smallest.';
+    return 'Agar ukuran filenya muat dalam $target, gambar ini memerlukan kualitas yang sangat rendah, jadi kami memutuskan untuk tidak membuat filenya. File terkecil yang bersedia kami buat berukuran sekitar $smallest.';
   }
 
   @override
   String outcomeTooDegraded(String target) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it.';
+    return 'Agar ukuran filenya muat dalam $target, gambar ini memerlukan kualitas yang sangat rendah, jadi kami memutuskan untuk tidak membuat filenya.';
   }
 
   @override
   String outcomeCantReachRangeNoSize(String range) {
-    return 'We can\'t reach $range for this image at this size.';
+    return 'Kami tidak dapat membuat file berukuran $range dari gambar ini pada dimensi ini.';
   }
 
   @override
   String outcomeCantReachMaxNoSize(String max) {
-    return 'We can\'t get this image down to $max at this size.';
+    return 'Kami tidak dapat memperkecil ukuran file gambar ini hingga $max atau kurang pada dimensi ini.';
   }
 
   @override
   String outcomeNoFitNarrow(String achieved) {
-    return 'This range is very narrow, so no file size fits inside it. Closest: $achieved.';
+    return 'Rentang ukuran file ini sangat sempit, sehingga kami tidak dapat membuat file di dalamnya. Hasil terdekat: $achieved.';
   }
 
   @override
-  String get suggestJpeg => 'Make a JPEG instead';
+  String get suggestJpeg => 'Buat JPEG sebagai gantinya';
 
   @override
-  String get suggestJpegCaveat => 'Only if your form accepts JPEG.';
+  String get suggestJpegCaveat => 'Hanya jika formulir Anda menerima JPEG.';
 
   @override
-  String get suggestJpegTransparent => 'Transparent areas become white.';
+  String get suggestJpegTransparent => 'Area transparan akan menjadi putih.';
 
   @override
-  String get suggestJpegLowerQuality => 'The JPEG will be at lower quality.';
+  String get suggestJpegLowerQuality => 'Kualitas file JPEG akan lebih rendah.';
 
   @override
-  String get suggestFill => 'Try Fill';
+  String get suggestFill => 'Coba mode Isi Bingkai';
 
   @override
-  String get suggestFillCaveat => 'It may help. Fill crops the edges.';
+  String get suggestFillCaveat =>
+      'Ini mungkin membantu. Mode Isi Bingkai memangkas tepi gambar.';
 
   @override
   String get suggestTipPhoto =>
-      'A photo with a plain background and even light makes a smaller file.';
+      'Foto dengan latar polos dan cahaya merata menghasilkan file yang lebih kecil.';
 
   @override
   String get suggestNoneLeft =>
-      'We\'ve tried the options we can. Check the limits on your form.';
+      'Kami sudah mencoba opsi yang dapat kami berikan. Periksa batas yang ditetapkan formulir Anda.';
 
   @override
-  String get suggestChecking => 'Checking options';
+  String get suggestChecking => 'Memeriksa opsi';
 
   @override
   String suggestReady(String count) {
-    return 'Things to try: $count.';
+    return 'Opsi yang dapat dicoba: $count.';
   }
 
   @override
-  String get actionEditTarget => 'Edit target';
+  String get actionEditTarget => 'Ubah nilai ukuran';
 
   @override
   String get editTargetSmaller =>
-      'A smaller picture size makes a smaller file. Change it only if your form allows.';
+      'Dimensi yang lebih kecil menghasilkan file yang lebih kecil. Ubah hanya jika formulir Anda mengizinkannya.';
 
   @override
   String get editTargetLarger =>
-      'A larger picture size makes a larger file. Change it only if your form allows.';
+      'Dimensi yang lebih besar menghasilkan file yang lebih besar. Ubah hanya jika formulir Anda mengizinkannya.';
 
   @override
   String get outcomeUnsupportedInput =>
@@ -147,11 +148,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noticeQualityLowered =>
-      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+      'Kualitas gambar diturunkan agar file muat dalam batas ukuran Anda. Periksa pratinjau sebelum mengunggah.';
 
   @override
   String get noticeFormatChanged =>
-      'You changed the format from PNG to JPEG. Check that your form allows it.';
+      'Anda mengubah format dari PNG ke JPEG. Periksa apakah formulir Anda mengizinkannya.';
 
   @override
   String announceProgress(String pass, String total) {

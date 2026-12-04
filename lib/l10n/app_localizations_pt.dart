@@ -24,7 +24,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String outcomeCantReachRange(String range, String achieved) {
-    return 'Não conseguimos chegar a $range com esta imagem nestas dimensões. O mais próximo: $achieved.';
+    return 'Não conseguimos criar um arquivo de $range com esta imagem nestas dimensões. O mais próximo: $achieved.';
   }
 
   @override
@@ -42,73 +42,75 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String outcomeTooDegradedWithSize(String target, String smallest) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it. The smallest we\'d make is about $smallest.';
+    return 'Para ficar dentro de $target, esta imagem precisaria de uma qualidade muito baixa, então decidimos não criar o arquivo. O menor arquivo que estamos dispostos a criar teria cerca de $smallest.';
   }
 
   @override
   String outcomeTooDegraded(String target) {
-    return 'To fit $target this picture would need very low quality, so we didn\'t make it.';
+    return 'Para ficar dentro de $target, esta imagem precisaria de uma qualidade muito baixa, então decidimos não criar o arquivo.';
   }
 
   @override
   String outcomeCantReachRangeNoSize(String range) {
-    return 'We can\'t reach $range for this image at this size.';
+    return 'Não conseguimos criar um arquivo de $range com esta imagem nestas dimensões.';
   }
 
   @override
   String outcomeCantReachMaxNoSize(String max) {
-    return 'We can\'t get this image down to $max at this size.';
+    return 'Não conseguimos reduzir esta imagem para $max nestas dimensões.';
   }
 
   @override
   String outcomeNoFitNarrow(String achieved) {
-    return 'This range is very narrow, so no file size fits inside it. Closest: $achieved.';
+    return 'Esta faixa de tamanho é muito estreita, então não conseguimos criar um arquivo dentro dela. O mais próximo: $achieved.';
   }
 
   @override
-  String get suggestJpeg => 'Make a JPEG instead';
+  String get suggestJpeg => 'Criar como JPEG';
 
   @override
-  String get suggestJpegCaveat => 'Only if your form accepts JPEG.';
+  String get suggestJpegCaveat => 'Só se o seu formulário aceitar JPEG.';
 
   @override
-  String get suggestJpegTransparent => 'Transparent areas become white.';
+  String get suggestJpegTransparent =>
+      'As áreas transparentes ficarão brancas.';
 
   @override
-  String get suggestJpegLowerQuality => 'The JPEG will be at lower quality.';
+  String get suggestJpegLowerQuality => 'O JPEG terá qualidade mais baixa.';
 
   @override
-  String get suggestFill => 'Try Fill';
+  String get suggestFill => 'Experimentar o modo Preencher';
 
   @override
-  String get suggestFillCaveat => 'It may help. Fill crops the edges.';
+  String get suggestFillCaveat =>
+      'Pode ajudar. O modo Preencher corta as bordas da imagem.';
 
   @override
   String get suggestTipPhoto =>
-      'A photo with a plain background and even light makes a smaller file.';
+      'Uma foto com fundo liso e iluminação uniforme gera um arquivo menor.';
 
   @override
   String get suggestNoneLeft =>
-      'We\'ve tried the options we can. Check the limits on your form.';
+      'Já tentamos as opções possíveis. Confira os limites do seu formulário.';
 
   @override
-  String get suggestChecking => 'Checking options';
+  String get suggestChecking => 'Verificando opções';
 
   @override
   String suggestReady(String count) {
-    return 'Things to try: $count.';
+    return 'Opções para tentar: $count.';
   }
 
   @override
-  String get actionEditTarget => 'Edit target';
+  String get actionEditTarget => 'Editar requisitos';
 
   @override
   String get editTargetSmaller =>
-      'A smaller picture size makes a smaller file. Change it only if your form allows.';
+      'Com dimensões menores, o arquivo fica menor. Altere as dimensões só se o seu formulário permitir.';
 
   @override
   String get editTargetLarger =>
-      'A larger picture size makes a larger file. Change it only if your form allows.';
+      'Com dimensões maiores, o arquivo fica maior. Altere as dimensões só se o seu formulário permitir.';
 
   @override
   String get outcomeUnsupportedInput =>
@@ -147,11 +149,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noticeQualityLowered =>
-      'To fit your size limit, the quality was lowered. Check the preview before you upload.';
+      'Para que o arquivo fique dentro do seu limite de tamanho, a qualidade foi reduzida. Confira a pré-visualização antes de enviar o arquivo.';
 
   @override
   String get noticeFormatChanged =>
-      'You changed the format from PNG to JPEG. Check that your form allows it.';
+      'Você mudou o formato de PNG para JPEG. Confira se o seu formulário permite JPEG.';
 
   @override
   String announceProgress(String pass, String total) {
