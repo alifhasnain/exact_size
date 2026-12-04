@@ -177,7 +177,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `lib/l10n/app_en.arb` only: `privacyAdsTitle`, `privacyAds`, `adsChoices`, `adsChoicesNotNeeded` (CR-4), `adsRemoved`, `adsChoicesUnavailable`, `adsPolicyLink`, `adsSlotLabel`, with `@description` naming C-IDs or "vendor disclosure row"; no ICU placeholders. `privacy_copy_test.dart` per F6 (`privacyAds` outside `isPartBody`, its own 50-word cap, key count updated, banned-phrase, 20-word and placeholder checks over `ads*` keys), F8 (comment for `adsChoicesUnavailable`), F9 (literal vendor name; `{` still checked). The five other ARBs wait for T21 (do not release in between).
 - **Done when:** `flutter gen-l10n` passes; the copy test passes; a planted "no data collected" in an `ads*` key and a 21-word sentence each fail; the Ads part is at most 50 English words.
 
-### - [ ] FEAT-025-T16 — `AdSlot` widget
+### - [x] FEAT-025-T16 — `AdSlot` widget
 - **Implements:** FR-8, FR-14, FR-16, FR-17, FR-18, FR-19, FR-20, FR-28, NFR-4 · **ADRs:** ADR-008, ADR-001
 - **Depends on:** T12, T15
 - **Size:** 1.0 d

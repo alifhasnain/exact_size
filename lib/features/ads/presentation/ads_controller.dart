@@ -186,7 +186,8 @@ class AdsController extends Notifier<AdsStatus> {
   }
 
   /// Flow A for [placement] now (FR-1, FR-17, FR-18, FR-37).
-  bool mayRequest(AdPlacement placement, {required bool placementActive}) {
+  /// [ignoreCoolDown]: re-checks a request already made (a load that just finished, or a shown ad).
+  bool mayRequest(AdPlacement placement, {required bool placementActive, bool ignoreCoolDown = false}) {
     final last = _lastRequest[placement];
     final now = ref.read(adsClockProvider)();
     return mayRequestAd(
@@ -194,7 +195,7 @@ class AdsController extends Notifier<AdsStatus> {
       consent: state.consent,
       sdkReady: state.sdkReady,
       placementActive: placementActive,
-      cooledDown: last == null || now.difference(last) >= adsCoolDown,
+      cooledDown: ignoreCoolDown || last == null || now.difference(last) >= adsCoolDown,
       idsValid: adUnitValid(bannerUnitId()),
     );
   }

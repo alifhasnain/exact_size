@@ -1,9 +1,11 @@
 /// The only seam to the ad SDK and consent platform (FEAT-025 tech section 3, ADR-008).
 /// Every method returns a value and never throws; each call is bounded by [adsCallTimeout]
-/// (FR-29). Tests use a fake. The banner load joins this seam with the slot (FEAT-025-T16).
+/// (FR-29). Tests use a fake.
 library;
 
 import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 /// FR-29: no ad or consent call may hang the app [Assumption: 10 s].
 const adsCallTimeout = Duration(seconds: 10);
@@ -36,6 +38,17 @@ abstract interface class AdsPlatform {
 
   /// Starts the ad SDK; called once, only after consent allows ads (FR-25).
   Future<SdkInit> initialize();
+
+  /// Loads one anchored adaptive banner for [width] dp. Null on failure, no fill or timeout;
+  /// a banner that arrives after the timeout is disposed, never shown (FR-17, FR-20).
+  Future<LoadedBanner?> loadBanner(int width);
+}
+
+/// A loaded banner. The slot shows [view] at [size] and must call [dispose] when it leaves.
+abstract interface class LoadedBanner {
+  Size get size;
+  Widget get view;
+  void dispose();
 }
 
 /// Runs [call] and returns [onFailure] if it throws or takes longer than [timeout] (FR-29).

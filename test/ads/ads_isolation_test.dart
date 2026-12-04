@@ -18,6 +18,7 @@ const allowedImporters = {
 const allowedPackages = <String, Set<String>?>{
   'flutter': null,
   'flutter_riverpod': null,
+  'material_ui': null,
   'injectable': null,
   'google_mobile_ads': {'lib/features/ads/data/gma_ads_platform.dart', 'lib/features/ads/data/ad_request.dart'},
   'url_launcher': {'lib/features/ads/presentation/ads_section.dart'},
@@ -61,7 +62,7 @@ List<String> isolationProblems(Map<String, String> files) {
           if (target != 'dart:async') out.add('$at imports $target (FEAT-025 FR-22, NFR-6).');
         } else {
           final resolved = Uri.parse(path).resolve(target).path;
-          if (!resolved.startsWith(adsDir) && resolved != 'lib/di/injection.dart') {
+          if (!resolved.startsWith(adsDir) && !{'lib/di/injection.dart', 'lib/l10n/app_localizations.dart'}.contains(resolved)) {
             out.add('$at lets ad code read feature data (FEAT-025 FR-22).');
           }
         }

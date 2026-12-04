@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:exact_size/features/ads/data/ads_platform.dart';
+import 'package:flutter/widgets.dart';
 
 /// Scripted [AdsPlatform] for controller and slot tests. Records every call by name.
 class FakeAdsPlatform implements AdsPlatform {
@@ -42,8 +45,33 @@ class FakeAdsPlatform implements AdsPlatform {
   @override
   Future<SdkInit> initialize() async => _call('initialize', init);
 
+  /// Next banner result; a pending completer lets a test deliver a late load.
+  Completer<LoadedBanner?>? pendingBanner;
+  bool bannerFails = false;
+  final banners = <FakeBanner>[];
+
+  @override
+  Future<LoadedBanner?> loadBanner(int width) {
+    calls.add('loadBanner');
+    if (pendingBanner != null) return pendingBanner!.future;
+    if (bannerFails) return Future.value(null);
+    final b = FakeBanner();
+    banners.add(b);
+    return Future.value(b);
+  }
+
   T _call<T>(String name, T value) {
     calls.add(name);
     return value;
   }
+}
+
+class FakeBanner implements LoadedBanner {
+  bool disposed = false;
+  @override
+  Size get size => const Size(320, 50);
+  @override
+  Widget get view => const SizedBox(key: ValueKey('fake-banner'), width: 320, height: 50);
+  @override
+  void dispose() => disposed = true;
 }

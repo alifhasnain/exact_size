@@ -5,9 +5,11 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_request.dart';
+import 'ad_units.dart';
 import 'ads_platform.dart';
 import 'consent_mapping.dart' as mapping;
 import 'tcf_reader.dart';
@@ -84,9 +86,54 @@ class GmaAdsPlatform implements AdsPlatform {
       }, FormResult.failed, timeout: null); // waits on the user's answer
 
   @override
+  Future<LoadedBanner?> loadBanner(int width) async {
+    final size = await guarded<AdSize?>(() => AdSize.getLargeAnchoredAdaptiveBannerAdSize(width), null);
+    if (size == null) return null;
+    final done = Completer<LoadedBanner?>();
+    final ad = BannerAd(
+      adUnitId: bannerUnitId(),
+      size: size,
+      request: buildAdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!done.isCompleted) done.complete(_GmaBanner(ad as BannerAd, size));
+        },
+        onAdFailedToLoad: (ad, _) {
+          ad.dispose();
+          if (!done.isCompleted) done.complete(null);
+        },
+      ),
+    );
+    final loaded = await guarded(() async {
+      await ad.load();
+      return done.future;
+    }, null);
+    if (loaded == null) {
+      if (!done.isCompleted) done.complete(null); // a late onAdLoaded is ignored
+      unawaited(ad.dispose());
+    }
+    return loaded;
+  }
+
+  @override
   Future<SdkInit> initialize() => guarded(() async {
         await MobileAds.instance.initialize();
         await MobileAds.instance.updateRequestConfiguration(audiencePolicy()); // FR-11, FR-12
         return SdkInit.ready;
       }, SdkInit.failed);
+}
+
+class _GmaBanner implements LoadedBanner {
+  _GmaBanner(this._ad, this._adSize);
+  final BannerAd _ad;
+  final AdSize _adSize;
+
+  @override
+  Size get size => Size(_adSize.width.toDouble(), _adSize.height.toDouble());
+
+  @override
+  Widget get view => AdWidget(ad: _ad);
+
+  @override
+  void dispose() => unawaited(_ad.dispose());
 }
