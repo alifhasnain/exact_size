@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-008-T07: `CropSession` mode and `savedFill`, `CropController.setMode`, Fit rotation and no-op tools, mode and borders announcements
 - FEAT-008-T06: NFR-3 pad exactness host test: borders exact 255 in buffer and PNG; JPEG distance measured at 15 px (4:2:0), gate G-N3 raised
 - FEAT-008-T05: `PixelBuffer` Fit fields, `RenderRequest.mode`, renderer Fit branch through `RenderPlan` (one strided resample into a 255-prefilled buffer), host renderer tests
 - FEAT-008-T04: `es_resample` `out_stride` and Dart `outStride` (sub-rect writes for Fit), regenerated bindings, stride host test; Fill SHAs unchanged

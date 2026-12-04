@@ -130,7 +130,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   The test prints the smallest D that holds, as a number only.
 - **Done when:** checks 1 and 2 pass, and check 3 passes at D = 8. If check 3 fails at 8, it passes at the measured D, D is recorded in the Test record, and G-N3 is raised with the orchestrator. Nothing forces 4:4:4 (R2).
 
-### - [ ] FEAT-008-T07 — `CropSession` / `CropController`: mode, `savedFill`, rotation, announcements
+### - [x] FEAT-008-T07 — `CropSession` / `CropController`: mode, `savedFill`, rotation, announcements
 - **Implements:** FR-2, FR-3, FR-4, FR-5 (no `TargetSpec` field), FR-17 (no-op actions), FR-18 (`BordersAnnouncement`), FR-22, FR-30 (`ModeAnnouncement`), NFR-9 (state) · **ADRs:** ADR-001
 - **Depends on:** T02, G0 (`/approve FEAT-008` 1.1 for AC-3.2)
 - **Size:** M (0.5 d)
@@ -445,6 +445,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T04 | `es_resample` gains `out_stride` (error below `out_w*4`); Dart `resample(outStride:)`, null = tight; bindings regenerated with `tool/ffigen.dart` (one `Int32` added, no other function). New `test/es_resample_stride_test.dart`: 5 off-grid sub-rects × both alpha layouts × both filters keep every outside byte 255; wide stride equals the tight content; a short stride throws and writes nothing. Fill SHAs unchanged: host PASS, phone `crop_data_matrix` 50 tests, `FILL-SHA api36-android_arm64 PASS`. No lock or Gradle change | host; Realme phone API 36 | PASS |
 | 2026-12-04 | T05 | `PixelBuffer`/`NativePixelBuffer`/`TestPixels` gain `mode`, `contentRect`, `contentShare`, `hasBorders`; `RenderRequest.mode`. Render geometry and the one resample moved into `render_plan.dart` (`RenderPlan.of`, `composeInto`, debug resample counter) so the host runs the worker's own code. New `crop_render_fit_test.dart` (11 tests): AC-1.1, AC-1.2, aspect ≤ 0.5 px and marked edges, 8 EXIF × 3 targets with borders on the right axis and upright, manual turn, alpha kept with white opaque borders, 3 channels when opaque, determinism, equal-ratio Fit SHA = Fill, AC-7.2 no border, non-whole rect refused, one resample. Fill SHA gate green (host, phone) | host; Realme phone API 36 | PASS |
 | 2026-12-04 | T06 | `fit_pad_exactness_test.dart`: buffer borders exactly 255 and PNG round trip exact (pass). JPEG at q 40 and 100: smallest distance that holds is **15 px for 4:2:0, 7 px for 4:4:4** (16×16 and 8×8 JPEG blocks), above the PRD's 8 px. The test asserts the measured 15 (`test_support/fit_nfr3.dart`). **Gate G-N3 raised:** FEAT-008 PRD minor bump proposed to the Product Owner | host | PASS at D = 15; G-N3 open |
+| 2026-12-04 | T07 | `CropSession` gains `mode`, `savedFill`, mode-aware `cropRect`, `upscaleFactor`, `fit`; `CropController.setMode`, Fit rotation, no-op move/zoom/centre/reset/gestures, `ModeAnnouncement`, `BordersAnnouncement` (text arrives with T11 strings; nothing emits them on screen before T16). `crop_controller_fit_test.dart` 12 tests: AC-2.1, 2.3, 2.4, 3.1, 3.2, Fit rect, AC-6.2 3.0×, FR-17, 20 toggles, one announcement per change, redacted text, no persistence and no new spec field | host | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
