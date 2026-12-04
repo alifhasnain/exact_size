@@ -1,7 +1,7 @@
 ---
 id: ROADMAP
 title: Roadmap & Prioritized Backlog
-status: Under Discussion
+status: Approved
 version: 1.5
 updated: 2026-12-04
 links: [BRIEF, RESEARCH]
@@ -95,3 +95,4 @@ links: [BRIEF, RESEARCH]
 | 1.4 | 2026-11-21 | FEAT-019 and Phase B exit: native-speaker review replaced by the AI-only review workflow (PO decision 2026-11-21, no native reviewer available); effort unchanged. Under Discussion until re-approved |
 | 1.4 | 2026-11-21 | Approved by Product Owner |
 | 1.5 | 2026-12-04 | FEAT-026 and Phase B: paid tier is a one-time purchase instead of a yearly subscription (PO decision 2026-12-04, BRIEF 1.6); effort unchanged until `/tech-plan`. Under Discussion until re-approved |
+| 1.5 | 2026-12-04 | Approved by Product Owner |

@@ -1,7 +1,7 @@
 ---
 id: BRIEF
 title: ExactSize — Product Vision & Brief
-status: Under Discussion
+status: Approved
 version: 1.6
 updated: 2026-12-04
 links: []
@@ -96,3 +96,4 @@ All targets below are [Assumption] starting points for the Product Owner to adju
 | 1.5 | 2026-11-20 | Technology line: get_it + injectable for dependency injection (ADR-001 v1.1). Under Discussion until re-approved |
 | 1.5 | 2026-11-20 | Approved by Product Owner |
 | 1.6 | 2026-12-04 | Business model: paid tier changed from yearly subscription to a one-time purchase (Product Owner decision); yearly Pro tier possible later. Under Discussion until re-approved |
+| 1.6 | 2026-12-04 | Approved by Product Owner |
