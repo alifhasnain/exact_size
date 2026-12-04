@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T18: Placement test: the ad slot exists only on the pick screen; photo screens have none
 - FEAT-025-T17: Pick screen layout L-B with the ad slot in the bottom free space; ads start after the first frame
 - FEAT-025-T16: AdSlot: one banner per visit, zero size until loaded, released on inactive, route change, background, ad-free or withdrawal; late loads dropped; keyboard hides it
 - FEAT-025-T15: English ads strings (Ads section, Ad choices, ad-free text, neutral message, policy link, slot label); copy test gains the 50-word Ads cap and ads-key checks

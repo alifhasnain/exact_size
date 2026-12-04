@@ -191,7 +191,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `pick_view.dart` per the G1 layout; `AdSlot(placement: AdPlacement.pick, active: phase == idle)` inside `SafeArea`; `PickScreen` calls `AdsController.start()` from a post-frame callback of the first frame; nothing awaits it.
 - **Done when:** a rect test shows every button, the plaque and the privacy entry at the same `getRect` before and after a fake load at 360x640 and 411x891, text scale 1.0 and 2.0, scroll offset 0; existing pick, share-in and FEAT-016 explainer tests pass; `app_start_test` passes on the local emulator.
 
-### - [ ] FEAT-025-T18 — Placement and photo-screen tests
+### - [x] FEAT-025-T18 — Placement and photo-screen tests
 - **Implements:** FR-14, FR-15, NFR-7 · **ADRs:** —
 - **Depends on:** T17
 - **Size:** 0.25 d
@@ -380,6 +380,7 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 | 2026-12-05 | T14 | G1 | Product Owner | **Accepted as written:** `design.md` 0.1 (lean pass, no comps): layout L-B (no CR-9), slot hairline plus gap with no visible caption, the section 4 English copy including "Google" and the advertising-ID sentence, the section 5 G2 screenshot list |
 | 2026-12-05 | T13 | P1 CI | Run 47412200129 | **Failed (3 jobs), fixed, re-run pending.** (1) Build and tree-shaking jobs: `checkAdIdsRelease` refused the app ID: the CI step appended it to `android/local.properties`, which has no trailing newline on the runner [Hypothesis], so the line merged; now passed as the Gradle env property `ORG_GRADLE_PROJECT_exactsize.adsAppId` (proved locally) and trimmed; the tree-shaking script gains the banner define. Variables checked by pattern only (both well-formed). (2) API 28 job: `pick_share_test` driver used `<package>/.Activity`, wrong since the application ID changed (activities keep the `com.exactsize.exact_size` class package); drivers and `tool/export_reliability.dart` now use the full class name; `pick_share_test` passes on the real phone. CI time not compared yet (failed run 15 min) |
 | 2026-12-05 | T17 | Layout L-B | Host tests; real phone | **Pass.** Rect test: title, keys, plaque and privacy entry at the same rect with a 0 and an 85 dp slot at 360x640 and 411x891, text 1x and 2x, scroll offset 0. Pick goldens regenerated for L-B (accepted at G1). `app_start_test` and `pick_share_test` pass on the real phone. `flutter test`: 1113 passed |
+| 2026-12-05 | T18 | Placement | Host tests | **Pass.** `placement_test.dart`: `AdSlot(` only in `pick_screen.dart` as `AdPlacement.pick`; no file under crop, target, compression (result), preview, export, presets or privacy builds or imports the slot; a planted slot in the crop screen fails with both PRD messages. Scope note: FR-15 is proved structurally (one construction site plus the isolation test's importer list) and by `ad_slot_test.dart` (a pushed route releases the pick slot), not by rendering each photo screen with a synthetic photo |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-008, ADR-001, ADR-006 and ADR-007 before starting a task.
