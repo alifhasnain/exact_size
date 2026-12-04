@@ -149,7 +149,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
 
   A privacy grep finds no `shared_preferences`, file write or log call that takes the mode under `lib/features/crop/`. `TargetSpec` and the preset types have no new field.
 
-### - [ ] FEAT-008-T08 — FEAT-018 metadata matrix Fit rows (allow-list, canary, NFR-3 on device)
+### - [x] FEAT-008-T08 — FEAT-018 metadata matrix Fit rows (allow-list, canary, NFR-3 on device)
 - **Implements:** FR-35, FR-12 (device), FR-14 (device), NFR-3 (device), NFR-7 · **ADRs:** ADR-004
 - **Depends on:** T05, T06 (and G-N3 if raised)
 - **Size:** S (0.25 d)
@@ -446,6 +446,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T05 | `PixelBuffer`/`NativePixelBuffer`/`TestPixels` gain `mode`, `contentRect`, `contentShare`, `hasBorders`; `RenderRequest.mode`. Render geometry and the one resample moved into `render_plan.dart` (`RenderPlan.of`, `composeInto`, debug resample counter) so the host runs the worker's own code. New `crop_render_fit_test.dart` (11 tests): AC-1.1, AC-1.2, aspect ≤ 0.5 px and marked edges, 8 EXIF × 3 targets with borders on the right axis and upright, manual turn, alpha kept with white opaque borders, 3 channels when opaque, determinism, equal-ratio Fit SHA = Fill, AC-7.2 no border, non-whole rect refused, one resample. Fill SHA gate green (host, phone) | host; Realme phone API 36 | PASS |
 | 2026-12-04 | T06 | `fit_pad_exactness_test.dart`: buffer borders exactly 255 and PNG round trip exact (pass). JPEG at q 40 and 100: smallest distance that holds is **15 px for 4:2:0, 7 px for 4:4:4** (16×16 and 8×8 JPEG blocks), above the PRD's 8 px. The test asserts the measured 15 (`test_support/fit_nfr3.dart`). **Gate G-N3 raised:** FEAT-008 PRD minor bump proposed to the Product Owner | host | PASS at D = 15; G-N3 open |
 | 2026-12-04 | T07 | `CropSession` gains `mode`, `savedFill`, mode-aware `cropRect`, `upscaleFactor`, `fit`; `CropController.setMode`, Fit rotation, no-op move/zoom/centre/reset/gestures, `ModeAnnouncement`, `BordersAnnouncement` (text arrives with T11 strings; nothing emits them on screen before T16). `crop_controller_fit_test.dart` 12 tests: AC-2.1, 2.3, 2.4, 3.1, 3.2, Fit rect, AC-6.2 3.0×, FR-17, 20 toggles, one announcement per change, redacted text, no persistence and no new spec field | host | PASS |
+| 2026-12-04 | T08 | `metadata_matrix.dart`: `output()` takes `mode` and `target`; 8 `fit:` rows (4 sources × JPEG, PNG at 120×160) and 4 `fit-orient:` rows (EXIF 6 and 8 at 240×80, side borders at x = 60, image upright). Every Fit row: `checkFile`, `signatureHits`, `canaryHits` clean, no PNG `bKGD`, `hasBorders`, two renders with equal SHA, borders ≥ 250 beyond the approved 15 px in JPEG and exactly 255 in PNG (FEAT-008 1.2 NFR-3). `crop_data_matrix` 50 tests pass, rows = 44, `FILL-SHA api36-android_arm64 PASS`, logcat scan 0 canary hits | Realme phone API 36 (synthetic fixtures, app uninstalled) | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.

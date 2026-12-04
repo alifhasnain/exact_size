@@ -6,16 +6,19 @@ import 'package:exact_size/features/compression/data/compression_runner.dart';
 import 'package:exact_size/features/compression/domain/compression_request.dart';
 import 'package:exact_size/features/compression/domain/compression_result.dart' show OutputFormat;
 import 'package:exact_size/features/compression/domain/jpeg_plan.dart';
+import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/crop/data/crop_renderer.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
 import 'package:exact_size/features/crop/domain/crop_math.dart';
 import 'package:exact_size/features/crop/domain/crop_types.dart';
+import 'package:exact_size/features/crop/domain/fit_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../test_support/fit_nfr3.dart';
 import '../tool/metadata/check_output.dart';
 
 /// FEAT-018-T06 (FR-3, FR-5, FR-6, NFR-2, NFR-8): seeded sources through the real probe,
@@ -51,18 +54,27 @@ void main() {
     return SourceHandle('$_cameraAuthority/camera/$copy');
   }
 
-  /// Probe, default crop render at 120×80, compress. Null when the probe refuses [h] with
-  /// UNSUPPORTED_INPUT and [mayBeUnsupported] (HEIC on an API without a decoder).
+  /// Probe, default crop render at 120×80 (Fit: the whole image into [target]), compress.
+  /// Null when the probe refuses [h] with UNSUPPORTED_INPUT and [mayBeUnsupported] (HEIC on
+  /// an API without a decoder).
   Future<ReadyToWrite?> output(String row, SourceHandle h, OutputFormat format,
-      {int? dpi, bool mayBeUnsupported = false}) async {
+      {int? dpi, bool mayBeUnsupported = false, FitMode mode = FitMode.fill, Target target = _target}) async {
     final p = await const SourceProbe().probe(h);
     if (p is ProbeErr && mayBeUnsupported && p.reason == Reason.unsupportedInput) return null;
     expect(p, isA<ProbeOk>(), reason: '$row probe ${p is ProbeErr ? p.reason.code : ''}');
     final info = (p as ProbeOk).info;
+    final (ow, oh) = CropMath.orientedSize(info, 0);
     final r = await const CropRenderer().render(RenderRequest(
-        src: h, info: info, cropRect: CropMath.toCropRect(CropMath.initial(info, _target), info, _target),
-        quarterTurns: 0, target: _target));
+        src: h,
+        info: info,
+        cropRect: mode == FitMode.fit
+            ? CropRect(0, 0, ow, oh)
+            : CropMath.toCropRect(CropMath.initial(info, target), info, target),
+        quarterTurns: 0,
+        target: target,
+        mode: mode));
     expect(r, isA<RenderOk>(), reason: '$row render ${r is RenderErr ? r.reason.code : ''}');
+    if (mode == FitMode.fit) expect((r as RenderOk).pixels.hasBorders, isTrue, reason: '$row hasBorders');
     final plan = await const CompressionRunner().run(CompressionRequest(
         pixels: (r as RenderOk).pixels, maxKb: format == OutputFormat.png ? 200 : 60, format: format, dpi: dpi));
     expect(plan, isA<ReadyToWrite>(), reason: '$row compress');
@@ -156,8 +168,67 @@ void main() {
       print('FEAT-018 $row PASS');
     }
 
-    // NFR-8: 4 sources × 2 + camera × 2 + 10 orientations × 2 + 2 DPI rows.
-    expect(rows, greaterThanOrEqualTo(32));
+    // FEAT-008-T08 (FR-35, AC-11.1, FR-12, NFR-3): Fit outputs pass the same allow-list,
+    // signature and canary scans; two renders are byte-identical; borders stay white
+    // beyond the measured JPEG distance (exact in PNG).
+    const fitTarget = Target(120, 160); // taller than every source: top and bottom borders
+    void expectWhiteBorders(String row, ReadyToWrite out, FitLayout l, OutputFormat f) {
+      final d = img.decodeImage(out.bytes)!;
+      var bad = 0;
+      for (var y = 0; y < d.height; y++) {
+        for (var x = 0; x < d.width; x++) {
+          final k = max(max(l.x - x, x - (l.x + l.w - 1)), max(l.y - y, y - (l.y + l.h - 1)));
+          if (k <= 0 || (f == OutputFormat.jpeg && k < nfr3Distance)) continue;
+          final p = d.getPixel(x, y);
+          final floor = f == OutputFormat.png ? 255 : 250;
+          if (p.r < floor || p.g < floor || p.b < floor) bad++;
+        }
+      }
+      expect(bad, 0, reason: '$row NFR-3');
+    }
+
+    for (final name in ['meta_camera.jpg', 'meta_trailer.jpg', 'meta_text.png', 'orient_missing.jpg']) {
+      for (final f in formats) {
+        final row = 'fit:$name:${f.name}';
+        final a = (await output(row, file(name), f, mode: FitMode.fit, target: fitTarget))!;
+        expectClean(row, a);
+        if (f == OutputFormat.png) expect(String.fromCharCodes(a.bytes).contains('bKGD'), isFalse, reason: '$row no bKGD');
+        final b = (await output(row, file(name), f, mode: FitMode.fit, target: fitTarget))!;
+        expect(sha256.convert(b.bytes), sha256.convert(a.bytes), reason: '$row FR-12');
+        final info = ((await const SourceProbe().probe(file(name))) as ProbeOk).info;
+        final (ow, oh) = CropMath.orientedSize(info, 0);
+        expectWhiteBorders(row, a, FitMath.layout(ow, oh, fitTarget), f);
+        rows++;
+        // ignore: avoid_print
+        print('FEAT-008 $row PASS');
+      }
+    }
+
+    // FR-14 on device: EXIF 6 and 8 give side borders on a landscape target, image upright.
+    const wide = Target(240, 80);
+    for (final n in [6, 8]) {
+      final name = 'orient_${n}_exif.jpg';
+      for (final f in formats) {
+        final row = 'fit-orient:$name:${f.name}';
+        final out = (await output(row, file(name), f, mode: FitMode.fit, target: wide))!;
+        expectClean(row, out);
+        final l = FitMath.layout(120, 80, wide);
+        expect((l.axis, l.x, l.w), (BorderAxis.sides, 60, 120), reason: row);
+        final d = img.decodeImage(out.bytes)!;
+        final got = [for (final (x, y) in [(24, 16), (96, 16), (24, 64), (96, 64)]) colour(d.getPixel(l.x + x, y))];
+        expect(got, ['red', 'green', 'blue', 'yellow'], reason: '$row upright');
+        final again = (await output(row, file(name), f, mode: FitMode.fit, target: wide))!;
+        expect(sha256.convert(again.bytes), sha256.convert(out.bytes), reason: '$row FR-12');
+        expectWhiteBorders(row, out, l, f);
+        rows++;
+        // ignore: avoid_print
+        print('FEAT-008 $row PASS');
+      }
+    }
+
+    // NFR-8: 4 sources × 2 + camera × 2 + 10 orientations × 2 + 2 DPI rows; FEAT-008 adds
+    // 4 Fit sources × 2 + 2 Fit orientations × 2.
+    expect(rows, greaterThanOrEqualTo(44));
     // ignore: avoid_print
     print('FEAT-018 rows=$rows heic=$heicRows');
   });
