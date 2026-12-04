@@ -1,19 +1,22 @@
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:es_codec/es_codec.dart';
 import 'package:ffi/ffi.dart';
 
 import '../../compression/data/compression_runner.dart' show CancelSignal;
 import '../../compression/data/native_pixel_buffer.dart';
+import '../../compression/domain/pixel_buffer.dart';
 import '../domain/crop_math.dart';
 import '../domain/crop_types.dart';
-import '../domain/orientation.dart';
+import '../domain/fit_math.dart';
 import '../domain/target_check.dart';
 import 'crop_memory_preflight.dart';
 import 'crop_outcome_log.dart';
 import 'platform_decode.dart';
+import 'render_plan.dart';
 import 'source_handle.dart';
 
 /// One render (tech.md section 4). Takes the source handle, never the preview
@@ -25,14 +28,19 @@ final class RenderRequest {
     required this.cropRect,
     required this.quarterTurns,
     required this.target,
+    this.mode = FitMode.fill,
   });
   final SourceHandle src;
   final SourceInfo info;
 
   /// Oriented space (after EXIF and [quarterTurns]), from `CropMath.toCropRect`.
+  /// In Fit it must be the whole oriented image (FEAT-008 tech section 3).
   final CropRect cropRect;
   final int quarterTurns;
   final Target target;
+
+  /// Fill crops to cover; Fit pads the whole image with white (FEAT-008).
+  final FitMode mode;
 }
 
 /// Render progress, reported after each step finishes (FR-18).
@@ -88,7 +96,7 @@ class CropRenderer {
         done.complete(m);
       }
     });
-    final rect = req.cropRect, target = req.target, turns = req.quarterTurns;
+    final rect = req.cropRect, target = req.target, turns = req.quarterTurns, mode = req.mode;
     try {
       await Isolate.spawn(
         _workerMain,
@@ -98,6 +106,7 @@ class CropRenderer {
           rect: rect,
           turns: turns,
           target: target,
+          mode: mode,
           readMeminfo: preflight.readMeminfo,
           cancelAddress: signal.flagAddress,
           liveAddress: _live.address,
@@ -112,11 +121,21 @@ class CropRenderer {
       if (r case (final int address, final int w, final int h, final int channels, final bool alpha, final int length)) {
         _live.value--; // handed over: from now on NativePixelBuffer.live counts it
         log.success();
-        return RenderOk(NativePixelBuffer.adopt(
+        final b = NativePixelBuffer.adopt(
             address: address, width: w, height: h, channels: channels, hasTransparency: alpha, byteLength: length)
           ..upscaleFactor = CropMath.upscaleFactor(rect, target)
           ..cropRect = (x: rect.x, y: rect.y, w: rect.w, h: rect.h)
-          ..rotationApplied = (turns % 4) * 90);
+          ..rotationApplied = (turns % 4) * 90;
+        if (mode == FitMode.fit) {
+          // The worker checked that rect is the whole oriented image (FEAT-008 FR-22).
+          final l = FitMath.layout(rect.w, rect.h, target);
+          b
+            ..mode = FitMode.fit
+            ..contentRect = (x: l.x, y: l.y, w: l.w, h: l.h)
+            ..contentShare = l.share
+            ..upscaleFactor = math.min(target.width / rect.w, target.height / rect.h);
+        }
+        return RenderOk(b);
       }
       final reason = r is Reason ? r : Reason.internalError;
       log.failure(reason);
@@ -159,6 +178,8 @@ class CropRenderer {
   static Future<Object> _render(_Job job, Pointer<Int32> cancel, void Function(RenderStep) step,
       Pointer<Uint8> Function(int) alloc, void Function(Pointer<Uint8>) free) async {
     final (info, rect, turns, target) = (job.info, job.rect, job.turns, job.target);
+    // Steps 2–3 (and the FEAT-008 Fit check of step 1) as one pure plan.
+    final plan = RenderPlan.of(info, rect, turns, target, job.mode);
     // 1. Target, then the source again (read-only), same size as probed.
     if (checkTarget(target) != null) return Reason.invalidTargetDimensions;
     if (cancel.value != 0) return Reason.cancelled;
@@ -170,13 +191,10 @@ class CropRenderer {
       if (!_sameBounds(pfd, info)) return Reason.sourceUnavailable;
 
       // 2. One transform for EXIF and manual turns; crop rect back to raw space.
-      final d4 = Orientation.fromExif(info.exifOrientation).then(Orientation.rotation(turns));
-      final raw = d4.mapRectToRaw(rect, info.rawWidth, info.rawHeight);
-      // Output size before orienting: the raw axes.
-      final (rw, rh) = d4.quarterTurns.isOdd ? (target.height, target.width) : (target.width, target.height);
+      if (plan == null) return Reason.internalError; // Fit with a rect that is not the whole image
+      final (d4, raw, rw, rh, sample) = (plan.d4, plan.raw, plan.rw, plan.rh, plan.sample);
 
-      // 3–4. Sample size (FR-7) and memory pre-flight (FR-6).
-      final sample = CropMath.sampleSize(rect, target);
+      // 3–4. Sample size (FR-7; Fit: on fw×fh) and memory pre-flight (FR-6).
       final tooBig = await CropMemoryPreflight(readMeminfo: job.readMeminfo)
           .check(info: info, raw: raw, sample: sample, target: target, reorient: !d4.isIdentity);
       if (tooBig != null) return tooBig;
@@ -193,7 +211,7 @@ class CropRenderer {
       final out1 = first;
       withBitmapPixels(bmp, (p, bw, bh, stride) {
         final w = d.w.clamp(1, bw - d.dx), h = d.h.clamp(1, bh - d.dy);
-        resample(p + d.dy * stride + d.dx * 4, w, h, stride, out1, rw, rh, alpha: info.hasAlpha);
+        plan.composeInto(p + d.dy * stride + d.dx * 4, w, h, stride, out1, alpha: info.hasAlpha);
       });
       bmp.recycle();
       bmp.release();
@@ -274,6 +292,7 @@ final class _Job {
     required this.rect,
     required this.turns,
     required this.target,
+    required this.mode,
     required this.readMeminfo,
     required this.cancelAddress,
     required this.liveAddress,
@@ -287,6 +306,7 @@ final class _Job {
   final CropRect rect;
   final int turns;
   final Target target;
+  final FitMode mode;
   final Future<String?> Function() readMeminfo;
   final int cancelAddress, liveAddress;
   final bool mismatch, failAllocation;

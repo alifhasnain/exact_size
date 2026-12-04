@@ -86,6 +86,14 @@ final class NativePixelBuffer implements PixelBuffer {
   ({int x, int y, int w, int h})? cropRect;
   @override
   int rotationApplied = 0;
+  @override
+  FitMode mode = FitMode.fill;
+  @override
+  ({int x, int y, int w, int h})? contentRect;
+  @override
+  double contentShare = 1.0;
+  @override
+  bool get hasBorders => contentRect != null && (contentRect!.w != width || contentRect!.h != height);
 
   int get address => pointer.address;
 

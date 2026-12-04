@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-008-T05: `PixelBuffer` Fit fields, `RenderRequest.mode`, renderer Fit branch through `RenderPlan` (one strided resample into a 255-prefilled buffer), host renderer tests
 - FEAT-008-T04: `es_resample` `out_stride` and Dart `outStride` (sub-rect writes for Fit), regenerated bindings, stride host test; Fill SHAs unchanged
 - FEAT-008-T03: Fill SHA-256 regression baseline (host 17 cases, phone API 36 19 rows) recorded before the `es_resample` stride change; gate G1
 - FEAT-008-T02: `FitMode { fill, fit }` enum and pure `FitMath.layout` (FR-6, FR-7 integer Fit geometry, `percent`, `small`, redacted `toString`) with table, sweep and rounding tests

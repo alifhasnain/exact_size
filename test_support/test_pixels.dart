@@ -27,6 +27,14 @@ class TestPixels implements PixelBuffer {
   ({int x, int y, int w, int h})? get cropRect => null;
   @override
   int get rotationApplied => 0;
+  @override
+  FitMode get mode => FitMode.fill;
+  @override
+  ({int x, int y, int w, int h})? get contentRect => null;
+  @override
+  double get contentShare => 1.0;
+  @override
+  bool get hasBorders => false;
 
   @override
   void markAlphaRemoved() {

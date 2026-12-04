@@ -33,6 +33,19 @@ abstract interface class PixelBuffer {
   /// Manual clockwise rotation only: 0, 90, 180 or 270 (FEAT-002 OQ-13).
   int get rotationApplied;
 
+  /// FEAT-008: fill when not from a crop. Never logged (FR-34).
+  FitMode get mode;
+
+  /// FEAT-008: where the image sits in the W×H output (physical, output
+  /// space); null in Fill. Never logged (FR-34).
+  ({int x, int y, int w, int h})? get contentRect;
+
+  /// FEAT-008: content area over output area; 1.0 in Fill.
+  double get contentShare;
+
+  /// FEAT-008: white borders exist (the content rect is smaller than W×H).
+  bool get hasBorders;
+
   /// Called after the alpha channel was composited away in place: from now on
   /// the buffer holds width × height × 3 bytes of RGB (stride width × 3) and
   /// no transparency.
