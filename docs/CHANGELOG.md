@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-008-T02: `FitMode { fill, fit }` enum and pure `FitMath.layout` (FR-6, FR-7 integer Fit geometry, `percent`, `small`, redacted `toString`) with table, sweep and rounding tests
 - FEAT-015-T20: G-final: six key-state screenshots accepted, P4 CI green; FEAT-015 Implemented with T21 deferred until FEAT-008
 - FEAT-015-T19: airplane rows for the JPEG switch and the signature too-small switch pass offline; Won't review clean; no dependency or manifest change
 - FEAT-015-T18: failure screen and notices translated into es, pt, hi, ar and id, two blind reviews per language (AI-reviewed only); P3 CI green

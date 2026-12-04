@@ -49,7 +49,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   - Committed locally and pushed with P1.
 - **Done when:** `git diff` shows only those four PRD files, each with a version bump, a Change log line and status `Under Discussion`. No code, roadmap or ADR changed. The Product Owner is told that G0 (four `/approve` commands) and G-R are needed, and which tasks each one blocks.
 
-### - [ ] FEAT-008-T02 — `FitMode` enum and pure `FitMath.layout` with table tests
+### - [x] FEAT-008-T02 — `FitMode` enum and pure `FitMath.layout` with table tests
 - **Implements:** FR-1 (two values), FR-6, FR-7, FR-12 (pure), FR-13 (geometry), FR-21 (`small`), FR-34 (redacted `toString`), NFR-8, NFR-9 (ratio sweep) · **ADRs:** —
 - **Depends on:** G0 (`/approve FEAT-008`), G-R
 - **Size:** M (0.5 d)

@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+/// How the crop fills the W×H output (FEAT-008 FR-1): crop to cover, or pad
+/// with white borders. Never logged (FR-34).
+enum FitMode { fill, fit }
+
 /// Pixels handed from FEAT-002 to FEAT-004 (ADR-003), as the domain sees them.
 /// The native-memory implementation and its ownership rules live in the data
 /// layer (FEAT-004-T16).
