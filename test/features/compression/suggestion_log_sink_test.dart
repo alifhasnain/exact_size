@@ -95,9 +95,16 @@ void main() {
   test('no ad, analytics or crash SDK call site receives compression or suggestion data', () {
     final hits = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final path = f.path.replaceAll(r'\', '/');
       final src = f.readAsStringSync();
+      // FEAT-025: ad SDK calls live only in lib/features/ads/ (FR-24), which may not import
+      // compression or suggestion code (FR-22), so no such call site can receive that data.
+      if (path.startsWith('lib/features/ads/')) {
+        if (RegExp(r'''import\s+['"][^'"]*(features/compression|compression/)''').hasMatch(src)) hits.add(path);
+        continue;
+      }
       if (RegExp(r'Crashlytics|FirebaseAnalytics|logEvent\(|MobileAds|AdRequest|dart:developer').hasMatch(src)) {
-        hits.add(f.path);
+        hits.add(path);
       }
     }
     expect(hits, isEmpty);
