@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T09: GmaAdsPlatform on google_mobile_ads and UMP, TCF purpose-1 reader through jni, consent mapping that fails closed
 - FEAT-025-T08: AdsPlatform seam with a never-throw guard, enum-only ads log, DI default entitlement with a debug-only override
 - FEAT-025-T07: google_mobile_ads 9.2.0 and url_launcher 6.3.3 pinned and reviewed; ad app ID per build type; Topics and Attribution permissions removed by name
 - FEAT-025-T06: Privacy scan exempts only the lib/features/ads/ folder (prefix match, self-tested)

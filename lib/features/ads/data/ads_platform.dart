@@ -39,10 +39,12 @@ abstract interface class AdsPlatform {
 }
 
 /// Runs [call] and returns [onFailure] if it throws or takes longer than [timeout] (FR-29).
+/// A null [timeout] is only for a vendor form waiting on the user's answer, which is not a hang.
 /// The error itself is dropped: no exception text is kept or logged (FR-30).
-Future<T> guarded<T>(Future<T> Function() call, T onFailure, {Duration timeout = adsCallTimeout}) async {
+Future<T> guarded<T>(Future<T> Function() call, T onFailure, {Duration? timeout = adsCallTimeout}) async {
   try {
-    return await Future<T>.sync(call).timeout(timeout);
+    final f = Future<T>.sync(call);
+    return await (timeout == null ? f : f.timeout(timeout));
   } catch (_) {
     return onFailure;
   }

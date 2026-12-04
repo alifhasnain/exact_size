@@ -1,3 +1,5 @@
+import 'package:exact_size/features/ads/data/ads_platform.dart';
+import 'package:exact_size/features/ads/data/consent_mapping.dart';
 import 'package:exact_size/features/ads/domain/ad_free.dart';
 import 'package:exact_size/features/ads/domain/ad_gate.dart';
 import 'package:exact_size/features/ads/domain/ad_placement.dart';
@@ -42,6 +44,28 @@ void main() {
 
   test('AdFreeState has exactly the three FR-26 values', () {
     expect(AdFreeState.values, [AdFreeState.unknown, AdFreeState.notAdFree, AdFreeState.adFree]);
+  });
+
+  test('consent mapping, tech section 5.2 rows (FR-1, FR-4, CR-1)', () {
+    const granted = (gdprApplies: 1, purposeConsents: '11111111111');
+    const denied = (gdprApplies: 1, purposeConsents: '00000000000');
+    const noPurposes = (gdprApplies: 1, purposeConsents: null);
+    const outside = (gdprApplies: 0, purposeConsents: null);
+    // 1. unknown (update failed, nothing cached)
+    expect(mapConsent(CmpStatus.unknown, granted), ConsentState.unknown);
+    // 2. not required
+    expect(mapConsent(CmpStatus.notRequired, null), ConsentState.notRequired);
+    // 3. required
+    expect(mapConsent(CmpStatus.required, granted), ConsentState.required);
+    // 4. obtained, GDPR does not apply
+    expect(mapConsent(CmpStatus.obtained, outside), ConsentState.obtained);
+    // 5. obtained, GDPR applies, purpose 1 granted
+    expect(mapConsent(CmpStatus.obtained, granted), ConsentState.obtained);
+    // 6. obtained, GDPR applies, purpose 1 refused, key missing, or signal unreadable: fail closed
+    expect(mapConsent(CmpStatus.obtained, denied), ConsentState.refused);
+    expect(mapConsent(CmpStatus.obtained, noPurposes), ConsentState.refused);
+    expect(mapConsent(CmpStatus.obtained, (gdprApplies: 1, purposeConsents: '')), ConsentState.refused);
+    expect(mapConsent(CmpStatus.obtained, null), ConsentState.refused);
   });
 
   test('placement list is the reviewed set (FR-14, OQ-3 P1)', () {
