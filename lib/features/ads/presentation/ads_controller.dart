@@ -7,11 +7,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../di/injection.dart';
+import '../data/ad_units.dart';
 import '../data/ads_outcome_log.dart';
 import '../data/ads_platform.dart';
 import '../data/consent_mapping.dart';
 import '../data/gma_ads_platform.dart';
 import '../domain/ad_free.dart';
+import '../domain/ad_gate.dart';
+import '../domain/ad_placement.dart';
 import '../domain/consent_state.dart';
 
 final class AdsStatus {
@@ -46,6 +49,16 @@ final adsLogProvider = Provider<AdsOutcomeLog>((ref) => const AdsOutcomeLog());
 /// FR-29 bound on every platform call; tests shorten it.
 final adsTimeoutProvider = Provider<Duration>((ref) => adsCallTimeout);
 
+/// FR-3: the pick placement must stay active this long before the form may open [Assumption: 1 s].
+final adsSettleProvider = Provider<Duration>((ref) => const Duration(seconds: 1));
+
+/// FR-18: minimum gap between two requests for one placement [Assumption: 30 s].
+const adsCoolDown = Duration(seconds: 30);
+final adsClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Result of opening Ad choices: the UI shows the neutral message only for `failed` (FR-9).
+enum AdChoicesResult { shown, failed }
+
 final adsControllerProvider = NotifierProvider<AdsController, AdsStatus>(AdsController.new);
 
 /// Read-only consent state for FEAT-027 (FR-36): no timestamp, no identifier.
@@ -55,6 +68,9 @@ class AdsController extends Notifier<AdsStatus> {
   bool _started = false;
   bool _refreshed = false;
   bool _initStarted = false;
+  bool _formOpen = false;
+  Timer? _settle;
+  final _lastRequest = <AdPlacement, DateTime>{}; // memory only (FR-18)
   StreamSubscription<AdFreeState>? _sub;
 
   AdsPlatform get _platform => ref.read(adsPlatformProvider);
@@ -64,7 +80,10 @@ class AdsController extends Notifier<AdsStatus> {
 
   @override
   AdsStatus build() {
-    ref.onDispose(() => _sub?.cancel());
+    ref.onDispose(() {
+      _sub?.cancel();
+      _settle?.cancel();
+    });
     return const AdsStatus();
   }
 
@@ -124,6 +143,64 @@ class AdsController extends Notifier<AdsStatus> {
     _log.log(result == SdkInit.ready ? AdsOutcome.sdkReady : AdsOutcome.sdkFailed);
     state = state.copyWith(sdkReady: result == SdkInit.ready);
   }
+
+  /// The pick placement reports whether it is active (route current, app resumed, idle).
+  /// After it stays active for the settle time, a required consent form may open (FR-3).
+  void placementActive(bool active) {
+    _settle?.cancel();
+    if (active) _settle = Timer(ref.read(adsSettleProvider), _onSettled);
+  }
+
+  Future<void> _onSettled() async {
+    final s = state;
+    if (_formOpen || s.dismissedThisSession || s.entitlement != AdFreeState.notAdFree || s.consent != ConsentState.required) {
+      return;
+    }
+    _formOpen = true;
+    final result = await guarded(_platform.showConsentFormIfRequired, FormResult.failed, timeout: null);
+    _formOpen = false;
+    if (!ref.mounted) return;
+    if (state.entitlement != AdFreeState.notAdFree) return; // CR-6: ad-free meanwhile, result ignored
+    if (result == FormResult.failed) {
+      _log.log(AdsOutcome.formFailed);
+      state = state.copyWith(dismissedThisSession: true); // FR-4: not reopened this session
+      return;
+    }
+    if (result == FormResult.shown) _log.log(AdsOutcome.formShown);
+    await refreshConsentState();
+    await _maybeInitialize();
+  }
+
+  /// Ad choices row (FR-7, FR-8): opens the CMP options form, then re-reads consent so a
+  /// withdrawal stops ads at once.
+  Future<AdChoicesResult> openAdChoices() async {
+    final result = await guarded(_platform.showPrivacyOptions, FormResult.failed, timeout: null);
+    if (!ref.mounted) return AdChoicesResult.failed;
+    if (result == FormResult.failed) {
+      _log.log(AdsOutcome.optionsFailed);
+      return AdChoicesResult.failed;
+    }
+    await refreshConsentState();
+    await _maybeInitialize();
+    return AdChoicesResult.shown;
+  }
+
+  /// Flow A for [placement] now (FR-1, FR-17, FR-18, FR-37).
+  bool mayRequest(AdPlacement placement, {required bool placementActive}) {
+    final last = _lastRequest[placement];
+    final now = ref.read(adsClockProvider)();
+    return mayRequestAd(
+      entitlement: state.entitlement,
+      consent: state.consent,
+      sdkReady: state.sdkReady,
+      placementActive: placementActive,
+      cooledDown: last == null || now.difference(last) >= adsCoolDown,
+      idsValid: adUnitValid(bannerUnitId()),
+    );
+  }
+
+  /// Records a request for the cool-down (FR-18).
+  void markRequested(AdPlacement placement) => _lastRequest[placement] = ref.read(adsClockProvider)();
 
   static AdsOutcome _outcome(ConsentState c) => switch (c) {
         ConsentState.unknown => AdsOutcome.consentUpdateFailed,

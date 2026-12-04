@@ -149,7 +149,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `presentation/ads_controller.dart` (Riverpod) per tech section 2.2: `start()` is called once from a post-frame callback (wired in T17); wait while `unknown`; stop at `adFree`; a stream error becomes `unknown`; `refreshConsent()` at most once per process; mapping; `initialize()` once, only after consent allows, with `audiencePolicy()`; `AdsStatus`; read-only `consentStateProvider`. No ad code in `main()`; no FEAT-025 timeout on `unknown` (CR-5).
 - **Done when:** `test/ads/ads_controller_test.dart` passes: call order; one refresh across rebuilds; zero platform calls for `unknown` and `adFree`; stream error → `unknown`; `adFree` mid-session → no further request; refund to `notAdFree` → normal rules; a throwing or hanging platform leaves a safe status and logs an enum only.
 
-### - [ ] FEAT-025-T12 — Consent form timing, dismissal, withdrawal and frequency cap
+### - [x] FEAT-025-T12 — Consent form timing, dismissal, withdrawal and frequency cap
 - **Implements:** FR-3, FR-4, FR-5, FR-8, FR-18, NFR-3 · **ADRs:** ADR-008
 - **Depends on:** T11
 - **Size:** 0.5 d (cut candidate: the prompt counter, CR-2 alternative, saves 0.25 d)

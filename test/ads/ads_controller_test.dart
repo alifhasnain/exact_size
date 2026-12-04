@@ -4,6 +4,7 @@ import 'package:exact_size/features/ads/data/ads_module.dart';
 import 'package:exact_size/features/ads/data/ads_outcome_log.dart';
 import 'package:exact_size/features/ads/data/ads_platform.dart';
 import 'package:exact_size/features/ads/domain/ad_free.dart';
+import 'package:exact_size/features/ads/domain/ad_placement.dart';
 import 'package:exact_size/features/ads/domain/consent_state.dart';
 import 'package:exact_size/features/ads/presentation/ads_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,13 +34,15 @@ class _HangingPlatform extends FakeAdsPlatform {
   Future<CmpStatus> consentStatus() => throw StateError('boom');
 }
 
-({ProviderContainer c, List<String> log}) _setup(AdsPlatform p, AdFreeEntitlement e) {
+({ProviderContainer c, List<String> log}) _setup(AdsPlatform p, AdFreeEntitlement e, {DateTime Function()? clock}) {
   final log = <String>[];
   final c = ProviderContainer(overrides: [
     adsPlatformProvider.overrideWithValue(p),
     adFreeEntitlementProvider.overrideWithValue(e),
     adsLogProvider.overrideWithValue(AdsOutcomeLog(log.add)),
     adsTimeoutProvider.overrideWithValue(const Duration(milliseconds: 50)),
+    adsSettleProvider.overrideWithValue(const Duration(milliseconds: 40)),
+    if (clock != null) adsClockProvider.overrideWithValue(clock),
   ]);
   addTearDown(c.dispose);
   return (c: c, log: log);
@@ -123,4 +126,106 @@ void main() {
       expect(l, matches(RegExp(r'^exactsize\.ads outcome=[A-Z_]+$')));
     }
   });
+
+  group('FEAT-025-T12 form timing, Ad choices and cool-down', () {
+    Future<(FakeAdsPlatform, ({ProviderContainer c, List<String> log}))> required0() async {
+      final p = FakeAdsPlatform(status: CmpStatus.required, form: FormResult.shown);
+      final s = _setup(p, const AlwaysNotAdFree());
+      await s.c.read(adsControllerProvider.notifier).start();
+      p.calls.clear();
+      return (p, s);
+    }
+
+    test('no form while inactive, after going inactive, or before the settle time (FR-3)', () async {
+      final (p, s) = await required0();
+      final ctl = s.c.read(adsControllerProvider.notifier);
+      await _settle();
+      expect(p.calls, isEmpty, reason: 'never active');
+      ctl.placementActive(true);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      ctl.placementActive(false); // pushed or opening before the settle time
+      await _settle();
+      expect(p.calls, isEmpty);
+      ctl.placementActive(true);
+      await _settle();
+      expect(p.calls.first, 'showConsentFormIfRequired');
+    });
+
+    test('an answered form is re-read; consent then allows ads and the SDK starts (FR-3, FR-25)', () async {
+      final (p, s) = await required0();
+      p.status = CmpStatus.obtained;
+      s.c.read(adsControllerProvider.notifier).placementActive(true);
+      await _settle();
+      expect(p.calls, ['showConsentFormIfRequired', 'consentStatus', 'purpose1Refused', 'initialize']);
+      expect(s.log, contains('exactsize.ads outcome=FORM_SHOWN'));
+      expect(s.c.read(adsControllerProvider).sdkReady, isTrue);
+    });
+
+    test('a form that cannot load is not reopened this session (FR-4)', () async {
+      final (p, s) = await required0();
+      p.form = FormResult.failed;
+      final ctl = s.c.read(adsControllerProvider.notifier);
+      ctl.placementActive(true);
+      await _settle();
+      ctl.placementActive(true);
+      await _settle();
+      expect(p.calls.where((c) => c == 'showConsentFormIfRequired'), hasLength(1));
+      expect(s.c.read(adsControllerProvider).dismissedThisSession, isTrue);
+      expect(s.log, contains('exactsize.ads outcome=FORM_FAILED'));
+    });
+
+    test('ad-free while the form is open: its result is ignored (CR-6)', () async {
+      final e = _Switchable(AdFreeState.notAdFree);
+      final gate = Completer<FormResult>();
+      final p = _GatedForm(gate);
+      final s = _setup(p, e);
+      await s.c.read(adsControllerProvider.notifier).start();
+      s.c.read(adsControllerProvider.notifier).placementActive(true);
+      await _settle();
+      e.set(AdFreeState.adFree);
+      p.status = CmpStatus.obtained;
+      gate.complete(FormResult.shown);
+      await _settle();
+      expect(p.calls, isNot(contains('initialize')));
+    });
+
+    test('withdrawal through Ad choices stops ads; an options failure is logged (FR-8, FR-9)', () async {
+      final p = FakeAdsPlatform(status: CmpStatus.obtained);
+      final s = _setup(p, const AlwaysNotAdFree());
+      final ctl = s.c.read(adsControllerProvider.notifier);
+      await ctl.start();
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: true), isTrue);
+      p.refused = true;
+      expect(await ctl.openAdChoices(), AdChoicesResult.shown);
+      expect(s.c.read(adsControllerProvider).consent, ConsentState.refused);
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: true), isFalse);
+      p.options = FormResult.failed;
+      expect(await ctl.openAdChoices(), AdChoicesResult.failed);
+      expect(s.log.last, 'exactsize.ads outcome=OPTIONS_FAILED');
+    });
+
+    test('a second request inside 30 s is refused, after 30 s allowed (FR-18)', () async {
+      var now = DateTime(2026);
+      final s = _setup(FakeAdsPlatform(status: CmpStatus.notRequired), const AlwaysNotAdFree(), clock: () => now);
+      final ctl = s.c.read(adsControllerProvider.notifier);
+      await ctl.start();
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: true), isTrue);
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: false), isFalse);
+      ctl.markRequested(AdPlacement.pick);
+      now = now.add(const Duration(seconds: 29));
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: true), isFalse);
+      now = now.add(const Duration(seconds: 1));
+      expect(ctl.mayRequest(AdPlacement.pick, placementActive: true), isTrue);
+    });
+  });
+}
+
+class _GatedForm extends FakeAdsPlatform {
+  _GatedForm(this.gate) : super(status: CmpStatus.required);
+  final Completer<FormResult> gate;
+  @override
+  Future<FormResult> showConsentFormIfRequired() {
+    calls.add('showConsentFormIfRequired');
+    return gate.future;
+  }
 }
