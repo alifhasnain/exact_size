@@ -142,7 +142,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `data/ad_request.dart`: `buildAdRequest()` (non-personalised flag only, in the form V5 found; CR-8) and `audiencePolicy()` (rating cap G [Assumption, OQ-6], child and under-age tags unspecified), both without parameters. `data/ad_units.dart`: app and banner IDs per build mode, `valid()`. Gradle rule in the FEAT-025 block (tech section 7.3): release fails when the merged `APPLICATION_ID` is missing, `[PLACEHOLDER]` or has the sample prefix, or when the decoded dart-defines banner ID is empty or a sample; debug fails when the app ID is not the sample. Release banner ID from a git-ignored define file.
 - **Done when:** `test/ads/ad_units_test.dart` covers the four combinations; a request inspection test shows empty keywords, content URL, neighbouring URLs and custom targeting, extras at most the non-personalised key, rating cap G and unspecified tags; the Gradle self-test mutations (release with the sample ID, with `[PLACEHOLDER]`, with an empty banner ID; debug with a non-sample ID) each fail with the PRD section 8 message; a local release build with E1's IDs passes (or the OQ-T2 (b) path chosen at D1).
 
-### - [ ] FEAT-025-T11 — `AdsController` core
+### - [x] FEAT-025-T11 — `AdsController` core
 - **Implements:** FR-1, FR-2, FR-25, FR-26, FR-27, FR-28, FR-29, FR-30, FR-36, NFR-3, NFR-12 · **ADRs:** ADR-008, ADR-001
 - **Depends on:** T09, T10
 - **Size:** 1.0 d

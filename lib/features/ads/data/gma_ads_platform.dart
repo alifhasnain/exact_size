@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'ad_request.dart';
 import 'ads_platform.dart';
 import 'consent_mapping.dart' as mapping;
 import 'tcf_reader.dart';
@@ -85,6 +86,7 @@ class GmaAdsPlatform implements AdsPlatform {
   @override
   Future<SdkInit> initialize() => guarded(() async {
         await MobileAds.instance.initialize();
+        await MobileAds.instance.updateRequestConfiguration(audiencePolicy()); // FR-11, FR-12
         return SdkInit.ready;
       }, SdkInit.failed);
 }

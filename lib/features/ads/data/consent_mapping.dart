@@ -18,3 +18,8 @@ ConsentState mapConsent(CmpStatus status, TcfSignal? tcf) => switch (status) {
 /// True when the signal is unreadable, or GDPR applies and purpose 1 is not granted.
 bool purpose1Refused(TcfSignal? tcf) =>
     tcf == null || (tcf.gdprApplies == 1 && !(tcf.purposeConsents?.startsWith('1') ?? false));
+
+/// The same mapping from the platform seam's two answers (status and [purpose1Refused]).
+ConsentState consentFrom(CmpStatus status, {required bool purpose1Refused}) => status == CmpStatus.obtained
+    ? (purpose1Refused ? ConsentState.refused : ConsentState.obtained)
+    : mapConsent(status, null);

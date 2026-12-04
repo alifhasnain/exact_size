@@ -1,0 +1,135 @@
+/// Ad and consent orchestration (FEAT-025 tech section 2.2). Runs only after `start()`, which the
+/// pick screen calls once after its first frame; nothing in `main()` touches ads (FR-29).
+library;
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../di/injection.dart';
+import '../data/ads_outcome_log.dart';
+import '../data/ads_platform.dart';
+import '../data/consent_mapping.dart';
+import '../data/gma_ads_platform.dart';
+import '../domain/ad_free.dart';
+import '../domain/consent_state.dart';
+
+final class AdsStatus {
+  const AdsStatus({
+    this.entitlement = AdFreeState.unknown,
+    this.consent = ConsentState.unknown,
+    this.sdkReady = false,
+    this.dismissedThisSession = false,
+  });
+
+  final AdFreeState entitlement;
+  final ConsentState consent;
+
+  /// `initialize()` succeeded in this process (FR-25).
+  final bool sdkReady;
+
+  /// The form could not load this session; it is not reopened (FR-4).
+  final bool dismissedThisSession;
+
+  AdsStatus copyWith({AdFreeState? entitlement, ConsentState? consent, bool? sdkReady, bool? dismissedThisSession}) => AdsStatus(
+        entitlement: entitlement ?? this.entitlement,
+        consent: consent ?? this.consent,
+        sdkReady: sdkReady ?? this.sdkReady,
+        dismissedThisSession: dismissedThisSession ?? this.dismissedThisSession,
+      );
+}
+
+final adsPlatformProvider = Provider<AdsPlatform>((ref) => const GmaAdsPlatform());
+final adFreeEntitlementProvider = Provider<AdFreeEntitlement>((ref) => getIt<AdFreeEntitlement>());
+final adsLogProvider = Provider<AdsOutcomeLog>((ref) => const AdsOutcomeLog());
+
+/// FR-29 bound on every platform call; tests shorten it.
+final adsTimeoutProvider = Provider<Duration>((ref) => adsCallTimeout);
+
+final adsControllerProvider = NotifierProvider<AdsController, AdsStatus>(AdsController.new);
+
+/// Read-only consent state for FEAT-027 (FR-36): no timestamp, no identifier.
+final consentStateProvider = Provider<ConsentState>((ref) => ref.watch(adsControllerProvider.select((s) => s.consent)));
+
+class AdsController extends Notifier<AdsStatus> {
+  bool _started = false;
+  bool _refreshed = false;
+  bool _initStarted = false;
+  StreamSubscription<AdFreeState>? _sub;
+
+  AdsPlatform get _platform => ref.read(adsPlatformProvider);
+  AdsOutcomeLog get _log => ref.read(adsLogProvider);
+  Future<T> _guard<T>(Future<T> Function() call, T onFailure) =>
+      guarded(call, onFailure, timeout: ref.read(adsTimeoutProvider));
+
+  @override
+  AdsStatus build() {
+    ref.onDispose(() => _sub?.cancel());
+    return const AdsStatus();
+  }
+
+  /// Called once after the pick screen's first frame; later calls do nothing.
+  Future<void> start() async {
+    if (_started) return;
+    _started = true;
+    final entitlement = ref.read(adFreeEntitlementProvider);
+    AdFreeState current;
+    try {
+      current = entitlement.current;
+      _sub = entitlement.changes.listen(_onEntitlement, onError: (Object _) => _onEntitlement(AdFreeState.unknown));
+    } on Object {
+      current = AdFreeState.unknown; // FR-28: an interface failure fails closed
+    }
+    await _onEntitlement(current);
+  }
+
+  Future<void> _onEntitlement(AdFreeState s) async {
+    if (!ref.mounted) return;
+    state = state.copyWith(entitlement: s);
+    switch (s) {
+      case AdFreeState.unknown:
+        _log.log(AdsOutcome.entitlementUnknown); // no consent call, no SDK start (FR-27); no timeout (CR-5)
+      case AdFreeState.adFree:
+        _log.log(AdsOutcome.adFree);
+      case AdFreeState.notAdFree:
+        await _consentThenInit();
+    }
+  }
+
+  Future<void> _consentThenInit() async {
+    if (!_refreshed) {
+      _refreshed = true; // FR-2: once per process
+      final update = await _guard(_platform.refreshConsent, ConsentUpdate.failed);
+      if (update == ConsentUpdate.failed) _log.log(AdsOutcome.consentUpdateFailed);
+    }
+    await refreshConsentState();
+    await _maybeInitialize();
+  }
+
+  /// Re-reads the CMP status and the TCF signal (after the form, options or a resume).
+  Future<void> refreshConsentState() async {
+    final status = await _guard(_platform.consentStatus, CmpStatus.unknown);
+    final refused = status == CmpStatus.obtained && await _guard(_platform.purpose1Refused, true);
+    final consent = consentFrom(status, purpose1Refused: refused);
+    if (!ref.mounted) return;
+    if (consent != state.consent) _log.log(_outcome(consent));
+    state = state.copyWith(consent: consent);
+  }
+
+  Future<void> _maybeInitialize() async {
+    if (_initStarted || state.entitlement != AdFreeState.notAdFree || !state.consent.allowsAds) return;
+    _initStarted = true; // FR-25: once, only after consent allows ads
+    final result = await _guard(_platform.initialize, SdkInit.failed);
+    if (!ref.mounted) return;
+    _log.log(result == SdkInit.ready ? AdsOutcome.sdkReady : AdsOutcome.sdkFailed);
+    state = state.copyWith(sdkReady: result == SdkInit.ready);
+  }
+
+  static AdsOutcome _outcome(ConsentState c) => switch (c) {
+        ConsentState.unknown => AdsOutcome.consentUpdateFailed,
+        ConsentState.notRequired => AdsOutcome.consentNotRequired,
+        ConsentState.required => AdsOutcome.consentRequired,
+        ConsentState.obtained => AdsOutcome.consentObtained,
+        ConsentState.refused => AdsOutcome.consentRefused,
+      };
+}

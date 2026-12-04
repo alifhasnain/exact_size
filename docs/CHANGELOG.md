@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T11: AdsController: entitlement first, one consent refresh, SDK start only after consent allows, fail-closed on errors and hangs; read-only consent state for FEAT-027
 - FEAT-025-T10: Non-personalised request builder, rating cap G, ad unit IDs per build mode and a Gradle check that refuses sample IDs in release and live IDs in debug
 - FEAT-025-T09: GmaAdsPlatform on google_mobile_ads and UMP, TCF purpose-1 reader through jni, consent mapping that fails closed
 - FEAT-025-T08: AdsPlatform seam with a never-throw guard, enum-only ads log, DI default entitlement with a debug-only override
