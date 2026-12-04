@@ -65,7 +65,7 @@ void main() {
         final v = t[k] as String?;
         expect(v, isNotNull, reason: '$lang $k');
         expect(ph(v!), ph(arb[k] as String), reason: '$lang $k');
-        expect(v, isNot(matches(RegExp('[‎‏⁦-⁩]'))), reason: '$lang $k');
+        expect(v, isNot(matches(RegExp('[\u200e\u200f\u2066-\u2069]'))), reason: '$lang $k');
       }
     }
   });
