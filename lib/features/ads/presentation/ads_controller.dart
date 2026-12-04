@@ -23,6 +23,7 @@ final class AdsStatus {
     this.consent = ConsentState.unknown,
     this.sdkReady = false,
     this.dismissedThisSession = false,
+    this.optionsRequired = false,
   });
 
   final AdFreeState entitlement;
@@ -34,12 +35,22 @@ final class AdsStatus {
   /// The form could not load this session; it is not reopened (FR-4).
   final bool dismissedThisSession;
 
-  AdsStatus copyWith({AdFreeState? entitlement, ConsentState? consent, bool? sdkReady, bool? dismissedThisSession}) => AdsStatus(
-        entitlement: entitlement ?? this.entitlement,
-        consent: consent ?? this.consent,
-        sdkReady: sdkReady ?? this.sdkReady,
-        dismissedThisSession: dismissedThisSession ?? this.dismissedThisSession,
-      );
+  /// The CMP offers an options form here (Ad choices row is tappable; else CR-4 text).
+  final bool optionsRequired;
+
+  AdsStatus copyWith({
+    AdFreeState? entitlement,
+    ConsentState? consent,
+    bool? sdkReady,
+    bool? dismissedThisSession,
+    bool? optionsRequired,
+  }) => AdsStatus(
+    entitlement: entitlement ?? this.entitlement,
+    consent: consent ?? this.consent,
+    sdkReady: sdkReady ?? this.sdkReady,
+    dismissedThisSession: dismissedThisSession ?? this.dismissedThisSession,
+    optionsRequired: optionsRequired ?? this.optionsRequired,
+  );
 }
 
 final adsPlatformProvider = Provider<AdsPlatform>((ref) => const GmaAdsPlatform());
@@ -75,8 +86,7 @@ class AdsController extends Notifier<AdsStatus> {
 
   AdsPlatform get _platform => ref.read(adsPlatformProvider);
   AdsOutcomeLog get _log => ref.read(adsLogProvider);
-  Future<T> _guard<T>(Future<T> Function() call, T onFailure) =>
-      guarded(call, onFailure, timeout: ref.read(adsTimeoutProvider));
+  Future<T> _guard<T>(Future<T> Function() call, T onFailure) => guarded(call, onFailure, timeout: ref.read(adsTimeoutProvider));
 
   @override
   AdsStatus build() {
@@ -119,6 +129,7 @@ class AdsController extends Notifier<AdsStatus> {
     if (!_refreshed) {
       _refreshed = true; // FR-2: once per process
       final update = await _guard(_platform.refreshConsent, ConsentUpdate.failed);
+      if (!ref.mounted) return;
       if (update == ConsentUpdate.failed) _log.log(AdsOutcome.consentUpdateFailed);
     }
     await refreshConsentState();
@@ -126,17 +137,22 @@ class AdsController extends Notifier<AdsStatus> {
   }
 
   /// Re-reads the CMP status and the TCF signal (after the form, options or a resume).
+  /// Every await is followed by a mounted check: the provider can be disposed meanwhile (app_start, CI).
   Future<void> refreshConsentState() async {
+    if (!ref.mounted) return;
     final status = await _guard(_platform.consentStatus, CmpStatus.unknown);
+    if (!ref.mounted) return;
     final refused = status == CmpStatus.obtained && await _guard(_platform.purpose1Refused, true);
+    if (!ref.mounted) return;
     final consent = consentFrom(status, purpose1Refused: refused);
+    final options = status != CmpStatus.unknown && await _guard(_platform.privacyOptionsRequired, false);
     if (!ref.mounted) return;
     if (consent != state.consent) _log.log(_outcome(consent));
-    state = state.copyWith(consent: consent);
+    state = state.copyWith(consent: consent, optionsRequired: options);
   }
 
   Future<void> _maybeInitialize() async {
-    if (_initStarted || state.entitlement != AdFreeState.notAdFree || !state.consent.allowsAds) return;
+    if (!ref.mounted || _initStarted || state.entitlement != AdFreeState.notAdFree || !state.consent.allowsAds) return;
     _initStarted = true; // FR-25: once, only after consent allows ads
     final result = await _guard(_platform.initialize, SdkInit.failed);
     if (!ref.mounted) return;
@@ -204,10 +220,10 @@ class AdsController extends Notifier<AdsStatus> {
   void markRequested(AdPlacement placement) => _lastRequest[placement] = ref.read(adsClockProvider)();
 
   static AdsOutcome _outcome(ConsentState c) => switch (c) {
-        ConsentState.unknown => AdsOutcome.consentUpdateFailed,
-        ConsentState.notRequired => AdsOutcome.consentNotRequired,
-        ConsentState.required => AdsOutcome.consentRequired,
-        ConsentState.obtained => AdsOutcome.consentObtained,
-        ConsentState.refused => AdsOutcome.consentRefused,
-      };
+    ConsentState.unknown => AdsOutcome.consentUpdateFailed,
+    ConsentState.notRequired => AdsOutcome.consentNotRequired,
+    ConsentState.required => AdsOutcome.consentRequired,
+    ConsentState.obtained => AdsOutcome.consentObtained,
+    ConsentState.refused => AdsOutcome.consentRefused,
+  };
 }

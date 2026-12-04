@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:exact_size/app.dart';
 import 'package:exact_size/di/injection.dart';
+import 'package:exact_size/features/ads/presentation/ads_section.dart';
 import 'package:exact_size/features/compression/data/temp_files.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
@@ -21,7 +22,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../test_support/fake_system_picker.dart';
 
 const _info = SourceInfo(
-    rawWidth: 40, rawHeight: 30, mime: 'image/jpeg', exifOrientation: 1, isAnimated: false, hasAlpha: false, decodePath: DecodePath.region);
+  rawWidth: 40,
+  rawHeight: 30,
+  mime: 'image/jpeg',
+  exifOrientation: 1,
+  isAnimated: false,
+  hasAlpha: false,
+  decodePath: DecodePath.region,
+);
 const _uri = 'content://media/external/images/media/[PLACEHOLDER]';
 
 class _Probe extends SourceProbe {
@@ -59,16 +67,20 @@ void main() {
     addTearDown(tester.view.reset);
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: ExactSizeApp(
-        locale: const Locale('en'),
-        home: PickScreen(onPicked: (context, image) {
-          picked.add(image);
-          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('next step'))));
-        }),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: ExactSizeApp(
+          locale: const Locale('en'),
+          home: PickScreen(
+            onPicked: (context, image) {
+              picked.add(image);
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('next step'))));
+            },
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     return container;
   }
@@ -109,8 +121,14 @@ void main() {
       l.privacyOutsideTitle,
       l.privacyReadsTitle,
     ];
-    final bodies = [l.privacyOnPhone, l.privacyOffline, l.privacyKept, '${l.privacyCopies} ${l.privacyFileDetails}',
-        l.privacyOutside, l.privacyReads];
+    final bodies = [
+      l.privacyOnPhone,
+      l.privacyOffline,
+      l.privacyKept,
+      '${l.privacyCopies} ${l.privacyFileDetails}',
+      l.privacyOutside,
+      l.privacyReads,
+    ];
     for (final h in headings) {
       expect(tester.getSemantics(find.text(h)).flagsCollection.isHeader, isTrue, reason: h);
     }
@@ -126,18 +144,27 @@ void main() {
   });
 
   testWidgets('static text only: nothing tappable, no link, image or progress (FR-4, AC-2.2)', (tester) async {
+    // FEAT-016 F7 / FEAT-025 FR-9: parts (a) to (f) stay static; the Ads section after them has its own test.
     final handle = tester.ensureSemantics();
     await pumpScreen(tester);
     await open(tester);
+    expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.byType(AdsSection)), findsOneWidget);
+    Iterable<Element> parts(Finder f) => find
+        .descendant(of: find.byType(SingleChildScrollView), matching: f)
+        .evaluate()
+        .where((e) => e.findAncestorWidgetOfExactType<AdsSection>() == null);
     for (final type in [InkWell, GestureDetector, Image, CircularProgressIndicator, LinearProgressIndicator, ButtonStyleButton]) {
-      expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.byWidgetPredicate((w) => w.runtimeType == type || (type == ButtonStyleButton && w is ButtonStyleButton))),
-          findsNothing, reason: '$type');
+      expect(
+        parts(find.byWidgetPredicate((w) => w.runtimeType == type || (type == ButtonStyleButton && w is ButtonStyleButton))),
+        isEmpty,
+        reason: '$type',
+      );
     }
-    expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.byType(Text)), findsNWidgets(13));
-    final links = find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.byWidgetPredicate((w) => w is Semantics && ((w.properties.link ?? false) || (w.properties.button ?? false))));
-    expect(links, findsNothing);
+    expect(parts(find.byType(Text)), hasLength(13));
+    expect(
+      parts(find.byWidgetPredicate((w) => w is Semantics && ((w.properties.link ?? false) || (w.properties.button ?? false)))),
+      isEmpty,
+    );
     handle.dispose();
   });
 

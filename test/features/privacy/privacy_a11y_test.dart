@@ -1,10 +1,15 @@
 import 'package:exact_size/app.dart';
+import 'package:exact_size/features/ads/domain/ad_free.dart';
+import 'package:exact_size/features/ads/presentation/ads_controller.dart';
 import 'package:exact_size/features/pick/presentation/pick_controller.dart';
 import 'package:exact_size/features/pick/presentation/pick_view.dart';
 import 'package:exact_size/features/privacy/presentation/privacy_screen.dart';
 import 'package:exact_size/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../ads/fake_ads_platform.dart';
 
 /// FEAT-016-T15 (NFR-2, NFR-4): the pick-screen entry and the explainer meet the Android
 /// accessibility guidelines, survive 200% text at 360x640 and mirror in Arabic.
@@ -14,24 +19,28 @@ void main() {
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ExactSizeApp(
-      locale: locale,
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-          child: home,
+    // The explainer's Ads section reads the ads controller (FEAT-025 FR-9); a fake platform keeps it off the SDK.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adsPlatformProvider.overrideWithValue(FakeAdsPlatform()),
+          adFreeEntitlementProvider.overrideWithValue(const AlwaysNotAdFree()),
+        ],
+        child: ExactSizeApp(
+          locale: locale,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+              child: home,
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
-  Widget pick() => PickView(
-        state: const PickState(cameraAvailable: true),
-        onLaunch: (_) {},
-        onCancel: () {},
-        onPrivacy: () {},
-      );
+  Widget pick() => PickView(state: const PickState(cameraAvailable: true), onLaunch: (_) {}, onCancel: () {}, onPrivacy: () {});
 
   for (final (name, home) in [('pick screen with entry', pick), ('explainer', () => const PrivacyScreen())]) {
     testWidgets('$name: tap targets, labels and text contrast meet the guidelines (NFR-2)', (tester) async {

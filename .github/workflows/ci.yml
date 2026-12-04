@@ -27,7 +27,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # 21 as on the dev machines (Android Studio JBR): lint in AGP calls List.removeLast (JDK 21) and
+          # crashed on webview_flutter_android under 17 (FEAT-025 P1).
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2
         with:
@@ -71,7 +73,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # 21 as on the dev machines (Android Studio JBR): lint in AGP calls List.removeLast (JDK 21) and
+          # crashed on webview_flutter_android under 17 (FEAT-025 P1).
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2
         with:
@@ -100,7 +104,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # 21 as on the dev machines (Android Studio JBR): lint in AGP calls List.removeLast (JDK 21) and
+          # crashed on webview_flutter_android under 17 (FEAT-025 P1).
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2
         with:

@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../ui/booth.dart';
+import '../../ads/presentation/ads_section.dart';
 
 /// FEAT-016 explainer (FR-2, FR-3, FR-4; G1 design, t13/explainer_design.md): the notice on the
-/// booth wall. Static text from the string resources only: no state, image, link, network,
-/// permission, log or counter (NFR-6). The title sits in the scroll body so it wraps at 200%.
+/// booth wall. Parts (a)-(f) are static text from the string resources only: no state, image, link,
+/// network, permission, log or counter (NFR-6). The FEAT-025 Ads section after them holds the one
+/// Ad choices row and policy link (FEAT-016 2.0 F7). The title sits in the scroll body so it wraps at 200%.
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
@@ -53,6 +55,7 @@ class PrivacyScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(body, style: text.bodyLarge?.copyWith(color: Booth.text, height: 1.4)),
                       ],
+                      const AdsSection(textColor: Booth.text), // FEAT-025 FR-7, F7: after part (f)
                     ],
                   ),
                 ),

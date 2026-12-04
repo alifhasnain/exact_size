@@ -198,7 +198,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `test/ads/placement_test.dart` (source scan: `AdSlot(` only in `pick_view.dart`, mapped to `AdPlacement.pick`); `test/ads/no_ad_on_photo_screens_test.dart` per tech section 8, FR-15 row (crop, result running, failure, check and export, target, explainer, an error booth, each with a synthetic photo; a route pushed over pick with `skipOffstage: false`). FEAT-026 screens are added when they exist.
 - **Done when:** both pass; a planted `AdSlot(` in a temp copy of the crop screen fails with the PRD section 8 message.
 
-### - [ ] FEAT-025-T19 — Ads section, Ad choices row and policy link (F7)
+### - [x] FEAT-025-T19 — Ads section, Ad choices row and policy link (F7)
 - **Implements:** FR-7, FR-8, FR-9, FR-10, FR-27, FR-32, NFR-4, NFR-5 · **ADRs:** ADR-008
 - **Depends on:** T15, T18
 - **Size:** 0.75 d

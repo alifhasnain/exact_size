@@ -34,16 +34,38 @@ class _HangingPlatform extends FakeAdsPlatform {
   Future<CmpStatus> consentStatus() => throw StateError('boom');
 }
 
+/// Holds one platform call open until [gate] completes (CI app_start: the provider is disposed meanwhile).
+class _GatedPlatform extends FakeAdsPlatform {
+  _GatedPlatform(this.step) : super(status: CmpStatus.obtained);
+  final String step;
+  final gate = Completer<void>();
+  Future<T> _hold<T>(String name, Future<T> Function() call) async {
+    if (name == step) await gate.future;
+    return call();
+  }
+
+  @override
+  Future<ConsentUpdate> refreshConsent() => _hold('refreshConsent', super.refreshConsent);
+  @override
+  Future<CmpStatus> consentStatus() => _hold('consentStatus', super.consentStatus);
+  @override
+  Future<bool> purpose1Refused() => _hold('purpose1Refused', super.purpose1Refused);
+  @override
+  Future<bool> privacyOptionsRequired() => _hold('privacyOptionsRequired', super.privacyOptionsRequired);
+}
+
 ({ProviderContainer c, List<String> log}) _setup(AdsPlatform p, AdFreeEntitlement e, {DateTime Function()? clock}) {
   final log = <String>[];
-  final c = ProviderContainer(overrides: [
-    adsPlatformProvider.overrideWithValue(p),
-    adFreeEntitlementProvider.overrideWithValue(e),
-    adsLogProvider.overrideWithValue(AdsOutcomeLog(log.add)),
-    adsTimeoutProvider.overrideWithValue(const Duration(milliseconds: 50)),
-    adsSettleProvider.overrideWithValue(const Duration(milliseconds: 40)),
-    if (clock != null) adsClockProvider.overrideWithValue(clock),
-  ]);
+  final c = ProviderContainer(
+    overrides: [
+      adsPlatformProvider.overrideWithValue(p),
+      adFreeEntitlementProvider.overrideWithValue(e),
+      adsLogProvider.overrideWithValue(AdsOutcomeLog(log.add)),
+      adsTimeoutProvider.overrideWithValue(const Duration(milliseconds: 50)),
+      adsSettleProvider.overrideWithValue(const Duration(milliseconds: 40)),
+      if (clock != null) adsClockProvider.overrideWithValue(clock),
+    ],
+  );
   addTearDown(c.dispose);
   return (c: c, log: log);
 }
@@ -51,13 +73,32 @@ class _HangingPlatform extends FakeAdsPlatform {
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 100));
 
 void main() {
+  test('disposed while a platform call is pending: start() ends quietly (CI app_start)', () async {
+    for (final step in ['refreshConsent', 'consentStatus', 'purpose1Refused', 'privacyOptionsRequired']) {
+      final p = _GatedPlatform(step);
+      final c = ProviderContainer(
+        overrides: [
+          adsPlatformProvider.overrideWithValue(p),
+          adFreeEntitlementProvider.overrideWithValue(const AlwaysNotAdFree()),
+          adsLogProvider.overrideWithValue(AdsOutcomeLog((_) {})),
+        ],
+      );
+      final started = c.read(adsControllerProvider.notifier).start();
+      await Future<void>.delayed(Duration.zero);
+      c.dispose();
+      p.gate.complete();
+      await expectLater(started, completes, reason: step);
+      expect(p.calls, isNot(contains('initialize')), reason: step);
+    }
+  });
+
   test('notAdFree: refresh, status, then initialise once (FR-1, FR-2, FR-25)', () async {
     final p = FakeAdsPlatform(status: CmpStatus.notRequired);
     final s = _setup(p, const AlwaysNotAdFree());
     final ctl = s.c.read(adsControllerProvider.notifier);
     await ctl.start();
     await ctl.start(); // a rebuild or second call does nothing
-    expect(p.calls, ['refreshConsent', 'consentStatus', 'initialize']);
+    expect(p.calls, ['refreshConsent', 'consentStatus', 'privacyOptionsRequired', 'initialize']);
     final st = s.c.read(adsControllerProvider);
     expect((st.consent, st.sdkReady), (ConsentState.notRequired, true));
     expect(s.c.read(consentStateProvider), ConsentState.notRequired);
@@ -98,13 +139,13 @@ void main() {
 
     e.set(AdFreeState.notAdFree); // FEAT-026 resolves (or a refund)
     await _settle();
-    expect(p.calls, ['refreshConsent', 'consentStatus', 'purpose1Refused', 'initialize']);
+    expect(p.calls, ['refreshConsent', 'consentStatus', 'purpose1Refused', 'privacyOptionsRequired', 'initialize']);
     expect(s.c.read(adsControllerProvider).sdkReady, isTrue);
 
     e.set(AdFreeState.adFree); // purchase mid-session: no further platform call
     await _settle();
     expect(s.c.read(adsControllerProvider).entitlement, AdFreeState.adFree);
-    expect(p.calls, hasLength(4));
+    expect(p.calls, hasLength(5));
 
     e.fail();
     await _settle();
@@ -156,7 +197,7 @@ void main() {
       p.status = CmpStatus.obtained;
       s.c.read(adsControllerProvider.notifier).placementActive(true);
       await _settle();
-      expect(p.calls, ['showConsentFormIfRequired', 'consentStatus', 'purpose1Refused', 'initialize']);
+      expect(p.calls, ['showConsentFormIfRequired', 'consentStatus', 'purpose1Refused', 'privacyOptionsRequired', 'initialize']);
       expect(s.log, contains('exactsize.ads outcome=FORM_SHOWN'));
       expect(s.c.read(adsControllerProvider).sdkReady, isTrue);
     });
