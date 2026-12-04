@@ -41,6 +41,7 @@ class CompressionService {
     void Function(int pass, int maxPasses)? onProgress,
     void Function(CompressionFailure failure)? onFailureEarly,
   ) async {
+    final borders = request.pixels.hasBorders; // FEAT-008: read now, the runner frees the pixels
     final plan =
         await _runner.run(request, cancel: cancel, onProgress: onProgress, onFailureEarly: onFailureEarly);
     switch (plan) {
@@ -70,6 +71,7 @@ class CompressionService {
             ...r.notices,
             if (qualityLowered(r.format, r.quality, r.paddingBytes)) Notice.qualityLowered, // FEAT-015 FR-16
             if (request.formatSwitched) Notice.formatChanged, // FEAT-015 FR-7
+            if (borders) Notice.bordersAdded, // FEAT-008 FR-24, in addition to paddingAdded (FR-28)
           },
         );
     }

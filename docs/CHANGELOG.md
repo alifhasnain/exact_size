@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-008-T13: Borders notice: `Notice.bordersAdded` on Fit successes, never logged; log-sink test for a full Fit run
 - FEAT-008-T12: Fill vs Fit keys translated to es, pt, hi, id, ar (two blind reviews each, AI-reviewed only); Fill renamed per language
 - FEAT-008-T11: 15 English ARB keys for Fill vs Fit with descriptions and placeholders; banned-claim and padding test
 - FEAT-008-T10: Lean design pass for Fill vs Fit (design.md); Product Owner accepted it, gate G3

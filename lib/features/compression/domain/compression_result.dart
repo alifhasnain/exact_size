@@ -23,9 +23,10 @@ enum Reason {
   final String code;
 }
 
-/// Notices shown with a result (FR-4, FR-8, FR-12; FEAT-015 FR-7, FR-16).
-/// [qualityLowered] is image-derived and is never logged (FEAT-015 FR-20).
-enum Notice { narrowRange, paddingAdded, transparencyFlattened, qualityLowered, formatChanged }
+/// Notices shown with a result (FR-4, FR-8, FR-12; FEAT-015 FR-7, FR-16;
+/// FEAT-008 FR-24). [qualityLowered] is image-derived and [bordersAdded]
+/// reveals the mode, so neither is ever logged (FEAT-015 FR-20, FEAT-008 FR-34).
+enum Notice { narrowRange, paddingAdded, transparencyFlattened, qualityLowered, formatChanged, bordersAdded }
 
 /// Result of the FEAT-015 JPEG probe after a PNG size failure (FR-5). An
 /// enum only: no size or quality from the probe leaves the worker.

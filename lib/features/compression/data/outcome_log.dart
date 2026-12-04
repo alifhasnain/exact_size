@@ -40,8 +40,9 @@ class OutcomeLog {
   void suggestion(SuggestionCode code) => _sink('exactsize.suggestion code=${code.code}');
 
   /// Notices that say something about the image itself stay out of logs
-  /// (FEAT-015 FR-20: a quality signal can fingerprint an image).
-  static const _neverLogged = {Notice.qualityLowered};
+  /// (FEAT-015 FR-20: a quality signal can fingerprint an image; FEAT-008
+  /// FR-34: the borders notice would reveal the mode).
+  static const _neverLogged = {Notice.qualityLowered, Notice.bordersAdded};
 
   static String _notices(Set<Notice> notices) {
     final logged = notices.difference(_neverLogged);

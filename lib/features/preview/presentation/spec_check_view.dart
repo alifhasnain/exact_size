@@ -73,6 +73,7 @@ class SpecCheckView extends StatelessWidget {
 const noticeOrder = [
   Notice.formatChanged,
   Notice.qualityLowered,
+  Notice.bordersAdded, // FEAT-008 design.md; icon in T14
   Notice.transparencyFlattened,
   Notice.paddingAdded,
   Notice.narrowRange,

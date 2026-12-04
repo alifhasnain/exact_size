@@ -62,6 +62,7 @@ class OutcomeMessages {
         Notice.transparencyFlattened => _l10n.noticeTransparencyFlattened,
         Notice.qualityLowered => _l10n.noticeQualityLowered,
         Notice.formatChanged => _l10n.noticeFormatChanged,
+        Notice.bordersAdded => _l10n.noticeFitBorders,
       };
 
   /// PRD section 8 validation messages (FR-16).
