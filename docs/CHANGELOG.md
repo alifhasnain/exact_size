@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T14: Lean design reference (design.md, 2026-12-05): pick layout L-B, ad slot, explainer Ads section; G1 accepted
 - FEAT-025-T12: Consent form only after the pick placement settles, no reopen after a load failure, ad-free result ignored, Ad choices withdrawal, 30 s cool-down; no re-ask counter (CR-2)
 - FEAT-025-T11: AdsController: entitlement first, one consent refresh, SDK start only after consent allows, fail-closed on errors and hangs; read-only consent state for FEAT-027
 - FEAT-025-T10: Non-personalised request builder, rating cap G, ad unit IDs per build mode and a Gradle check that refuses sample IDs in release and live IDs in debug

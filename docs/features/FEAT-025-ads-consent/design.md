@@ -1,8 +1,8 @@
 ---
 id: FEAT-025-DESIGN
 title: Ads with consent flow (pick layout, ad slot, explainer Ads section) — lean design (impeccable, gate G1)
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-05
 links: [FEAT-025, FEAT-025-TECH, FEAT-025-TASKS, FEAT-001, FEAT-016, PRODUCT.md]
 ---
@@ -90,3 +90,4 @@ Added after part (f), same rhythm as the six parts above it:
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Lean G1 design pass |
+| 1.0 | 2026-12-05 | Accepted by the Product Owner at G1 |
