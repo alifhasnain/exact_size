@@ -192,6 +192,21 @@ void main() {
       expect(p.calls.first, 'showConsentFormIfRequired');
     });
 
+    test('settled before the first consent status: the form opens once the status says required (G2 phone)', () async {
+      final p = FakeAdsPlatform(status: CmpStatus.required, form: FormResult.shown);
+      final s = _setup(p, const AlwaysNotAdFree());
+      final ctl = s.c.read(adsControllerProvider.notifier);
+      ctl.placementActive(true);
+      await _settle(); // settled while consent is still unknown
+      expect(p.calls, isEmpty);
+      await ctl.start();
+      expect(p.calls.where((c) => c == 'showConsentFormIfRequired'), hasLength(1));
+      ctl.placementActive(false);
+      await ctl.refreshConsentState();
+      await _settle();
+      expect(p.calls.where((c) => c == 'showConsentFormIfRequired'), hasLength(1), reason: 'inactive: no second form');
+    });
+
     test('an answered form is re-read; consent then allows ads and the SDK starts (FR-3, FR-25)', () async {
       final (p, s) = await required0();
       p.status = CmpStatus.obtained;

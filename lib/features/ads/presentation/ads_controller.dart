@@ -81,6 +81,9 @@ class AdsController extends Notifier<AdsStatus> {
   bool _initStarted = false;
   bool _formOpen = false;
   Timer? _settle;
+
+  /// The placement has stayed active for the settle time (cleared when it goes inactive).
+  bool _settled = false;
   final _lastRequest = <AdPlacement, DateTime>{}; // memory only (FR-18)
   StreamSubscription<AdFreeState>? _sub;
 
@@ -133,6 +136,9 @@ class AdsController extends Notifier<AdsStatus> {
       if (update == ConsentUpdate.failed) _log.log(AdsOutcome.consentUpdateFailed);
     }
     await refreshConsentState();
+    // Cold start: the pick screen usually settles before the first consent status arrives, and
+    // _onSettled then saw no "required" (G2, real phone). Check again now that the status is known.
+    if (_settled) await _onSettled();
     await _maybeInitialize();
   }
 
@@ -164,10 +170,17 @@ class AdsController extends Notifier<AdsStatus> {
   /// After it stays active for the settle time, a required consent form may open (FR-3).
   void placementActive(bool active) {
     _settle?.cancel();
-    if (active) _settle = Timer(ref.read(adsSettleProvider), _onSettled);
+    _settled = false;
+    if (active) {
+      _settle = Timer(ref.read(adsSettleProvider), () {
+        _settled = true;
+        _onSettled();
+      });
+    }
   }
 
   Future<void> _onSettled() async {
+    if (!ref.mounted) return;
     final s = state;
     if (_formOpen || s.dismissedThisSession || s.entitlement != AdFreeState.notAdFree || s.consent != ConsentState.required) {
       return;
