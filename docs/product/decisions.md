@@ -179,3 +179,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-04 | ROADMAP | Approved | 1.5 | FEAT-026 and Phase B exit use the one-time purchase; effort unchanged until `/tech-plan` |
 | 2026-12-04 | FEAT-008 | Changed | 1.2 | Gate G-N3: NFR-3 JPEG border distance 8 px → 15 px (7 px in 4:4:4), measured in FEAT-008-T06; JPEG block size sets the bound. Product Owner chose 15 px over forcing 4:4:4 in Fit |
 | 2026-12-04 | FEAT-008 | Approved | 1.2 | NFR-3 at 15 px; unblocks T08 |
+| 2026-12-04 | FEAT-008 G3 design | Accepted | 0.1 | Product Owner accepted `design.md` as written: labels "Fill"/"Fit" with a visible hint (OQ-8), control first in the panel, `fitSmallConfirm` without a question, form-rule line as a plain line, the OQ-12 copy, outline alpha 0.5 |

@@ -178,7 +178,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   - P2 CI API 28 is green, with the Fill SHAs equal to the API 28 baseline, the Fit matrix rows passing and the dual-mode run passing (one re-run rule).
   - The CI step time is recorded in the Test record.
 
-### - [ ] FEAT-008-T10 — Design gate: tell the Product Owner, then one impeccable lean pass
+### - [x] FEAT-008-T10 — Design gate: tell the Product Owner, then one impeccable lean pass
 - **Implements:** FR-37, inputs to FR-16 to FR-21, FR-23, FR-24 and FR-30 to FR-32, PRD OQ-8, OQ-12 · **ADRs:** —
 - **Depends on:** T09 (G2). The Product Owner is told first, in chat, before any design work starts
 - **Size:** S (0.25 d)
@@ -449,6 +449,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T08 | `metadata_matrix.dart`: `output()` takes `mode` and `target`; 8 `fit:` rows (4 sources × JPEG, PNG at 120×160) and 4 `fit-orient:` rows (EXIF 6 and 8 at 240×80, side borders at x = 60, image upright). Every Fit row: `checkFile`, `signatureHits`, `canaryHits` clean, no PNG `bKGD`, `hasBorders`, two renders with equal SHA, borders ≥ 250 beyond the approved 15 px in JPEG and exactly 255 in PNG (FEAT-008 1.2 NFR-3). `crop_data_matrix` 50 tests pass, rows = 44, `FILL-SHA api36-android_arm64 PASS`, logcat scan 0 canary hits | Realme phone API 36 (synthetic fixtures, app uninstalled) | PASS |
 | 2026-12-04 | T09 | `preset_fixture_run.dart` runs every spec in Fill and Fit (Fit: whole image, `mode: fit`) and prints `FR-20 <form> <kind> <mode> -> <outcome>`; one `engineReview` covers both modes (OQ-T2). Phone: 64 READY lines, the one reviewed spec TOO_DEGRADED in both modes, no unreviewed failure; a planted Fit-only failure is reported for every fixture spec; the planted unreachable spec is reported once (both modes on one line). 4 tests pass, 41 s test time, 82 s with the build. Local analyze clean, host suite 1012 pass | Realme phone API 36 (app uninstalled) | PASS (G2 local) |
 | 2026-12-04 | T09 | P2 CI run 47312828242 green on the first try: build, analyze, test (`FILL-SHA host PASS`), tree shaking, API 28: `FILL-SHA api28-android_x64 PASS`, 12 Fit metadata rows PASS (rows = 44), dual-mode preset run passes (only the reviewed spec fails in both modes; planted Fit-only and unreachable checks pass). API 28 emulator step 12 min 53 s | CI API 28 | PASS (G2) |
+| 2026-12-04 | T10 | `design.md` (FEAT-008-DESIGN 0.1): lean impeccable pass, booth world kept; mode control first in the panel (M3 segmented, Fill/Fit plus visible hint), Fit canvas white paper with the two-tone outline, notices and plain form-rule line, rotate-only plate in Fit, one combined dialog, result notice order and outline 0.5, 200% and RTL, 15 final English keys, OQ-12 copy, six T20 key states. **Product Owner accepted it in chat (gate G3), including all six listed decisions** | chat | PASS (G3) |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
