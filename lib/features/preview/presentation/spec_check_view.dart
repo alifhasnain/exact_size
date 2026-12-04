@@ -58,6 +58,7 @@ class SpecCheckView extends StatelessWidget {
             BoothNotice(
               icon: switch (n) {
                 Notice.formatChanged => Icons.swap_horiz,
+                Notice.bordersAdded => Icons.border_outer,
                 Notice.narrowRange => Icons.warning_amber,
                 _ => Icons.info_outline,
               },
@@ -69,11 +70,14 @@ class SpecCheckView extends StatelessWidget {
   }
 }
 
+/// Hairline outside the preview image (FEAT-008 OQ-T7): about 4.5:1 on the plate.
+final previewOutline = Booth.text.withValues(alpha: 0.5);
+
 /// Notice order, most consequential first (FEAT-015-DESIGN); not the enum order.
 const noticeOrder = [
   Notice.formatChanged,
   Notice.qualityLowered,
-  Notice.bordersAdded, // FEAT-008 design.md; icon in T14
+  Notice.bordersAdded, // FEAT-008 design.md
   Notice.transparencyFlattened,
   Notice.paddingAdded,
   Notice.narrowRange,
@@ -221,8 +225,9 @@ class _PreviewStage extends StatelessWidget {
                     image: true,
                     label: CheckMessages(l).previewAlt(measured.width, measured.height, measured.format),
                     child: Container(
-                      // The border's own width is the inset: the frame sits outside the image.
-                      decoration: BoxDecoration(border: Border.all(color: Booth.text.withValues(alpha: 0.3))),
+                      // The border's own width is the inset: the frame sits outside the image, so
+                      // white Fit borders stay visible on the plate (FEAT-008 FR-23, OQ-T7: alpha 0.5).
+                      decoration: BoxDecoration(border: Border.all(color: previewOutline)),
                       child: SizedBox.fromSize(
                         size: box,
                         child: CustomPaint(

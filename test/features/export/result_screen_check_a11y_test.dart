@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:exact_size/app.dart';
@@ -10,12 +11,14 @@ import 'package:exact_size/features/crop/domain/crop_types.dart' as crop show Re
 import 'package:exact_size/features/export/data/export_outcome_log.dart';
 import 'package:exact_size/features/export/data/share_copies.dart';
 import 'package:exact_size/features/export/presentation/export_controller.dart';
+import 'package:exact_size/features/export/presentation/export_panel.dart';
 import 'package:exact_size/features/export/presentation/result_screen.dart';
 import 'package:exact_size/features/preview/domain/measured_output.dart';
 import 'package:exact_size/features/preview/presentation/check_messages.dart';
 import 'package:exact_size/features/preview/presentation/spec_check_view.dart';
 import 'package:exact_size/features/target/domain/target_spec.dart';
 import 'package:exact_size/l10n/app_localizations.dart';
+import 'package:exact_size/ui/booth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,12 +36,20 @@ class _Done extends CompressionController {
   Future<void> cancel() async {}
 }
 
-enum _State { matches, matchesPng, unavailable, mismatch, unreadable }
+/// [fit]: FEAT-008-T14, a Fit output with white borders top and bottom.
+enum _State { matches, matchesPng, unavailable, mismatch, unreadable, fit }
 
 /// A synthetic picture (no face, no signature): opaque bands, or a disc on transparency.
-Future<ui.Image> _picture(int w, int h, {required bool alpha}) {
+/// [fit]: the same bands in the middle quarter-to-three-quarters, white above and below.
+Future<ui.Image> _picture(int w, int h, {required bool alpha, bool fit = false}) {
   final r = ui.PictureRecorder();
   final c = Canvas(r);
+  if (fit) {
+    c.drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Paint()..color = const Color(0xFFFFFFFF));
+    c.drawRect(Rect.fromLTWH(0, h * 0.25, w.toDouble(), h * 0.5), Paint()..color = const Color(0xFF2F6F8F));
+    c.drawRect(Rect.fromLTWH(0, h * 0.55, w.toDouble(), h * 0.2), Paint()..color = const Color(0xFFE0C9A6));
+    return r.endRecording().toImage(w, h);
+  }
   final size = Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble());
   if (!alpha) {
     c.drawRect(size, Paint()..color = const Color(0xFF2F6F8F));
@@ -71,9 +82,13 @@ void main() {
       tempFilePath: temp.path,
       sizeBytes: 48200,
       format: format,
-      notices: state == _State.matches ? const {Notice.paddingAdded} : const {},
+      notices: switch (state) {
+        _State.matches => const {Notice.paddingAdded},
+        _State.fit => const {Notice.bordersAdded, Notice.paddingAdded},
+        _ => const {},
+      },
     );
-    final image = await tester.runAsync(() => _picture(60, 60, alpha: png));
+    final image = await tester.runAsync(() => _picture(60, 60, alpha: png, fit: state == _State.fit));
     final measured = MeasuredOutput(
         bytes: state == _State.mismatch ? 50001 : 48200, width: 300, height: 300, format: format, hasAlpha: png);
     await tester.pumpWidget(ProviderScope(
@@ -102,6 +117,36 @@ void main() {
     ));
     await tester.pumpAndSettle();
   }
+
+  // FEAT-008-T14 (FR-23, FR-24, FR-25, AC-4.2, AC-4.3).
+  testWidgets('Fit: "Matches" with three rows; the borders notice and caveat come before Save and Share', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, _State.fit);
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(find.text(l.checkMatches), findsOneWidget);
+    expect(tester.widgetList(find.byWidgetPredicate((w) => w is Semantics && w.excludeSemantics)), hasLength(3));
+    final notice = find.text(l.noticeFitBorders), padding = find.text(l.noticePaddingAdded), caveat = find.text(l.checkCaveat);
+    expect(notice, findsOneWidget);
+    final panelTop = tester.getTopLeft(find.byType(ExportPanel)).dy;
+    expect(tester.getTopLeft(notice).dy, lessThan(tester.getTopLeft(padding).dy), reason: 'design.md order');
+    expect(tester.getTopLeft(caveat).dy, lessThan(panelTop));
+    expect(tester.getTopLeft(notice).dy, lessThan(panelTop));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
+  test('OQ-T7: the preview outline on the plate is at least 3:1', () {
+    double lum(Color c) {
+      double ch(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+      return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+    }
+
+    final o = previewOutline, p = Booth.plate;
+    final mixed = Color.from(alpha: 1, red: o.r * o.a + p.r * (1 - o.a), green: o.g * o.a + p.g * (1 - o.a), blue: o.b * o.a + p.b * (1 - o.a));
+    final (a, b) = (lum(mixed), lum(p));
+    expect((math.max(a, b) + 0.05) / (math.min(a, b) + 0.05), greaterThanOrEqualTo(3));
+    expect(o.a, closeTo(0.5, 0.01));
+  });
 
   for (final s in [_State.matches, _State.mismatch, _State.unreadable]) {
     testWidgets('${s.name}: tap targets, labels and text contrast meet the guidelines (NFR-2)', (tester) async {
