@@ -118,7 +118,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
 
   The Fill SHA gate is still green.
 
-### - [ ] FEAT-008-T06 — NFR-3 pad exactness after JPEG (measured distance, OQ-T3)
+### - [x] FEAT-008-T06 — NFR-3 pad exactness after JPEG (measured distance, OQ-T3)
 - **Implements:** NFR-3, NFR-8 · **ADRs:** ADR-005
 - **Depends on:** T05
 - **Size:** S (0.15 d)
@@ -444,6 +444,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T03 / T04 | P1 CI run 47302799827 green on the first try (build, analyze, test incl. `FILL-SHA host PASS` on Linux, tree shaking, API 28). API 28 printed 19 `FILL-SHA api28-android_x64` lines; added to the baseline and marked recorded. The JPEG and PNG rows equal the phone's; the 3 HEIC rows differ (platform decoder) | CI API 28 | PASS (G1) |
 | 2026-12-04 | T04 | `es_resample` gains `out_stride` (error below `out_w*4`); Dart `resample(outStride:)`, null = tight; bindings regenerated with `tool/ffigen.dart` (one `Int32` added, no other function). New `test/es_resample_stride_test.dart`: 5 off-grid sub-rects × both alpha layouts × both filters keep every outside byte 255; wide stride equals the tight content; a short stride throws and writes nothing. Fill SHAs unchanged: host PASS, phone `crop_data_matrix` 50 tests, `FILL-SHA api36-android_arm64 PASS`. No lock or Gradle change | host; Realme phone API 36 | PASS |
 | 2026-12-04 | T05 | `PixelBuffer`/`NativePixelBuffer`/`TestPixels` gain `mode`, `contentRect`, `contentShare`, `hasBorders`; `RenderRequest.mode`. Render geometry and the one resample moved into `render_plan.dart` (`RenderPlan.of`, `composeInto`, debug resample counter) so the host runs the worker's own code. New `crop_render_fit_test.dart` (11 tests): AC-1.1, AC-1.2, aspect ≤ 0.5 px and marked edges, 8 EXIF × 3 targets with borders on the right axis and upright, manual turn, alpha kept with white opaque borders, 3 channels when opaque, determinism, equal-ratio Fit SHA = Fill, AC-7.2 no border, non-whole rect refused, one resample. Fill SHA gate green (host, phone) | host; Realme phone API 36 | PASS |
+| 2026-12-04 | T06 | `fit_pad_exactness_test.dart`: buffer borders exactly 255 and PNG round trip exact (pass). JPEG at q 40 and 100: smallest distance that holds is **15 px for 4:2:0, 7 px for 4:4:4** (16×16 and 8×8 JPEG blocks), above the PRD's 8 px. The test asserts the measured 15 (`test_support/fit_nfr3.dart`). **Gate G-N3 raised:** FEAT-008 PRD minor bump proposed to the Product Owner | host | PASS at D = 15; G-N3 open |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
