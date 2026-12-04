@@ -1,9 +1,9 @@
 ---
 id: BRIEF
 title: ExactSize — Product Vision & Brief
-status: Approved
-version: 1.5
-updated: 2026-11-20
+status: Under Discussion
+version: 1.6
+updated: 2026-12-04
 links: []
 ---
 
@@ -35,7 +35,7 @@ Hits the **exact** target (pixel dimensions + KB range + format) in one step —
 - Target input: manual entry (W×H, KB range, format) + **built-in preset library** for popular forms worldwide + **saved custom presets**.
 
 ## Business model
-Free core with ads; paid upgrade removes ads and unlocks extras (e.g. batch processing, future AI features). Paid tier is a **yearly subscription** (Product Owner decision, 2026-11-18). Ads and subscription both ship in the first public release. Price point: deferred, to be decided later — set per store region (purchasing power differs widely across target markets).
+Free core with ads; paid upgrade removes ads. Paid tier is a **one-time purchase** that removes ads for good (Product Owner decision, 2026-12-04; replaces the yearly subscription decided 2026-11-18). Reasons: use is occasional, around application seasons [Assumption]; one-time purchases likely suit the main markets better than auto-renewal [Hypothesis]; it is less to build and works offline with no server. A yearly Pro tier may be added later, only when recurring extras (batch, AI) exist. Ads and the one-time purchase both ship in the first public release. Price point: deferred, to be decided later — set per store region (purchasing power differs widely across target markets).
 
 ## Success metrics
 All targets below are [Assumption] starting points for the Product Owner to adjust.
@@ -77,7 +77,7 @@ All targets below are [Assumption] starting points for the Product Owner to adju
 ## Open questions
 - [x] Store launch order: Android first; iOS later, possibly far future (decided 2026-11-18).
 - [x] Languages: Spanish, Portuguese (BR), Hindi, Indonesian, Arabic + English (decided 2026-11-18).
-- [x] Paid tier model: yearly subscription (decided 2026-11-18). Price point per region still open.
+- [x] Paid tier model: one-time purchase (decided 2026-12-04, replaces yearly subscription of 2026-11-18). Price point per region still open.
 - [x] Preset updates: specs are kept accurate by the Product Owner and shipped through app releases. Firebase may host presets later (FEAT-013, parked) (decided 2026-11-18).
 - [x] Signature cleanup and auto-crop: in the first release (FEAT-020 Should, FEAT-021 Could; ROADMAP 0.6).
 - [x] PDF output: not planned (FEAT-024 rejected 2026-11-18).
@@ -95,3 +95,4 @@ All targets below are [Assumption] starting points for the Product Owner to adju
 | 1.4 | 2026-11-20 | Approved by Product Owner |
 | 1.5 | 2026-11-20 | Technology line: get_it + injectable for dependency injection (ADR-001 v1.1). Under Discussion until re-approved |
 | 1.5 | 2026-11-20 | Approved by Product Owner |
+| 1.6 | 2026-12-04 | Business model: paid tier changed from yearly subscription to a one-time purchase (Product Owner decision); yearly Pro tier possible later. Under Discussion until re-approved |
