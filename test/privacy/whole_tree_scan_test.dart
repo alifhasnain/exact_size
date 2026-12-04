@@ -18,8 +18,14 @@ const roots = [
 /// Fail closed: a root that suddenly holds far fewer files means the scan lost its target (T01 H4).
 const floors = {'lib': 85, 'android/app/src/main/kotlin': 4};
 
-/// `path: reason`. Empty in R1; each entry is recorded in the PRD change log (AC-6.3).
-const exempt = <String, String>{};
+/// `path: reason`. Each entry is recorded in the PRD change log (AC-6.3). A key ending in `/` is a
+/// folder matched as a prefix (FEAT-016 2.0 F4); every other key is one file.
+const exempt = <String, String>{
+  'lib/features/ads/': 'FEAT-025 FR-24: all ad and consent code lives here; FEAT-016 change log F4',
+};
+
+bool _isExempt(String rel, Map<String, String> exempt) =>
+    exempt.containsKey(rel) || exempt.keys.any((k) => k.endsWith('/') && rel.startsWith(k));
 
 const followFr12 = 'Follow FEAT-016 FR-12 (docs/features/FEAT-016-on-device-privacy/claims.md).';
 
@@ -75,7 +81,7 @@ String _rel(String path) => path.replaceAll(r'\', '/');
 List<String> scanTree(List<String> roots, {Map<String, String> exempt = const {}}) => [
       for (final root in roots)
         for (final f in _files(root))
-          if (!exempt.containsKey(_rel(f.path))) ..._hits(_rel(f.path), f.readAsStringSync()),
+          if (!_isExempt(_rel(f.path), exempt)) ..._hits(_rel(f.path), f.readAsStringSync()),
     ];
 
 List<String> floorProblems(Map<String, int> floors) => [
@@ -86,7 +92,8 @@ List<String> floorProblems(Map<String, int> floors) => [
 
 List<String> exemptProblems(Map<String, String> exempt) => [
       for (final path in exempt.keys)
-        if (!File(path).existsSync()) 'Exempt path $path no longer exists: remove it from the list. $followFr12',
+        if (!(path.endsWith('/') ? Directory(path).existsSync() : File(path).existsSync()))
+          'Exempt path $path no longer exists: remove it from the list. $followFr12',
     ];
 
 /// FEAT-018 FR-7: metadata writers. (name, pattern, only in files importing package:image/).
@@ -233,6 +240,21 @@ void main() {
     test('a root below its floor and a stale exempt path fail', () {
       expect(floorProblems({tmp.path: 1}), hasLength(1));
       expect(exemptProblems({'${tmp.path}/gone.dart': 'test'}), hasLength(1));
+      expect(exemptProblems({'${_rel(tmp.path)}/gone/': 'test'}), hasLength(1));
+    });
+
+    test('an exempt folder skips only its own files (FEAT-016 2.0 F4, FEAT-025 FR-24)', () {
+      const code = 'final c = HttpClient();\n';
+      for (final dir in ['ads', 'adsx', 'pick']) {
+        File('${tmp.path}/features/$dir/x.dart')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(code);
+      }
+      final folder = '${_rel(tmp.path)}/features/ads/';
+      final hits = scanTree([tmp.path], exempt: {folder: 'test'});
+      expect(hits, hasLength(2), reason: hits.join('\n'));
+      expect(hits.where((h) => h.contains('/features/ads/')), isEmpty);
+      expect(exemptProblems({folder: 'test'}), isEmpty);
     });
   });
 }

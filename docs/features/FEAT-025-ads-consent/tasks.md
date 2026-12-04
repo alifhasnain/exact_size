@@ -107,7 +107,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** allow-lists with a note per entry for providers, receivers, services and `queries` intents: today's merged entries plus the V2 entries accepted at D1. FileProvider authority rules unchanged (ADR-006, ADR-007). F3: `tools:node="remove"` passes only for names on a named list (V3, OQ-T3); any other removal fails. Mutations: unknown provider, unknown `queries` intent, exported receiver, unlisted removal.
 - **Done when:** the release build passes; each mutation fails naming the entry and passes once removed; the FEAT-007 FileProvider mutations still fail as before.
 
-### - [ ] FEAT-025-T06 — Source scan: ads folder exemption (F4)
+### - [x] FEAT-025-T06 — Source scan: ads folder exemption (F4)
 - **Implements:** FR-24, NFR-7 · **ADRs:** —
 - **Depends on:** T02, T03 (D1)
 - **Size:** 0.25 d
