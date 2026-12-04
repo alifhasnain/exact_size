@@ -174,12 +174,14 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     final s = session != null && identical(session.info, widget.info) && session.target == widget.target
         ? session
         : null;
+    final fit = s?.fit;
     final canvas = s == null
         ? const ColoredBox(color: CropCanvas.background, child: SizedBox.expand())
         : Semantics(
-            // FR-5, AC-9.1: purpose and state, plus the non-gesture actions.
-            label: CropController.areaState(s).text(m, s.target),
-            customSemanticsActions: {
+            // FR-5, AC-9.1: purpose and state, plus the non-gesture actions. Fit: technical
+            // facts only and no move or zoom actions (FEAT-008 FR-17, FR-31).
+            label: fit != null ? m.fitAreaLabel(fit) : CropController.areaState(s).text(m, s.target),
+            customSemanticsActions: fit != null ? null : {
               for (final (a, label) in [
                 (CropAction.moveLeft, l10n.cropButtonMoveLeft),
                 (CropAction.moveRight, l10n.cropButtonMoveRight),
@@ -201,6 +203,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
               onPinch: controller.pinch,
               onHandle: controller.handle,
               handleLabel: m.handleLabel,
+              fit: fit,
             ),
           );
 
@@ -378,7 +381,7 @@ class _Panel extends StatelessWidget {
             children: [
               if (s != null)
                 ExcludeSemantics(
-                  child: CropPrint(preview: preview, info: s.info, target: s.target, crop: s.crop, longSide: 56),
+                  child: CropPrint(preview: preview, info: s.info, target: s.target, crop: s.crop, longSide: 56, fit: s.fit),
                 ),
               Expanded(
                 child: FilledButton(onPressed: onContinue, child: Text(l10n.cropButtonContinue)),

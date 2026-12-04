@@ -36,9 +36,8 @@ sealed class CropAnnouncement {
         AreaStateAnnouncement(:final zoom, :final position) => m.areaState(zoom, position),
         EdgeAnnouncement(:final edge) => m.edgeReached(edge)!,
         UpscaleAnnouncement(:final level, :final factor) => m.upscaleAnnouncement(level, factor, t),
-        // shortcut: no text until FEAT-008-T11 adds the keys (after the T10 design gate);
-        // nothing on screen calls setMode before T16, so these are never rendered earlier.
-        ModeAnnouncement() || BordersAnnouncement() => throw StateError('FEAT-008 strings not added yet'),
+        ModeAnnouncement(:final mode) => m.modeSelected(mode),
+        BordersAnnouncement(:final axis, :final percent) => m.bordersText(axis, percent),
       };
 }
 

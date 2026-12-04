@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/crop_math.dart';
 import '../domain/crop_reducers.dart' show Corner;
 import '../domain/crop_types.dart';
+import '../domain/fit_math.dart';
 
 /// Where the fixed crop frame sits inside the canvas (FR-4, OQ-14).
 final class CropFrameLayout {
@@ -46,6 +47,10 @@ final class CropFrameLayout {
 /// transparent sources. One finger drags, two fingers pinch; the first
 /// gesture holds until every finger lifts. Physical coordinates only: never
 /// mirrored in RTL (FR-23).
+///
+/// FEAT-008 Fit ([fit] not null): the frame is the white paper and the whole
+/// image sits in the content rect; the dim and the two-tone outline stay, and
+/// there are no corner marks, gestures or handle labels (FR-16, FR-17).
 class CropCanvas extends StatefulWidget {
   const CropCanvas({
     super.key,
@@ -57,7 +62,11 @@ class CropCanvas extends StatefulWidget {
     required this.onPinch,
     required this.onHandle,
     required this.handleLabel,
+    this.fit,
   });
+
+  /// FEAT-008 Fit geometry in output pixels; null in Fill.
+  final FitLayout? fit;
 
   /// Display-only decode in raw orientation (FR-25).
   final ui.Image preview;
@@ -184,6 +193,18 @@ class _CropCanvasState extends State<CropCanvas> {
     return LayoutBuilder(
       builder: (context, box) {
         _frame = CropFrameLayout.of(box.biggest, widget.target).frame;
+        final fit = widget.fit;
+        if (fit != null) {
+          // Nothing to move or zoom: no gestures, no handles (FEAT-008 FR-17).
+          return RepaintBoundary(
+            child: ClipRect(
+              child: CustomPaint(
+                size: box.biggest,
+                painter: _CropPainter(widget.preview, widget.info, widget.target, widget.crop, _frame, fit: fit),
+              ),
+            ),
+          );
+        }
         final shown = _shown;
         return Listener(
           onPointerDown: (_) => _pointers++,
@@ -223,13 +244,14 @@ class _CropCanvasState extends State<CropCanvas> {
 }
 
 class _CropPainter extends CustomPainter {
-  _CropPainter(this.image, this.info, this.target, this.crop, this.frame);
+  _CropPainter(this.image, this.info, this.target, this.crop, this.frame, {this.fit});
 
   final ui.Image image;
   final SourceInfo info;
   final Target target;
   final CropState crop;
   final Rect frame;
+  final FitLayout? fit;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -244,7 +266,12 @@ class _CropPainter extends CustomPainter {
           Color(0x00FFE3BD),
         ]),
     );
-    paintPhoto(canvas, size, image, info, target, crop, frame);
+    final f = fit;
+    if (f == null) {
+      paintPhoto(canvas, size, image, info, target, crop, frame);
+    } else {
+      paintFit(canvas, size, image, info, crop.quarterTurns, f, frame);
+    }
 
     // Dim outside the frame.
     canvas.drawPath(
@@ -259,6 +286,8 @@ class _CropPainter extends CustomPainter {
     canvas
       ..drawRect(frame.inflate(2.5), _stroke(const Color(0xFF000000), 1))
       ..drawRect(frame.inflate(1), _stroke(const Color(0xFFFFFFFF), 2));
+
+    if (f != null) return; // Fit has no handles (FEAT-008 FR-17)
 
     // Corner marks (handles, FR-28).
     final len = math.min(20.0, math.max(8.0, frame.shortestSide / 3));
@@ -287,7 +316,28 @@ class _CropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CropPainter old) =>
-      old.image != image || old.crop != crop || old.frame != frame || old.target != target || old.info != info;
+      old.image != image ||
+      old.crop != crop ||
+      old.frame != frame ||
+      old.target != target ||
+      old.info != info ||
+      !_sameFit(old.fit, fit);
+}
+
+bool _sameFit(FitLayout? a, FitLayout? b) =>
+    a == null || b == null ? a == b : (a.x, a.y, a.w, a.h, a.target) == (b.x, b.y, b.w, b.h, b.target);
+
+/// FEAT-008 Fit (FR-16): white paper in [frame] (the real border colour), then
+/// the whole oriented image in the on-screen content rect. Output pixels map
+/// to [frame] linearly, so the borders land where they will be in the file;
+/// physical coordinates, never mirrored in RTL (FR-7).
+void paintFit(Canvas canvas, Size size, ui.Image image, SourceInfo info, int quarterTurns, FitLayout fit, Rect frame) {
+  canvas.drawRect(frame, Paint()..color = const Color(0xFFFFFFFF));
+  final sx = frame.width / fit.target.width, sy = frame.height / fit.target.height;
+  final content = Rect.fromLTWH(frame.left + fit.x * sx, frame.top + fit.y * sy, fit.w * sx, fit.h * sy);
+  final (sw, sh) = CropMath.orientedSize(info, quarterTurns);
+  paintPhoto(canvas, size, image, info, Target(sw, sh),
+      CropState(cx: sw / 2, cy: sh / 2, cw: sw.toDouble(), quarterTurns: quarterTurns), content);
 }
 
 /// Paints the preview so the crop region lands exactly on [frame]
@@ -326,6 +376,7 @@ class CropPrint extends StatelessWidget {
     required this.target,
     required this.crop,
     this.longSide = 64,
+    this.fit,
   });
 
   final ui.Image preview;
@@ -333,6 +384,9 @@ class CropPrint extends StatelessWidget {
   final Target target;
   final CropState crop;
   final double longSide;
+
+  /// FEAT-008: the Fit print (white paper, whole image); null in Fill.
+  final FitLayout? fit;
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +402,7 @@ class CropPrint extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(3),
         child: ClipRect(
-          child: CustomPaint(size: Size(w, h), painter: _PrintPainter(preview, info, target, crop)),
+          child: CustomPaint(size: Size(w, h), painter: _PrintPainter(preview, info, target, crop, fit)),
         ),
       ),
     );
@@ -356,17 +410,23 @@ class CropPrint extends StatelessWidget {
 }
 
 class _PrintPainter extends CustomPainter {
-  _PrintPainter(this.image, this.info, this.target, this.crop);
+  _PrintPainter(this.image, this.info, this.target, this.crop, this.fit);
   final ui.Image image;
   final SourceInfo info;
   final Target target;
   final CropState crop;
+  final FitLayout? fit;
 
   @override
-  void paint(Canvas canvas, Size size) => paintPhoto(canvas, size, image, info, target, crop, Offset.zero & size);
+  void paint(Canvas canvas, Size size) {
+    final f = fit;
+    if (f == null) return paintPhoto(canvas, size, image, info, target, crop, Offset.zero & size);
+    paintFit(canvas, size, image, info, crop.quarterTurns, f, Offset.zero & size);
+  }
 
   @override
-  bool shouldRepaint(_PrintPainter old) => old.crop != crop || old.image != image || old.target != target;
+  bool shouldRepaint(_PrintPainter old) =>
+      old.crop != crop || old.image != image || old.target != target || !_sameFit(old.fit, fit);
 }
 
 /// White and light-grey 8 px checks behind transparent pixels (also FEAT-006 FR-15).

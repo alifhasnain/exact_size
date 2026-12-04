@@ -4,6 +4,8 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/crop_reducers.dart';
 import '../domain/crop_types.dart';
 import '../domain/target_check.dart';
+import '../domain/fit_math.dart';
+import '../../compression/domain/pixel_buffer.dart';
 
 /// Part of the photo inside the frame, in physical directions (AC-9.1).
 enum CropPosition { centre, top, bottom, left, right, topLeft, topRight, bottomLeft, bottomRight }
@@ -90,6 +92,28 @@ class CropMessages {
 
   /// Screen-reader label of a corner handle (AC-13.7).
   String handleLabel(Corner c) => _l10n.cropHandleLabel(c.name);
+
+  /// FEAT-008 FR-31: technical facts only, never what the picture shows.
+  String fitAreaLabel(FitLayout fit) => fit.hasBorders
+      ? _l10n.fitCropAreaLabel(_iso(_number.format(fit.target.width)), _iso(_number.format(fit.target.height)))
+      : _l10n.fitSameShape;
+
+  /// FEAT-008 FR-18: the borders notice; null when there are no borders.
+  String? fitBorders(FitLayout fit) => !fit.hasBorders
+      ? null
+      : bordersText(fit.axis!, fit.percent);
+
+  /// The borders sentence for [axis] and a whole [percent] (1 to 99), isolated.
+  String bordersText(BorderAxis axis, int percent) {
+    final p = _iso(_percent.format(percent / 100));
+    return axis == BorderAxis.sides ? _l10n.fitBordersSides(p) : _l10n.fitBordersTopBottom(p);
+  }
+
+  /// FEAT-008 FR-21 confirmation paragraph for a small share.
+  String fitSmall(FitLayout fit) => _l10n.fitSmallConfirm(_iso(_percent.format(fit.percent / 100)));
+
+  /// FEAT-008 FR-30: spoken once after a mode change.
+  String modeSelected(FitMode m) => m == FitMode.fill ? _l10n.fitModeSelectedFill : _l10n.fitModeSelectedFit;
 
   static String _iso(String s) => '\u2068$s\u2069';
 }
