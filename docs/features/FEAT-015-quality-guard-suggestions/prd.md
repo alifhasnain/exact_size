@@ -1,9 +1,9 @@
 ---
 id: FEAT-015
 title: Over-compression guard and honest "can't reach this size" message
-status: Approved
+status: Implemented
 version: 1.0
-updated: 2026-12-01
+updated: 2026-12-04
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-008, FEAT-011, FEAT-016, FEAT-019, FEAT-020, FEAT-025, FEAT-027]
 ---
 
