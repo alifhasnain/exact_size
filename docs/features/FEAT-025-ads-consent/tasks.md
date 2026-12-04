@@ -100,7 +100,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `android/app/build.gradle.kts` `CheckMergedManifest`: move INTERNET, ACCESS_NETWORK_STATE and AD_ID (plus V2 findings accepted at D1) from the network list to the reviewed allow-list, a note each; banned set gains ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_BACKGROUND_LOCATION, READ_PHONE_STATE, QUERY_ALL_PACKAGES and contacts, beside the existing camera, media and storage bans; replace the "INTERNET added", "ACCESS_NETWORK_STATE" and "AD_ID added" mutations with ACCESS_FINE_LOCATION, READ_PHONE_STATE and QUERY_ALL_PACKAGES mutations; keep the unknown-permission mutation. Messages keep the FEAT-016 FR-12 pointer.
 - **Done when:** a local release build (no SDK yet) passes and writes the marker; each new mutation fails naming the permission and passes once removed; the other existing mutations still pass.
 
-### - [ ] FEAT-025-T05 — Manifest gate: components, `queries` and named removals (F2, F3)
+### - [x] FEAT-025-T05 — Manifest gate: components, `queries` and named removals (F2, F3)
 - **Implements:** FR-23, FR-25, NFR-7 · **ADRs:** ADR-008, ADR-006, ADR-007
 - **Depends on:** T04
 - **Size:** 0.5 d (cut candidate: the receiver, service and `queries` lists, replaced by a manual checklist row in T22, saves about 0.25–0.5 d)

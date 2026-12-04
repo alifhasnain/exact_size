@@ -63,7 +63,8 @@ dependencies {
 // FEAT-001-T09 (FR-18, AC-6.4, ADR-006) and FEAT-007-T04 (FR-8, FR-18, NFR-5, ADR-007): fail the
 // release build if the merged manifest asks for camera, media or broad storage permissions or an
 // uncapped WRITE_EXTERNAL_STORAGE, exports a provider, widens or adds a FileProvider, or loses the
-// IMAGE_CAPTURE query. It only reports; it never strips entries with tools:node="remove".
+// IMAGE_CAPTURE query. It only reports; it never strips entries with tools:node="remove" except the
+// FEAT-016 2.0 F3 named list.
 // Each run also self-tests: broken copies of the real manifest must each be refused.
 // FEAT-016-T02 (FR-8, FR-11, NFR-5): every requested permission must be on a reviewed allow-list,
 // and a marker file proves to CI that the task ran (non-verbose `flutter build` hides its log line).
@@ -74,12 +75,59 @@ abstract class CheckMergedManifest : DefaultTask() {
     @get:InputFile abstract val cameraPaths: RegularFileProperty
     @get:InputFile abstract val sharePaths: RegularFileProperty
     @get:InputFile abstract val backupRules: RegularFileProperty
+    @get:InputFile abstract val sourceManifest: RegularFileProperty
     @get:Input abstract val applicationId: Property<String>
     @get:OutputFile abstract val marker: RegularFileProperty
 
     private val followFr12 = "Follow FEAT-016 FR-12 (docs/features/FEAT-016-on-device-privacy/claims.md)."
 
     private val android = "http://schemas.android.com/apk/res/android"
+    private val tools = "http://schemas.android.com/tools"
+
+    // FEAT-016 2.0 F2 (FEAT-025-T05): reviewed components and package-visibility queries, a note
+    // each (FEAT-025-T01 V2). Any other provider, receiver, service or query fails the build.
+    private val reviewedProviders = mapOf(
+        "androidx.core.content.FileProvider" to "FEAT-001 camera FileProvider (rules below)",
+        "com.exactsize.exact_size.ShareFileProvider" to "FEAT-007 share FileProvider (rules below)",
+        "androidx.startup.InitializationProvider" to "AndroidX startup: lifecycle, profile installer, WorkManager init; no network",
+        "com.google.android.gms.ads.MobileAdsInitProvider" to "FEAT-025: ad SDK reads its app ID at process start; no network (T01 V3)",
+    )
+    private val reviewedServices = mapOf(
+        "com.google.android.gms.metadata.ModuleDependencies" to "FEAT-001: backported photo picker request, disabled",
+        "com.google.android.gms.ads.AdService" to "FEAT-025: ad SDK service, not exported",
+        "androidx.work.impl.background.systemalarm.SystemAlarmService" to "WorkManager (ad SDK), not exported",
+        "androidx.work.impl.background.systemjob.SystemJobService" to "WorkManager (ad SDK), exported only to the system job scheduler",
+        "androidx.work.impl.foreground.SystemForegroundService" to "WorkManager (ad SDK), not exported",
+        "androidx.room.MultiInstanceInvalidationService" to "Room (WorkManager database), not exported",
+    )
+    private val reviewedReceivers = mapOf(
+        "androidx.profileinstaller.ProfileInstallReceiver" to "AndroidX profile installer, exported with the DUMP permission",
+        "androidx.work.impl.utils.ForceStopRunnable\$BroadcastReceiver" to "WorkManager (ad SDK)",
+        "androidx.work.impl.background.systemalarm.ConstraintProxy\$BatteryChargingProxy" to "WorkManager (ad SDK), disabled",
+        "androidx.work.impl.background.systemalarm.ConstraintProxy\$BatteryNotLowProxy" to "WorkManager (ad SDK), disabled",
+        "androidx.work.impl.background.systemalarm.ConstraintProxy\$StorageNotLowProxy" to "WorkManager (ad SDK), disabled",
+        "androidx.work.impl.background.systemalarm.ConstraintProxy\$NetworkStateProxy" to "WorkManager (ad SDK), disabled",
+        "androidx.work.impl.background.systemalarm.RescheduleReceiver" to "WorkManager (ad SDK), disabled",
+        "androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver" to "WorkManager (ad SDK)",
+        "androidx.work.impl.diagnostics.DiagnosticsReceiver" to "WorkManager (ad SDK), exported with the DUMP permission",
+    )
+    private val exportedOk = setOf("androidx.profileinstaller.ProfileInstallReceiver", "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+        "androidx.work.impl.background.systemjob.SystemJobService")
+    private val reviewedQueries = mapOf(
+        "action:android.media.action.IMAGE_CAPTURE" to "FEAT-001: find a camera app",
+        "action:android.intent.action.PROCESS_TEXT data.mimeType:text/plain" to "Flutter engine text processing",
+        "action:android.intent.action.VIEW category:android.intent.category.BROWSABLE data.scheme:https" to "FEAT-025: ad click-out and the policy link open the browser",
+        "action:android.support.customtabs.action.CustomTabsService" to "FEAT-025: ad SDK opens ad landing pages in a custom tab",
+        "action:android.intent.action.INSERT data.mimeType:vnd.android.cursor.dir/event" to "FEAT-025: ad SDK (rich-media calendar action), only on an ad tap",
+        "action:android.intent.action.VIEW data.scheme:sms" to "FEAT-025: ad SDK (click-to-message ad), only on an ad tap",
+        "action:android.intent.action.DIAL data.path:tel:" to "FEAT-025: ad SDK (click-to-call ad), only on an ad tap",
+        "package:com.android.vending" to "FEAT-025: ad SDK (Play Store ad landing)",
+    )
+    // FEAT-016 2.0 F3: the only entries the app manifest may strip with tools:node="remove" (G0, OQ-T3).
+    private val namedRemovals = mapOf(
+        "android.permission.ACCESS_ADSERVICES_TOPICS" to "FEAT-025 OQ-T3: ads are non-personalised, no Topics API",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION" to "FEAT-025 OQ-T3: no attribution reporting",
+    )
     private fun parse(f: File) = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         .newDocumentBuilder().parse(f).documentElement
     private fun Element.all(tag: String) = getElementsByTagName(tag).let { l -> (0 until l.length).map { l.item(it) as Element } }
@@ -88,7 +136,15 @@ abstract class CheckMergedManifest : DefaultTask() {
     private fun Element.authorities() = a("authorities").split(';').map { it.trim() }
     private fun Element.pathsResource() = all("meta-data").filter { it.a("name") == "android.support.FILE_PROVIDER_PATHS" }.map { it.a("resource") }
 
-    private fun problems(root: Element, camera: Element, share: Element, rules: Element): List<String> {
+    private fun Element.querySig(): String = if (tagName == "package") "package:${a("name")}" else children().map { c ->
+        when (c.tagName) {
+            "action", "category" -> "${c.tagName}:${c.a("name")}"
+            "data" -> listOf("scheme", "host", "path", "mimeType").filter { c.a(it).isNotEmpty() }.joinToString(",") { "data.$it:${c.a(it)}" }
+            else -> c.tagName
+        }
+    }.sorted().joinToString(" ")
+
+    private fun problems(root: Element, camera: Element, share: Element, rules: Element, src: Element): List<String> {
         val id = applicationId.get()
         val problems = mutableListOf<String>()
 
@@ -148,6 +204,27 @@ abstract class CheckMergedManifest : DefaultTask() {
         if (!onlyPath(camera, "camera/")) problems += "camera_paths.xml must hold exactly one <cache-path path=\"camera/\"/> (found ${describe(camera)})."
         if (!onlyPath(share, "exactsize_share/")) problems += "share_paths.xml must hold exactly one <cache-path path=\"exactsize_share/\"/> (found ${describe(share)})."
 
+        // FEAT-016 2.0 F2: components and queries must be reviewed; only listed ones may be exported.
+        val app0 = root.all("application").first()
+        for ((tag, listed) in listOf("provider" to reviewedProviders, "service" to reviewedServices, "receiver" to reviewedReceivers)) {
+            for (c in app0.children().filter { it.tagName == tag }) {
+                val name = c.a("name")
+                if (name !in listed) problems += "Unreviewed $tag $name in the merged manifest (FEAT-016 FR-8, F2). Review it, then add it with a note to the $tag list in checkMergedManifest. $followFr12"
+                if (tag != "provider" && c.a("exported") == "true" && name !in exportedOk) problems += "Exported $tag $name is not allowed (FEAT-016 FR-8, F2). $followFr12"
+            }
+        }
+        for (q in root.all("queries").flatMap { it.children() }) {
+            val sig = q.querySig()
+            if (sig !in reviewedQueries) problems += "Unreviewed <queries> entry \"$sig\" (FEAT-016 FR-8, F2). $followFr12"
+        }
+        // FEAT-016 2.0 F3: tools:node="remove" only for the named list.
+        for (e in src.getElementsByTagName("*").let { l -> (0 until l.length).map { l.item(it) as Element } }) {
+            val node = e.getAttributeNS(tools, "node")
+            if ((node == "remove" || node == "removeAll") && e.a("name") !in namedRemovals) {
+                problems += "tools:node=\"$node\" on ${e.tagName} ${e.a("name")} is not on the named removal list (FEAT-016 FR-8, F3). $followFr12"
+            }
+        }
+
         val capture = root.all("queries").flatMap { it.all("action") }.any { it.a("name") == "android.media.action.IMAGE_CAPTURE" }
         if (!capture) problems += "The <queries> entry for android.media.action.IMAGE_CAPTURE is missing (FEAT-001 FR-5)."
 
@@ -179,7 +256,8 @@ abstract class CheckMergedManifest : DefaultTask() {
 
     @TaskAction
     fun check() {
-        val problems = problems(parse(manifest.get().asFile), parse(cameraPaths.get().asFile), parse(sharePaths.get().asFile), parse(backupRules.get().asFile)).toMutableList()
+        val problems = problems(parse(manifest.get().asFile), parse(cameraPaths.get().asFile), parse(sharePaths.get().asFile), parse(backupRules.get().asFile),
+            parse(sourceManifest.get().asFile)).toMutableList()
 
         // Self-test (FEAT-007-T04, FEAT-016-T02): each broken copy must be refused; a permission
         // mutation must be refused with a message that names the permission and points to FR-12.
@@ -192,41 +270,60 @@ abstract class CheckMergedManifest : DefaultTask() {
             "READ_PHONE_STATE as uses-permission-sdk-23" to "android.permission.READ_PHONE_STATE",
             "QUERY_ALL_PACKAGES added" to "android.permission.QUERY_ALL_PACKAGES",
             "unknown permission added" to "[PLACEHOLDER].permission.UNREVIEWED",
+            "unknown provider added" to "[PLACEHOLDER].UnreviewedProvider",
+            "unknown queries intent added" to "[PLACEHOLDER].action.UNREVIEWED",
+            "listed receiver exported" to "androidx.work.impl.utils.ForceStopRunnable\$BroadcastReceiver",
+            "unlisted tools:node remove" to "[PLACEHOLDER].permission.STRIPPED",
         )
-        val mutations: List<Pair<String, (Element, Element, Element) -> Unit>> = listOf(
-            "WRITE uncapped" to { r, _, _ -> write(r).removeAttributeNS(android, "maxSdkVersion") },
-            "WRITE capped at 29" to { r, _, _ -> write(r).setAttributeNS(android, "android:maxSdkVersion", "29") },
-            "third FileProvider" to { r, _, _ ->
+        fun add(parent: Element, tag: String, name: String, exported: String? = null) =
+            parent.appendChild(parent.ownerDocument.createElement(tag).also { e ->
+                e.setAttributeNS(android, "android:name", name)
+                if (exported != null) e.setAttributeNS(android, "android:exported", exported)
+            }) as Element
+        val mutations: List<Pair<String, (Element, Element, Element, Element) -> Unit>> = listOf(
+            "WRITE uncapped" to { r, _, _, _ -> write(r).removeAttributeNS(android, "maxSdkVersion") },
+            "WRITE capped at 29" to { r, _, _, _ -> write(r).setAttributeNS(android, "android:maxSdkVersion", "29") },
+            "third FileProvider" to { r, _, _, _ ->
                 val copy = share(r).cloneNode(true) as Element
                 copy.setAttributeNS(android, "android:authorities", "${applicationId.get()}.other")
                 share(r).parentNode.appendChild(copy)
             },
-            ".share exported" to { r, _, _ -> share(r).setAttributeNS(android, "android:exported", "true") },
-            "second path in share_paths.xml" to { _, s, _ ->
+            ".share exported" to { r, _, _, _ -> share(r).setAttributeNS(android, "android:exported", "true") },
+            "second path in share_paths.xml" to { _, s, _, _ ->
                 s.appendChild(s.ownerDocument.createElement("files-path").also { it.setAttribute("name", "x"); it.setAttribute("path", "") })
             },
-            "ACCESS_FINE_LOCATION added" to { r, _, _ -> ask(r, "uses-permission", "android.permission.ACCESS_FINE_LOCATION") },
-            "READ_PHONE_STATE as uses-permission-sdk-23" to { r, _, _ -> ask(r, "uses-permission-sdk-23", "android.permission.READ_PHONE_STATE") },
-            "QUERY_ALL_PACKAGES added" to { r, _, _ -> ask(r, "uses-permission", "android.permission.QUERY_ALL_PACKAGES") },
-            "unknown permission added" to { r, _, _ -> ask(r, "uses-permission", "[PLACEHOLDER].permission.UNREVIEWED") },
-            "allowBackup removed" to { r, _, _ -> r.all("application").first().removeAttributeNS(android, "allowBackup") },
-            "allowBackup true" to { r, _, _ -> r.all("application").first().setAttributeNS(android, "android:allowBackup", "true") },
-            "dataExtractionRules missing" to { r, _, _ -> r.all("application").first().removeAttributeNS(android, "dataExtractionRules") },
-            "device-transfer loses one exclude" to { _, _, b ->
+            "ACCESS_FINE_LOCATION added" to { r, _, _, _ -> ask(r, "uses-permission", "android.permission.ACCESS_FINE_LOCATION") },
+            "READ_PHONE_STATE as uses-permission-sdk-23" to { r, _, _, _ -> ask(r, "uses-permission-sdk-23", "android.permission.READ_PHONE_STATE") },
+            "QUERY_ALL_PACKAGES added" to { r, _, _, _ -> ask(r, "uses-permission", "android.permission.QUERY_ALL_PACKAGES") },
+            "unknown permission added" to { r, _, _, _ -> ask(r, "uses-permission", "[PLACEHOLDER].permission.UNREVIEWED") },
+            "allowBackup removed" to { r, _, _, _ -> r.all("application").first().removeAttributeNS(android, "allowBackup") },
+            "allowBackup true" to { r, _, _, _ -> r.all("application").first().setAttributeNS(android, "android:allowBackup", "true") },
+            "dataExtractionRules missing" to { r, _, _, _ -> r.all("application").first().removeAttributeNS(android, "dataExtractionRules") },
+            "device-transfer loses one exclude" to { _, _, b, _ ->
                 b.all("device-transfer").first().all("exclude").first().let { it.parentNode.removeChild(it) }
+            },
+            "unknown provider added" to { r, _, _, _ -> add(r.all("application").first(), "provider", "[PLACEHOLDER].UnreviewedProvider", "false") },
+            "unknown queries intent added" to { r, _, _, _ ->
+                val intent = r.all("queries").first().appendChild(r.ownerDocument.createElement("intent")) as Element
+                add(intent, "action", "[PLACEHOLDER].action.UNREVIEWED")
+            },
+            "listed receiver exported" to { r, _, _, _ -> add(r.all("application").first(), "receiver", "androidx.work.impl.utils.ForceStopRunnable\$BroadcastReceiver", "true") },
+            "unlisted tools:node remove" to { _, _, _, m ->
+                add(m, "uses-permission", "[PLACEHOLDER].permission.STRIPPED").setAttributeNS(tools, "tools:node", "remove")
             },
         )
         for ((label, mutate) in mutations) {
             val r = parse(manifest.get().asFile)
             val s = parse(sharePaths.get().asFile)
             val b = parse(backupRules.get().asFile)
+            val m = parse(sourceManifest.get().asFile)
             try {
-                mutate(r, s, b)
+                mutate(r, s, b, m)
             } catch (e: NoSuchElementException) {
                 problems += "Self-test \"$label\" could not run: ${e.message}"
                 continue
             }
-            val found = problems(r, parse(cameraPaths.get().asFile), s, b)
+            val found = problems(r, parse(cameraPaths.get().asFile), s, b, m)
             if (found.isEmpty()) problems += "Self-test failed: a merged manifest with \"$label\" was not refused."
             val name = namedIn[label]
             if (name != null && found.none { name in it && followFr12 in it }) {
@@ -294,6 +391,7 @@ androidComponents {
             cameraPaths.set(layout.projectDirectory.file("src/main/res/xml/camera_paths.xml"))
             sharePaths.set(layout.projectDirectory.file("src/main/res/xml/share_paths.xml"))
             backupRules.set(layout.projectDirectory.file("src/main/res/xml/data_extraction_rules.xml"))
+            sourceManifest.set(layout.projectDirectory.file("src/main/AndroidManifest.xml"))
             applicationId.set(variant.applicationId)
             marker.set(layout.buildDirectory.file("outputs/privacy/checkMergedManifest.ok"))
         }
