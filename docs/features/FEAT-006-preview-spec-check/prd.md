@@ -1,9 +1,9 @@
 ---
 id: FEAT-006
 title: Preview with "meets spec" check
-status: Approved
+status: Implemented
 version: 1.2
-updated: 2026-12-01
+updated: 2026-12-04
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-002, FEAT-004, FEAT-005, FEAT-007, FEAT-010, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-025, FEAT-027]
 ---
 

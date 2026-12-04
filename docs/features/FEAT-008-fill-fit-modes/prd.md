@@ -1,7 +1,7 @@
 ---
 id: FEAT-008
 title: Fill vs fit modes
-status: Approved
+status: Implemented
 version: 1.2
 updated: 2026-12-04
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-020, FEAT-028, FEAT-029]

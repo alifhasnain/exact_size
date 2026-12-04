@@ -1,9 +1,9 @@
 ---
 id: FEAT-004
 title: Compress to a min–max KB range with JPEG/PNG choice
-status: Approved
+status: Implemented
 version: 1.4
-updated: 2026-12-01
+updated: 2026-12-04
 links: [ROADMAP, FEAT-002, FEAT-005, FEAT-006, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-010]
 ---
 
