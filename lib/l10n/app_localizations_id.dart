@@ -78,11 +78,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestJpegLowerQuality => 'Kualitas file JPEG akan lebih rendah.';
 
   @override
-  String get suggestFill => 'Coba mode Isi Bingkai';
+  String get suggestFill => 'Coba mode Pangkas Tepi';
 
   @override
   String get suggestFillCaveat =>
-      'Ini mungkin membantu. Mode Isi Bingkai memangkas tepi gambar.';
+      'Ini mungkin membantu. Mode Pangkas Tepi memangkas tepi gambar.';
 
   @override
   String get suggestTipPhoto =>
@@ -156,7 +156,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noticeFitBorders =>
-      'White borders were added to keep your whole image.';
+      'Margin putih telah ditambahkan agar seluruh gambar Anda tetap utuh.';
 
   @override
   String announceProgress(String pass, String total) {
@@ -282,58 +282,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get cropButtonChooseAnother => 'Pilih foto lain';
 
   @override
-  String get fitModeGroupLabel => 'Image mode';
+  String get fitModeGroupLabel => 'Mode gambar';
 
   @override
-  String get fitModeFill => 'Fill';
+  String get fitModeFill => 'Pangkas Tepi';
 
   @override
   String get fitModeFillHint =>
-      'Crops the edges so your image fills the whole picture.';
+      'Memangkas tepi gambar agar memenuhi seluruh area hasil.';
 
   @override
-  String get fitModeFit => 'Fit';
+  String get fitModeFit => 'Gambar Utuh';
 
   @override
-  String get fitModeFitHint => 'Keeps your whole image and adds white borders.';
+  String get fitModeFitHint =>
+      'Mempertahankan seluruh gambar Anda dan menambahkan margin putih.';
 
   @override
   String fitBordersSides(String percent) {
-    return 'White borders will be added at the sides. Your image fills $percent of the picture.';
+    return 'Margin putih akan ditambahkan di kiri dan kanan. Gambar Anda menempati $percent dari area hasil.';
   }
 
   @override
   String fitBordersTopBottom(String percent) {
-    return 'White borders will be added at the top and bottom. Your image fills $percent of the picture.';
+    return 'Margin putih akan ditambahkan di atas dan di bawah. Gambar Anda menempati $percent dari area hasil.';
   }
 
   @override
   String get fitFormRuleNote =>
-      'Some forms do not allow borders or need a plain background. Check your form\'s rules.';
+      'Beberapa formulir tidak mengizinkan margin putih atau mensyaratkan latar belakang polos. Periksa aturan formulir Anda.';
 
   @override
   String get fitPresetBackgroundNote =>
-      'This form has a background rule. Borders may not meet it.';
+      'Formulir ini mengatur latar belakang. Margin putih mungkin tidak sesuai dengan aturan tersebut.';
 
   @override
   String fitSmallConfirm(String percent) {
-    return 'Your image will fill only $percent of the picture and may be hard to see.';
+    return 'Gambar Anda hanya akan menempati $percent dari area hasil dan mungkin tampak terlalu kecil.';
   }
 
   @override
   String get fitSameShape =>
-      'Your image already has this shape, so Fill and Fit look the same.';
+      'Proporsi gambar Anda sudah sesuai dengan ukuran ini, sehingga mode Pangkas Tepi dan Gambar Utuh memberikan hasil yang sama.';
 
   @override
   String fitCropAreaLabel(String width, String height) {
-    return 'Whole image shown in a $width × $height px picture, with white borders.';
+    return 'Seluruh gambar ditampilkan dalam area hasil $width × $height piksel, dengan margin putih.';
   }
 
   @override
-  String get fitModeSelectedFill => 'Fill selected.';
+  String get fitModeSelectedFill => 'Mode Pangkas Tepi dipilih.';
 
   @override
-  String get fitModeSelectedFit => 'Fit selected.';
+  String get fitModeSelectedFit => 'Mode Gambar Utuh dipilih.';
 
   @override
   String cropAreaState(String zoom, String position) {

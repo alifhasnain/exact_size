@@ -79,11 +79,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get suggestJpegLowerQuality => 'O JPEG terá qualidade mais baixa.';
 
   @override
-  String get suggestFill => 'Experimentar o modo Preencher';
+  String get suggestFill => 'Experimentar o modo Cobrir';
 
   @override
   String get suggestFillCaveat =>
-      'Pode ajudar. O modo Preencher corta as bordas da imagem.';
+      'Pode ajudar. O modo Cobrir corta as bordas da imagem.';
 
   @override
   String get suggestTipPhoto =>
@@ -157,7 +157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noticeFitBorders =>
-      'White borders were added to keep your whole image.';
+      'Margens brancas foram adicionadas para manter sua imagem inteira.';
 
   @override
   String announceProgress(String pass, String total) {
@@ -283,58 +283,59 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cropButtonChooseAnother => 'Escolher outra foto';
 
   @override
-  String get fitModeGroupLabel => 'Image mode';
+  String get fitModeGroupLabel => 'Modo da imagem';
 
   @override
-  String get fitModeFill => 'Fill';
+  String get fitModeFill => 'Cobrir';
 
   @override
   String get fitModeFillHint =>
-      'Crops the edges so your image fills the whole picture.';
+      'Corta as bordas para que sua imagem cubra toda a área final.';
 
   @override
-  String get fitModeFit => 'Fit';
+  String get fitModeFit => 'Ajustar';
 
   @override
-  String get fitModeFitHint => 'Keeps your whole image and adds white borders.';
+  String get fitModeFitHint =>
+      'Mantém sua imagem inteira e adiciona margens brancas.';
 
   @override
   String fitBordersSides(String percent) {
-    return 'White borders will be added at the sides. Your image fills $percent of the picture.';
+    return 'Margens brancas serão adicionadas nas laterais. Sua imagem ocupa $percent da área final.';
   }
 
   @override
   String fitBordersTopBottom(String percent) {
-    return 'White borders will be added at the top and bottom. Your image fills $percent of the picture.';
+    return 'Margens brancas serão adicionadas em cima e embaixo. Sua imagem ocupa $percent da área final.';
   }
 
   @override
   String get fitFormRuleNote =>
-      'Some forms do not allow borders or need a plain background. Check your form\'s rules.';
+      'Alguns formulários não permitem margens brancas ou pedem um fundo liso. Confira as regras do seu formulário.';
 
   @override
   String get fitPresetBackgroundNote =>
-      'This form has a background rule. Borders may not meet it.';
+      'Este formulário tem uma regra sobre o fundo. As margens podem não atender a essa regra.';
 
   @override
   String fitSmallConfirm(String percent) {
-    return 'Your image will fill only $percent of the picture and may be hard to see.';
+    return 'Sua imagem vai ocupar apenas $percent da área final e pode ficar difícil de ver.';
   }
 
   @override
   String get fitSameShape =>
-      'Your image already has this shape, so Fill and Fit look the same.';
+      'Sua imagem já tem a proporção final, então os modos Cobrir e Ajustar dão o mesmo resultado.';
 
   @override
   String fitCropAreaLabel(String width, String height) {
-    return 'Whole image shown in a $width × $height px picture, with white borders.';
+    return 'Imagem inteira exibida em uma área de $width × $height px, com margens brancas.';
   }
 
   @override
-  String get fitModeSelectedFill => 'Fill selected.';
+  String get fitModeSelectedFill => 'Modo Cobrir selecionado.';
 
   @override
-  String get fitModeSelectedFit => 'Fit selected.';
+  String get fitModeSelectedFit => 'Modo Ajustar selecionado.';
 
   @override
   String cropAreaState(String zoom, String position) {

@@ -155,8 +155,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'غيّرتَ الصيغة من PNG إلى JPEG. تحقّق مما إذا كان نموذجك الإلكتروني يسمح بذلك.';
 
   @override
-  String get noticeFitBorders =>
-      'White borders were added to keep your whole image.';
+  String get noticeFitBorders => 'أُضيفت هوامش بيضاء للحفاظ على صورتك كاملة.';
 
   @override
   String announceProgress(String pass, String total) {
@@ -280,58 +279,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cropButtonChooseAnother => 'اختيار صورة أخرى';
 
   @override
-  String get fitModeGroupLabel => 'Image mode';
+  String get fitModeGroupLabel => 'وضع الصورة';
 
   @override
-  String get fitModeFill => 'Fill';
+  String get fitModeFill => 'ملء الإطار';
 
   @override
   String get fitModeFillHint =>
-      'Crops the edges so your image fills the whole picture.';
+      'يقصّ حواف الصورة لتغطي المساحة النهائية بالكامل.';
 
   @override
-  String get fitModeFit => 'Fit';
+  String get fitModeFit => 'الصورة الكاملة';
 
   @override
-  String get fitModeFitHint => 'Keeps your whole image and adds white borders.';
+  String get fitModeFitHint => 'يحتفظ بصورتك كاملة ويضيف هوامش بيضاء.';
 
   @override
   String fitBordersSides(String percent) {
-    return 'White borders will be added at the sides. Your image fills $percent of the picture.';
+    return 'ستُضاف هوامش بيضاء على الجانبين الأيمن والأيسر. تشغل صورتك $percent من المساحة النهائية.';
   }
 
   @override
   String fitBordersTopBottom(String percent) {
-    return 'White borders will be added at the top and bottom. Your image fills $percent of the picture.';
+    return 'ستُضاف هوامش بيضاء في الأعلى والأسفل. تشغل صورتك $percent من المساحة النهائية.';
   }
 
   @override
   String get fitFormRuleNote =>
-      'Some forms do not allow borders or need a plain background. Check your form\'s rules.';
+      'بعض النماذج الإلكترونية لا تسمح بالهوامش البيضاء أو تطلب خلفية بلون واحد. تحقّق من قواعد نموذجك الإلكتروني.';
 
   @override
   String get fitPresetBackgroundNote =>
-      'This form has a background rule. Borders may not meet it.';
+      'لهذا النموذج الإلكتروني قاعدة تخص الخلفية، وقد لا تستوفيها الهوامش البيضاء.';
 
   @override
   String fitSmallConfirm(String percent) {
-    return 'Your image will fill only $percent of the picture and may be hard to see.';
+    return 'ستشغل صورتك $percent فقط من المساحة النهائية، وقد يكون من الصعب رؤية صورتك.';
   }
 
   @override
   String get fitSameShape =>
-      'Your image already has this shape, so Fill and Fit look the same.';
+      'تتطابق أبعاد صورتك مع المساحة النهائية، لذا يعطي الوضعان «ملء الإطار» و«الصورة الكاملة» النتيجة نفسها.';
 
   @override
   String fitCropAreaLabel(String width, String height) {
-    return 'Whole image shown in a $width × $height px picture, with white borders.';
+    return 'تظهر صورتك كاملة داخل مساحة نهائية أبعادها $width × $height بكسل، مع هوامش بيضاء.';
   }
 
   @override
-  String get fitModeSelectedFill => 'Fill selected.';
+  String get fitModeSelectedFill => 'تم اختيار وضع «ملء الإطار».';
 
   @override
-  String get fitModeSelectedFit => 'Fit selected.';
+  String get fitModeSelectedFit => 'تم اختيار وضع «الصورة الكاملة».';
 
   @override
   String cropAreaState(String zoom, String position) {

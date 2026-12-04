@@ -79,11 +79,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get suggestJpegLowerQuality => 'JPEG फ़ाइल की क्वालिटी कम होगी।';
 
   @override
-  String get suggestFill => 'फ़िल मोड आज़माएँ';
+  String get suggestFill => 'क्रॉप मोड आज़माएँ';
 
   @override
   String get suggestFillCaveat =>
-      'इससे मदद मिल सकती है। फ़िल मोड इमेज के किनारे काट देता है।';
+      'इससे मदद मिल सकती है। क्रॉप मोड इमेज के किनारे काट देता है।';
 
   @override
   String get suggestTipPhoto =>
@@ -157,7 +157,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noticeFitBorders =>
-      'White borders were added to keep your whole image.';
+      'आपकी पूरी इमेज रखने के लिए सफ़ेद बॉर्डर जोड़े गए।';
 
   @override
   String announceProgress(String pass, String total) {
@@ -283,58 +283,59 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cropButtonChooseAnother => 'दूसरी फ़ोटो चुनें';
 
   @override
-  String get fitModeGroupLabel => 'Image mode';
+  String get fitModeGroupLabel => 'इमेज मोड';
 
   @override
-  String get fitModeFill => 'Fill';
+  String get fitModeFill => 'क्रॉप';
 
   @override
   String get fitModeFillHint =>
-      'Crops the edges so your image fills the whole picture.';
+      'किनारे काट देता है, ताकि आपकी इमेज पूरे आकार में भर जाए।';
 
   @override
-  String get fitModeFit => 'Fit';
+  String get fitModeFit => 'पूरी इमेज';
 
   @override
-  String get fitModeFitHint => 'Keeps your whole image and adds white borders.';
+  String get fitModeFitHint =>
+      'आपकी पूरी इमेज रखता है और सफ़ेद बॉर्डर जोड़ता है।';
 
   @override
   String fitBordersSides(String percent) {
-    return 'White borders will be added at the sides. Your image fills $percent of the picture.';
+    return 'बाईं ओर और दाईं ओर सफ़ेद बॉर्डर जोड़े जाएँगे। आपकी इमेज फ़ाइनल इमेज का $percent हिस्सा भरेगी।';
   }
 
   @override
   String fitBordersTopBottom(String percent) {
-    return 'White borders will be added at the top and bottom. Your image fills $percent of the picture.';
+    return 'ऊपर और नीचे सफ़ेद बॉर्डर जोड़े जाएँगे। आपकी इमेज फ़ाइनल इमेज का $percent हिस्सा भरेगी।';
   }
 
   @override
   String get fitFormRuleNote =>
-      'Some forms do not allow borders or need a plain background. Check your form\'s rules.';
+      'कुछ फ़ॉर्म सफ़ेद बॉर्डर की अनुमति नहीं देते या सादा बैकग्राउंड माँगते हैं। अपने फ़ॉर्म के नियम जाँच लें।';
 
   @override
   String get fitPresetBackgroundNote =>
-      'This form has a background rule. Borders may not meet it.';
+      'इस फ़ॉर्म में बैकग्राउंड के बारे में एक नियम है। हो सकता है कि बॉर्डर इस नियम पर खरे न उतरें।';
 
   @override
   String fitSmallConfirm(String percent) {
-    return 'Your image will fill only $percent of the picture and may be hard to see.';
+    return 'आपकी इमेज फ़ाइनल इमेज का सिर्फ़ $percent हिस्सा भरेगी और शायद साफ़ न दिखे।';
   }
 
   @override
   String get fitSameShape =>
-      'Your image already has this shape, so Fill and Fit look the same.';
+      'आपकी इमेज का आकार पहले से ही फ़ाइनल इमेज जैसा है, इसलिए क्रॉप और पूरी इमेज मोड का नतीजा एक जैसा रहेगा।';
 
   @override
   String fitCropAreaLabel(String width, String height) {
-    return 'Whole image shown in a $width × $height px picture, with white borders.';
+    return 'पूरी इमेज $width × $height पिक्सेल के फ़्रेम में, सफ़ेद बॉर्डर के साथ दिखाई गई है।';
   }
 
   @override
-  String get fitModeSelectedFill => 'Fill selected.';
+  String get fitModeSelectedFill => 'क्रॉप मोड चुना गया।';
 
   @override
-  String get fitModeSelectedFit => 'Fit selected.';
+  String get fitModeSelectedFit => 'पूरी इमेज मोड चुना गया।';
 
   @override
   String cropAreaState(String zoom, String position) {

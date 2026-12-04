@@ -210,7 +210,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   - No string concatenation is used for the new messages.
   - The only expected failure is the six-locale presence check.
 
-### - [ ] FEAT-008-T12 — Translate the keys (es, pt, hi, id, ar); the Product Owner runs `/l10n-translate`
+### - [x] FEAT-008-T12 — Translate the keys (es, pt, hi, id, ar); the Product Owner runs `/l10n-translate`
 - **Implements:** FR-32, FR-33, FR-26 (six ARBs), NFR-6, AC-10.1 · **ADRs:** —
 - **Depends on:** T11
 - **Size:** S (0.25 d; the Product Owner's run time comes on top)
@@ -451,6 +451,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T09 | P2 CI run 47312828242 green on the first try: build, analyze, test (`FILL-SHA host PASS`), tree shaking, API 28: `FILL-SHA api28-android_x64 PASS`, 12 Fit metadata rows PASS (rows = 44), dual-mode preset run passes (only the reviewed spec fails in both modes; planted Fit-only and unreachable checks pass). API 28 emulator step 12 min 53 s | CI API 28 | PASS (G2) |
 | 2026-12-04 | T10 | `design.md` (FEAT-008-DESIGN 0.1): lean impeccable pass, booth world kept; mode control first in the panel (M3 segmented, Fill/Fit plus visible hint), Fit canvas white paper with the two-tone outline, notices and plain form-rule line, rotate-only plate in Fit, one combined dialog, result notice order and outline 0.5, 200% and RTL, 15 final English keys, OQ-12 copy, six T20 key states. **Product Owner accepted it in chat (gate G3), including all six listed decisions** | chat | PASS (G3) |
 | 2026-12-04 | T11 | 15 English keys in `app_en.arb` as accepted in `design.md`, each with an `@` description (Fill/Fit glossary on the label keys, physical axis words, no "padding"); `percent` is a formatted String with its sign like `cropAreaState`, `width`/`height` formatted Strings. `flutter gen-l10n` passes; `docs/l10n/untranslated_messages.json` lists the 15 keys for ar, es, hi, id, pt. New `feat008_copy_test.dart` (4 tests): descriptions, banned claims and "padding" (planted "approved" and planted "padding" both caught), placeholders equal the ICU set with no digits in text, physical axis words, labels. Full host suite 1016 pass, analyze clean. No locale presence test went red (none covers these keys yet) | host | PASS |
+| 2026-12-04 | T12 | Product Owner ran `/l10n-translate` es, pt, hi, id, ar. 15 keys per language, each with two blind reviews (Claude Sonnet, then Claude Haiku), logged in `docs/l10n/ai-review-log.md` as AI-reviewed only. Mode names chosen per language after reviews (the English "Fill" read as filling in a form or looked like "Fit"): es Cubrir/Ajustar, pt Cobrir/Ajustar, hi क्रॉप/पूरी इमेज, id Pangkas Tepi/Gambar Utuh, ar ملء الإطار/الصورة الكاملة; the FEAT-015 `suggestFill`/`suggestFillCaveat` strings in es, pt, hi, id follow the new names. White borders are "margins" where the language's word for the photo's edges would clash. Fixes after review: es 7, pt 4, hi 9, id 10, ar 13. Open lists empty. `untranslated_messages.json` empty; new six-locale presence test in `feat008_copy_test.dart`; host suite 1017 pass, analyze clean | host | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.

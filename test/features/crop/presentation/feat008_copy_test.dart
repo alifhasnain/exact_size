@@ -57,6 +57,19 @@ void main() {
     }
   });
 
+  test('all six locales have every FEAT-008 key with the English placeholders and no bidi marks (T12, FR-32)', () {
+    Set<String> ph(String v) => RegExp(r'\{(\w+)\}').allMatches(v).map((m) => m.group(1)!).toSet();
+    for (final lang in ['es', 'pt', 'hi', 'id', 'ar']) {
+      final t = jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
+      for (final k in feat008Keys) {
+        final v = t[k] as String?;
+        expect(v, isNotNull, reason: '$lang $k');
+        expect(ph(v!), ph(arb[k] as String), reason: '$lang $k');
+        expect(v, isNot(matches(RegExp('[‎‏⁦-⁩]'))), reason: '$lang $k');
+      }
+    }
+  });
+
   test('labels are the accepted design wording (OQ-8)', () {
     expect((l.fitModeFill, l.fitModeFit), ('Fill', 'Fit'));
     expect(l.fitSmallConfirm('8%'), isNot(contains('?')), reason: 'a statement: the dialog asks once');
