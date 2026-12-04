@@ -82,12 +82,12 @@ void main() {
   });
 
   /// Pumps until [done] holds, with real time passing (live binding).
-  Future<void> waitFor(WidgetTester tester, bool Function() done, String what, {int seconds = 30}) async {
+  Future<void> waitFor(WidgetTester tester, bool Function() done, String what, {int seconds = 30, String Function()? detail}) async {
     for (var i = 0; i < seconds * 10 && !done(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
     }
-    expect(done(), isTrue, reason: what);
+    expect(done(), isTrue, reason: detail == null ? what : '$what: ${detail()}');
     await tester.pumpAndSettle();
   }
 
@@ -183,7 +183,8 @@ void main() {
       await tester.tap(find.text(l.exportLeave));
       await waitFor(tester, () => find.byType(PickScreen).evaluate().isNotEmpty && c.read(compressionControllerProvider) is CompressionIdle,
           'result dropped, back on the pick screen');
-      await waitFor(tester, () => storage().difference(baseline).isEmpty, 'temp file and capture gone');
+      await waitFor(tester, () => storage().difference(baseline).isEmpty, 'temp file and capture gone',
+          detail: () => 'left: ${storage().difference(baseline).map((f) => f.replaceAll(RegExp(r'[0-9a-f]{16,}'), '[H]')).toList()}');
 
       // A new photo: values kept, errors hidden (FR-10).
       final second = capture();
@@ -203,4 +204,4 @@ void main() {
 
 /// FEAT-025: the banner's WebView and the Google Mobile Ads module write their own caches while the
 /// flow runs (checked on the real phone, 2026-12-05). They hold no user pixels: the ad never sees the photo (FR-15).
-bool _adSdkFile(Directory cache, String path) => ['WebView/', 'Crash Reports/', 'oat/'].any((d) => path.startsWith('${cache.path}/$d'));
+bool _adSdkFile(Directory cache, String path) => ['WebView/', 'Crash Reports/', 'oat/', 'org.chromium.android_webview/'].any((d) => path.startsWith('${cache.path}/$d'));
