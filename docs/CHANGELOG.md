@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-008-T17: One Continue confirmation listing a small Fit image and a strong enlargement; one render per Continue
 - FEAT-008-T16: Crop screen mode control (Fill / Fit), Fit notices and form-rule line, tools hidden in Fit, a11y tests
 - FEAT-008-T15: Crop canvas and print paint Fit (white paper, whole image), Fit canvas label and no move or zoom actions
 - FEAT-008-T14: Result screen: preview outline at alpha 0.5, borders notice icon, Fit check state and goldens

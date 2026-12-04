@@ -92,15 +92,27 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     super.dispose();
   }
 
-  /// Continue (US-2): one render at a time, confirmation above 2.0 first.
+  /// Continue (US-2): one render at a time. One confirmation first that lists
+  /// every reason (FEAT-008 FR-21): a small Fit image, then a strong enlargement.
   Future<void> _continue(CropSession s, CropMessages m, AppLocalizations l10n) async {
     if (_busy) return;
     setState(() => _busy = true);
-    if (s.upscaleLevel == UpscaleLevel.strong) {
+    final fit = s.fit;
+    final reasons = [
+      if (fit != null && fit.small) m.fitSmall(fit),
+      if (s.upscaleLevel == UpscaleLevel.strong) m.confirmEnlarge(s.upscaleFactor),
+    ];
+    if (reasons.isNotEmpty) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          content: Text(m.confirmEnlarge(s.upscaleFactor)),
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [for (final r in reasons) Text(r)],
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cropButtonChooseAnother)),
             TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.cropButtonContinueAnyway)),

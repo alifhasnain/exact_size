@@ -208,6 +208,15 @@ void main() {
     expect(whiteRows, 0);
   });
 
+  test('AC-6.3 (T17): 4:3 into 1000×10 renders exactly 1000×10 with side borders', () {
+    final o = render(upright(400, 300), 400, 300, const Target(1000, 10));
+    expect((o.w, o.h, o.bytes.length), (1000, 10, 1000 * 10 * o.channels));
+    final l = o.plan.fit!;
+    expect((l.w, l.h, l.percent), (13, 10, 1));
+    expect(white(o.px(0, 5)) && white(o.px(999, 5)), isTrue);
+    expect(o.resamples, 1);
+  });
+
   test('step 1: Fit with a rect that is not the whole image is refused (INTERNAL_ERROR)', () {
     const info = SourceInfo(
         rawWidth: 120, rawHeight: 80, mime: 'image/png', exifOrientation: 1, isAnimated: false, hasAlpha: false, decodePath: DecodePath.region);
