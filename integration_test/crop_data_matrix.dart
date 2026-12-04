@@ -6,6 +6,7 @@ import 'crop_renderer_matrix.dart' as crop_renderer;
 import 'crop_screen_flow.dart' as crop_screen;
 import 'crop_to_compression.dart' as crop_to_compression;
 import 'fill_sha_rows.dart' as fill_sha;
+import 'fit_24mp_row.dart' as fit_24mp;
 import 'metadata_matrix.dart' as metadata;
 import 'probe_perf_matrix.dart' as probe_perf;
 import '../test_support/probe_truth_cases.dart' as probe_truth;
@@ -28,4 +29,5 @@ void main() {
   group('truth', () => probe_truth.defineProbeTruthTests(prefix: 'truth: ')); // FEAT-015-T10
   group('probe', probe_perf.main); // FEAT-015-T12
   group('fill_sha', fill_sha.main); // FEAT-008-T03
+  group('fit_24mp', fit_24mp.main); // FEAT-008-T19
 }

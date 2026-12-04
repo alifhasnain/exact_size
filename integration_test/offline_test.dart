@@ -4,6 +4,7 @@ import 'package:exact_size/features/compression/data/compression_runner.dart';
 import 'package:exact_size/features/compression/data/compression_service.dart';
 import 'package:exact_size/features/compression/data/native_pixel_buffer.dart';
 import 'package:exact_size/features/compression/data/temp_files.dart';
+import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/compression/domain/compression_request.dart';
 import 'package:exact_size/features/compression/domain/compression_result.dart';
 import 'package:exact_size/features/crop/data/crop_renderer.dart';
@@ -72,6 +73,37 @@ void main() {
     final result = await service.compress(
         CompressionRequest(pixels: (render as RenderOk).pixels, maxKb: 50, format: OutputFormat.jpeg));
     expect(result, isA<CompressionSuccess>());
+    cache.deleteSync(recursive: true);
+  }, skip: skip != null);
+
+  // FEAT-008-T19 (FR-36, NFR-10): Fit crops and pads on the device with networking off, with no network wait.
+  testWidgets('crop with Fit: a synthetic JPEG is padded to W×H and compressed with no network', (_) async {
+    await expectOffline();
+    final cache = Directory.systemTemp.createTempSync('exactsize_offline_fit_');
+    final picture = img.Image(width: 600, height: 800);
+    for (final px in picture) {
+      px.setRgb(px.x * 255 ~/ 600, px.y * 255 ~/ 800, 128); // synthetic gradient
+    }
+    final source = File('${cache.path}/source.jpg')..writeAsBytesSync(img.encodeJpg(picture, quality: 90));
+    final handle = SourceHandle(source.uri.toString());
+    final info = ((await const SourceProbe().probe(handle)) as ProbeOk).info;
+    const target = Target(400, 300);
+    final clock = Stopwatch()..start();
+    final render = await const CropRenderer().render(RenderRequest(
+        src: handle,
+        info: info,
+        cropRect: CropRect(0, 0, info.rawWidth, info.rawHeight),
+        quarterTurns: 0,
+        target: target,
+        mode: FitMode.fit));
+    expect(render, isA<RenderOk>());
+    final pixels = (render as RenderOk).pixels;
+    expect((pixels.width, pixels.height, pixels.hasBorders), (400, 300, true));
+    final service = CompressionService(const CompressionRunner(), TempFiles(cache));
+    final result = await service.compress(CompressionRequest(pixels: pixels, maxKb: 50, format: OutputFormat.jpeg));
+    expect(result, isA<CompressionSuccess>());
+    expect((result as CompressionSuccess).notices, contains(Notice.bordersAdded));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 10)), reason: 'no network wait');
     cache.deleteSync(recursive: true);
   }, skip: skip != null);
 
