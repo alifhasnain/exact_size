@@ -64,7 +64,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
 
   `FitMode` has exactly two values. `flutter analyze` is clean.
 
-### - [ ] FEAT-008-T03 — Fill SHA-256 regression baseline (before any `es_resample` change) — gate G1, push P1
+### - [x] FEAT-008-T03 — Fill SHA-256 regression baseline (before any `es_resample` change) — gate G1, push P1
 - **Implements:** FR-2 (regression gate), NFR-8, NFR-10 · **ADRs:** ADR-005, ADR-004
 - **Depends on:** T02
 - **Size:** S (0.2 d)
@@ -440,6 +440,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 
 | Date | Task | Check | Device / run | Result |
 |---|---|---|---|---|
+| 2026-12-04 | T03 | Fill SHA-256 baseline recorded with unchanged code (gate G1). Host: 17 cases in `fill_regression_test.dart` (package:image decode, then the renderer's Fill steps: initial crop, strided `resample`, `orient`, `finishAlpha`; 8 EXIF transforms, manual turns, upscale, alpha, charts). Device: 19 rows in `integration_test/fill_sha_rows.dart` through the real `CropRenderer`, run in `crop_data_matrix` (50 tests pass). Device keys carry the ABI (`api36-android_arm64`), because stb output could differ by CPU [Hypothesis]; the three PNG rows that need no sampled decode hash the same on host x64 and phone arm64. Planted one-digit change: host test fails; device test checks it in-run. Full host suite 981 pass, analyze clean, no change under `lib/` | host Windows x64; Realme phone API 36 (synthetic fixtures, app uninstalled) | PASS (G1 local) |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
