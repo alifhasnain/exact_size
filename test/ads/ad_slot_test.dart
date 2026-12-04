@@ -80,7 +80,40 @@ class _Harness {
   int get loads => platform.calls.where((c) => c == 'loadBanner').length;
 }
 
+class _SlowInit extends FakeAdsPlatform {
+  final ready = Completer<void>();
+  @override
+  Future<SdkInit> initialize() async {
+    await ready.future;
+    return super.initialize();
+  }
+}
+
 void main() {
+  testWidgets('SDK ready after the screen settled: the banner still loads (G2 phone)', (t) async {
+    final p = _SlowInit();
+    final c = ProviderContainer(overrides: [
+      adsPlatformProvider.overrideWithValue(p),
+      adFreeEntitlementProvider.overrideWithValue(const AlwaysNotAdFree()),
+      adsLogProvider.overrideWithValue(AdsOutcomeLog((_) {})),
+      adsSettleProvider.overrideWithValue(const Duration(milliseconds: 40)),
+    ]);
+    addTearDown(c.dispose);
+    await t.pumpWidget(UncontrolledProviderScope(
+      container: c,
+      child: const MaterialApp(home: Scaffold(body: AdSlot(placement: AdPlacement.pick, active: true))),
+    ));
+    await t.pumpAndSettle();
+    expect(p.calls, isNot(contains('loadBanner')));
+    p.ready.complete();
+    await t.idle();
+    expect(c.read(adsControllerProvider).sdkReady, isTrue);
+    // The real phone drew no frame here without AdSlot._loadAfterFrame (profile build, 2026-12-05); the
+    // test binding schedules one anyway, so this checks the late-ready path, not the frame request.
+    await t.pump();
+    expect(p.calls, contains('loadBanner'));
+  });
+
   testWidgets('loads one banner when allowed; semantics label once (FR-14, FR-16, AC-2.5)', (t) async {
     final h = _Harness();
     final sem = t.ensureSemantics();

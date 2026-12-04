@@ -50,7 +50,7 @@ void main() {
         for (final root in [cache, support])
           if (root.existsSync())
             for (final f in root.listSync(recursive: true).whereType<File>())
-              if (!f.path.startsWith(fixtures.path) && !f.path.endsWith('profileInstalled')) f.path,
+              if (!f.path.startsWith(fixtures.path) && !f.path.endsWith('profileInstalled') && !_adSdkFile(cache, f.path)) f.path,
       };
 
   String capture() {
@@ -200,3 +200,7 @@ void main() {
     });
   }
 }
+
+/// FEAT-025: the banner's WebView and the Google Mobile Ads module write their own caches while the
+/// flow runs (checked on the real phone, 2026-12-05). They hold no user pixels: the ad never sees the photo (FR-15).
+bool _adSdkFile(Directory cache, String path) => ['WebView/', 'Crash Reports/', 'oat/'].any((d) => path.startsWith('${cache.path}/$d'));

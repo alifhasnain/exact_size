@@ -87,11 +87,17 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
     _ctl.placementActive(now);
     if (now) {
       _requestedThisVisit = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoad());
+      _loadAfterFrame();
     } else {
       _release();
     }
   }
+
+  /// A post-frame callback alone waits for a frame that an idle screen never draws (SDK ready
+  /// after the pick screen settled, G2 on the real phone): ask for one.
+  void _loadAfterFrame() => WidgetsBinding.instance
+    ..addPostFrameCallback((_) => _maybeLoad())
+    ..ensureVisualUpdate();
 
   Future<void> _maybeLoad() async {
     if (!mounted || !_visitActive || _requestedThisVisit || _banner != null) return;
@@ -105,10 +111,7 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
     ctl.markRequested(widget.placement);
     final token = ++_token;
     final banner = await ref.read(adsPlatformProvider).loadBanner(width.floor());
-    if (!mounted ||
-        token != _token ||
-        !_visitActive ||
-        !ctl.mayRequest(widget.placement, placementActive: true, ignoreCoolDown: true)) {
+    if (!mounted || token != _token || !_visitActive || !ctl.mayRequest(widget.placement, placementActive: true, ignoreCoolDown: true)) {
       banner?.dispose(); // FR-20: a late load is attached nowhere
       return;
     }
@@ -132,7 +135,7 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
       if (_banner != null && !ctl.mayRequest(widget.placement, placementActive: true, ignoreCoolDown: true)) {
         _release();
       } else if (_banner == null && _visitActive) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoad());
+        _loadAfterFrame();
       }
     });
     final banner = _banner;
