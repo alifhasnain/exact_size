@@ -103,16 +103,18 @@ Fill keeps today's dialog. Fit is never blocked.
 | `fitModeFillHint` | "Crops the edges so your image fills the whole picture." | Clearer than "so the picture is full"; uses the same "image" and "picture" words as the other keys |
 | `fitModeFit` | "Fit" | — |
 | `fitModeFitHint` | "Keeps your whole image and adds white borders." | — |
-| `fitBordersSides` | "White borders will be added at the sides. Your image fills {percent}% of the picture." | — |
-| `fitBordersTopBottom` | "White borders will be added at the top and bottom. Your image fills {percent}% of the picture." | — |
+| `fitBordersSides` | "White borders will be added at the sides. Your image fills {percent} of the picture." | — |
+| `fitBordersTopBottom` | "White borders will be added at the top and bottom. Your image fills {percent} of the picture." | — |
 | `fitFormRuleNote` | "Some forms do not allow borders or need a plain background. Check your form's rules." | — |
 | `fitPresetBackgroundNote` | "This form has a background rule. Borders may not meet it." | — |
-| `fitSmallConfirm` | "Your image will fill only {percent}% of the picture and may be hard to see." | The question is dropped (combined dialog, above) |
+| `fitSmallConfirm` | "Your image will fill only {percent} of the picture and may be hard to see." | The question is dropped (combined dialog, above) |
 | `fitSameShape` | "Your image already has this shape, so Fill and Fit look the same." | — |
 | `fitCropAreaLabel` | "Whole image shown in a {width} × {height} px picture, with white borders." | — |
 | `fitModeSelectedFill` | "Fill selected." | — |
 | `fitModeSelectedFit` | "Fit selected." | — |
 | `noticeFitBorders` | "White borders were added to keep your whole image." | — |
+
+`{percent}` is a formatted percentage that includes its sign (for example "8%"), the same as `cropAreaState`, so each language places the sign. The rendered English is unchanged.
 
 Reused as is: `cropConfirmEnlarge`, `cropButtonContinueAnyway`, `cropButtonChooseAnother`, the enlargement notices and `checkCaveat`.
 
@@ -154,3 +156,4 @@ No store text mentions borders in R1. If a later store listing does, it gets leg
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft (FEAT-008-T10, lean impeccable pass) |
+| 0.1 | 2026-12-04 | Accepted by the Product Owner (gate G3). T11 note: `{percent}` carries the % sign; no visible change |

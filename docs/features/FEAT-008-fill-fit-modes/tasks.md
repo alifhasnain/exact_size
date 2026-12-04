@@ -196,7 +196,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   No code changes.
 - **Done when:** `design.md` exists with every item above, and its English strings fit the PRD section 8 key list (15 keys). The Product Owner accepts it (G3), and that acceptance is recorded in the Test record.
 
-### - [ ] FEAT-008-T11 — English ARB keys and banned-claim test extension
+### - [x] FEAT-008-T11 — English ARB keys and banned-claim test extension
 - **Implements:** FR-26, FR-28 (no "padding"), FR-32 (English), FR-31 (key), AC-10.2 · **ADRs:** ADR-001
 - **Depends on:** T10 (G3)
 - **Size:** S (0.25 d)
@@ -450,6 +450,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T09 | `preset_fixture_run.dart` runs every spec in Fill and Fit (Fit: whole image, `mode: fit`) and prints `FR-20 <form> <kind> <mode> -> <outcome>`; one `engineReview` covers both modes (OQ-T2). Phone: 64 READY lines, the one reviewed spec TOO_DEGRADED in both modes, no unreviewed failure; a planted Fit-only failure is reported for every fixture spec; the planted unreachable spec is reported once (both modes on one line). 4 tests pass, 41 s test time, 82 s with the build. Local analyze clean, host suite 1012 pass | Realme phone API 36 (app uninstalled) | PASS (G2 local) |
 | 2026-12-04 | T09 | P2 CI run 47312828242 green on the first try: build, analyze, test (`FILL-SHA host PASS`), tree shaking, API 28: `FILL-SHA api28-android_x64 PASS`, 12 Fit metadata rows PASS (rows = 44), dual-mode preset run passes (only the reviewed spec fails in both modes; planted Fit-only and unreachable checks pass). API 28 emulator step 12 min 53 s | CI API 28 | PASS (G2) |
 | 2026-12-04 | T10 | `design.md` (FEAT-008-DESIGN 0.1): lean impeccable pass, booth world kept; mode control first in the panel (M3 segmented, Fill/Fit plus visible hint), Fit canvas white paper with the two-tone outline, notices and plain form-rule line, rotate-only plate in Fit, one combined dialog, result notice order and outline 0.5, 200% and RTL, 15 final English keys, OQ-12 copy, six T20 key states. **Product Owner accepted it in chat (gate G3), including all six listed decisions** | chat | PASS (G3) |
+| 2026-12-04 | T11 | 15 English keys in `app_en.arb` as accepted in `design.md`, each with an `@` description (Fill/Fit glossary on the label keys, physical axis words, no "padding"); `percent` is a formatted String with its sign like `cropAreaState`, `width`/`height` formatted Strings. `flutter gen-l10n` passes; `docs/l10n/untranslated_messages.json` lists the 15 keys for ar, es, hi, id, pt. New `feat008_copy_test.dart` (4 tests): descriptions, banned claims and "padding" (planted "approved" and planted "padding" both caught), placeholders equal the ICU set with no digits in text, physical axis words, labels. Full host suite 1016 pass, analyze clean. No locale presence test went red (none covers these keys yet) | host | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.

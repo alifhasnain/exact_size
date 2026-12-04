@@ -323,6 +323,12 @@ abstract class AppLocalizations {
   /// **'You changed the format from PNG to JPEG. Check that your form allows it.'**
   String get noticeFormatChanged;
 
+  /// FEAT-008 FR-24. Result screen notice before Save and Share when Fit added borders. Never say "padding" (that word belongs to the byte-padding notice) and never say the form will accept the file.
+  ///
+  /// In en, this message translates to:
+  /// **'White borders were added to keep your whole image.'**
+  String get noticeFitBorders;
+
   /// Screen-reader announcement during compression (NFR-5). pass and total are already formatted numbers wrapped in bidi isolates.
   ///
   /// In en, this message translates to:
@@ -520,6 +526,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose another photo'**
   String get cropButtonChooseAnother;
+
+  /// FEAT-008 FR-30. Screen-reader label of the two-choice control Fill / Fit on the crop screen. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Image mode'**
+  String get fitModeGroupLabel;
+
+  /// FEAT-008 FR-30. Short segment label, one word if possible. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get fitModeFill;
+
+  /// FEAT-008 FR-30. Hint shown under the control when Fill is selected. "picture" is the output file. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Crops the edges so your image fills the whole picture.'**
+  String get fitModeFillHint;
+
+  /// FEAT-008 FR-30. Short segment label, one word if possible. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get fitModeFit;
+
+  /// FEAT-008 FR-30. Hint shown under the control when Fit is selected. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your whole image and adds white borders.'**
+  String get fitModeFitHint;
+
+  /// FEAT-008 FR-18. Crop screen notice in Fit. "sides" means the physical left and right edges, never start/end. percent is a formatted whole percentage such as "8%" wrapped in bidi isolates. Never say "padding".
+  ///
+  /// In en, this message translates to:
+  /// **'White borders will be added at the sides. Your image fills {percent} of the picture.'**
+  String fitBordersSides(String percent);
+
+  /// FEAT-008 FR-18. Crop screen notice in Fit. percent is a formatted whole percentage such as "8%" wrapped in bidi isolates. Never say "padding".
+  ///
+  /// In en, this message translates to:
+  /// **'White borders will be added at the top and bottom. Your image fills {percent} of the picture.'**
+  String fitBordersTopBottom(String percent);
+
+  /// FEAT-008 FR-19. Fixed warning line in Fit with borders. Consumer-protection wording: never say the form will accept the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Some forms do not allow borders or need a plain background. Check your form\'s rules.'**
+  String get fitFormRuleNote;
+
+  /// FEAT-008 FR-20. Replaces fitFormRuleNote when the chosen form preset has a background rule. Never say the form will accept the file.
+  ///
+  /// In en, this message translates to:
+  /// **'This form has a background rule. Borders may not meet it.'**
+  String get fitPresetBackgroundNote;
+
+  /// FEAT-008 FR-21. Paragraph in the confirmation dialog before Continue (buttons: Choose another photo / Continue anyway). A statement, not a question. percent is a formatted whole percentage such as "8%" wrapped in bidi isolates.
+  ///
+  /// In en, this message translates to:
+  /// **'Your image will fill only {percent} of the picture and may be hard to see.'**
+  String fitSmallConfirm(String percent);
+
+  /// FEAT-008 FR-13. Note in Fit when no borders are needed. Fill and Fit are the control labels. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Your image already has this shape, so Fill and Fit look the same.'**
+  String get fitSameShape;
+
+  /// FEAT-008 FR-31. Screen-reader label of the crop area in Fit. Technical facts only, never what the picture shows. width and height are formatted numbers wrapped in bidi isolates.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole image shown in a {width} × {height} px picture, with white borders.'**
+  String fitCropAreaLabel(String width, String height);
+
+  /// FEAT-008 FR-30. Spoken once by the screen reader after the user picks Fill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill selected.'**
+  String get fitModeSelectedFill;
+
+  /// FEAT-008 FR-30. Spoken once by the screen reader after the user picks Fit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit selected.'**
+  String get fitModeSelectedFit;
 
   /// Screen-reader label of the crop area (AC-9.1). zoom is a formatted percentage like '150%' wrapped in bidi isolates. position names the part of the photo in the frame, in physical directions.
   ///

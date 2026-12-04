@@ -155,6 +155,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cambiaste el formato de PNG a JPEG. Verifica que tu formulario lo permita.';
 
   @override
+  String get noticeFitBorders =>
+      'White borders were added to keep your whole image.';
+
+  @override
   String announceProgress(String pass, String total) {
     return 'Comprimiendo, paso $pass de $total.';
   }
@@ -274,6 +278,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cropButtonChooseAnother => 'Elegir otra foto';
+
+  @override
+  String get fitModeGroupLabel => 'Image mode';
+
+  @override
+  String get fitModeFill => 'Fill';
+
+  @override
+  String get fitModeFillHint =>
+      'Crops the edges so your image fills the whole picture.';
+
+  @override
+  String get fitModeFit => 'Fit';
+
+  @override
+  String get fitModeFitHint => 'Keeps your whole image and adds white borders.';
+
+  @override
+  String fitBordersSides(String percent) {
+    return 'White borders will be added at the sides. Your image fills $percent of the picture.';
+  }
+
+  @override
+  String fitBordersTopBottom(String percent) {
+    return 'White borders will be added at the top and bottom. Your image fills $percent of the picture.';
+  }
+
+  @override
+  String get fitFormRuleNote =>
+      'Some forms do not allow borders or need a plain background. Check your form\'s rules.';
+
+  @override
+  String get fitPresetBackgroundNote =>
+      'This form has a background rule. Borders may not meet it.';
+
+  @override
+  String fitSmallConfirm(String percent) {
+    return 'Your image will fill only $percent of the picture and may be hard to see.';
+  }
+
+  @override
+  String get fitSameShape =>
+      'Your image already has this shape, so Fill and Fit look the same.';
+
+  @override
+  String fitCropAreaLabel(String width, String height) {
+    return 'Whole image shown in a $width × $height px picture, with white borders.';
+  }
+
+  @override
+  String get fitModeSelectedFill => 'Fill selected.';
+
+  @override
+  String get fitModeSelectedFit => 'Fit selected.';
 
   @override
   String cropAreaState(String zoom, String position) {

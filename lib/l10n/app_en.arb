@@ -220,6 +220,10 @@
   "@noticeFormatChanged": {
     "description": "FEAT-015 FR-7. Shown before Save and Share after the user tapped the switch to JPEG. PNG and JPEG are format names, keep them in Latin letters."
   },
+  "noticeFitBorders": "White borders were added to keep your whole image.",
+  "@noticeFitBorders": {
+    "description": "FEAT-008 FR-24. Result screen notice before Save and Share when Fit added borders. Never say \"padding\" (that word belongs to the byte-padding notice) and never say the form will accept the file."
+  },
   "announceProgress": "Compressing, step {pass} of {total}.",
   "@announceProgress": {
     "description": "Screen-reader announcement during compression (NFR-5). pass and total are already formatted numbers wrapped in bidi isolates.",
@@ -409,6 +413,90 @@
   "cropButtonChooseAnother": "Choose another photo",
   "@cropButtonChooseAnother": {
     "description": "Button: go back and pick a different photo."
+  },
+  "fitModeGroupLabel": "Image mode",
+  "@fitModeGroupLabel": {
+    "description": "FEAT-008 FR-30. Screen-reader label of the two-choice control Fill / Fit on the crop screen. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitModeFill": "Fill",
+  "@fitModeFill": {
+    "description": "FEAT-008 FR-30. Short segment label, one word if possible. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitModeFillHint": "Crops the edges so your image fills the whole picture.",
+  "@fitModeFillHint": {
+    "description": "FEAT-008 FR-30. Hint shown under the control when Fill is selected. \"picture\" is the output file. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitModeFit": "Fit",
+  "@fitModeFit": {
+    "description": "FEAT-008 FR-30. Short segment label, one word if possible. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitModeFitHint": "Keeps your whole image and adds white borders.",
+  "@fitModeFitHint": {
+    "description": "FEAT-008 FR-30. Hint shown under the control when Fit is selected. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitBordersSides": "White borders will be added at the sides. Your image fills {percent} of the picture.",
+  "@fitBordersSides": {
+    "description": "FEAT-008 FR-18. Crop screen notice in Fit. \"sides\" means the physical left and right edges, never start/end. percent is a formatted whole percentage such as \"8%\" wrapped in bidi isolates. Never say \"padding\".",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "8%"
+      }
+    }
+  },
+  "fitBordersTopBottom": "White borders will be added at the top and bottom. Your image fills {percent} of the picture.",
+  "@fitBordersTopBottom": {
+    "description": "FEAT-008 FR-18. Crop screen notice in Fit. percent is a formatted whole percentage such as \"8%\" wrapped in bidi isolates. Never say \"padding\".",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "8%"
+      }
+    }
+  },
+  "fitFormRuleNote": "Some forms do not allow borders or need a plain background. Check your form's rules.",
+  "@fitFormRuleNote": {
+    "description": "FEAT-008 FR-19. Fixed warning line in Fit with borders. Consumer-protection wording: never say the form will accept the file."
+  },
+  "fitPresetBackgroundNote": "This form has a background rule. Borders may not meet it.",
+  "@fitPresetBackgroundNote": {
+    "description": "FEAT-008 FR-20. Replaces fitFormRuleNote when the chosen form preset has a background rule. Never say the form will accept the file."
+  },
+  "fitSmallConfirm": "Your image will fill only {percent} of the picture and may be hard to see.",
+  "@fitSmallConfirm": {
+    "description": "FEAT-008 FR-21. Paragraph in the confirmation dialog before Continue (buttons: Choose another photo / Continue anyway). A statement, not a question. percent is a formatted whole percentage such as \"8%\" wrapped in bidi isolates.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "8%"
+      }
+    }
+  },
+  "fitSameShape": "Your image already has this shape, so Fill and Fit look the same.",
+  "@fitSameShape": {
+    "description": "FEAT-008 FR-13. Note in Fit when no borders are needed. Fill and Fit are the control labels. Glossary: Fill = crops the edges so the image fills the picture; Fit = keeps the whole image and adds white borders. Both meanings must survive translation (FEAT-008 FR-33)."
+  },
+  "fitCropAreaLabel": "Whole image shown in a {width} × {height} px picture, with white borders.",
+  "@fitCropAreaLabel": {
+    "description": "FEAT-008 FR-31. Screen-reader label of the crop area in Fit. Technical facts only, never what the picture shows. width and height are formatted numbers wrapped in bidi isolates.",
+    "placeholders": {
+      "width": {
+        "type": "String",
+        "example": "300"
+      },
+      "height": {
+        "type": "String",
+        "example": "300"
+      }
+    }
+  },
+  "fitModeSelectedFill": "Fill selected.",
+  "@fitModeSelectedFill": {
+    "description": "FEAT-008 FR-30. Spoken once by the screen reader after the user picks Fill."
+  },
+  "fitModeSelectedFit": "Fit selected.",
+  "@fitModeSelectedFit": {
+    "description": "FEAT-008 FR-30. Spoken once by the screen reader after the user picks Fit."
   },
   "cropAreaState": "Crop area, zoom {zoom}, showing {position, select, centre{the centre} top{the top} bottom{the bottom} left{the left side} right{the right side} topLeft{the top-left} topRight{the top-right} bottomLeft{the bottom-left} bottomRight{the bottom-right} other{part}} of the photo",
   "@cropAreaState": {
