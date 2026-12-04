@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:exact_size/features/compression/data/compression_runner.dart';
 import 'package:exact_size/features/compression/data/compression_service.dart';
+import 'package:exact_size/features/compression/data/native_pixel_buffer.dart';
 import 'package:exact_size/features/compression/data/temp_files.dart';
 import 'package:exact_size/features/compression/domain/compression_request.dart';
 import 'package:exact_size/features/compression/domain/compression_result.dart';
@@ -10,7 +11,7 @@ import 'package:exact_size/features/crop/data/preview_decoder.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
 import 'package:exact_size/features/crop/domain/crop_math.dart';
-import 'package:exact_size/features/crop/domain/crop_types.dart';
+import 'package:exact_size/features/crop/domain/crop_types.dart' hide Reason;
 import 'package:exact_size/features/preview/data/file_output_measurer.dart';
 import 'package:exact_size/features/preview/domain/measured_output.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 
 import '../test_support/compression_runner_cases.dart';
+import '../test_support/synthetic_images.dart';
 
 /// FEAT-004-T25 / AC-6.2: compression completes with networking off. Runs
 /// only with --dart-define=OFFLINE=true, after tool/run_offline_test.sh has
@@ -100,4 +102,30 @@ void main() {
     (preview as PreviewOk).image.dispose();
     cache.deleteSync(recursive: true);
   }, skip: skip != null);
+  // FEAT-015-T19 (NFR-5, AC-9.2): the probe and the JPEG switch need no network. A failed PNG,
+  // its probe and the switched JPEG run finish well inside the probe time box (no network wait).
+  for (final (row, w, h, minKb, maxKb, reason, notice) in [
+    ('PNG too big -> JPEG switch', 640, 480, null, 25, Reason.pngAboveMax, Notice.formatChanged),
+    ('signature PNG too small -> JPEG switch', 400, 150, 80, 100, Reason.pngBelowMin, Notice.paddingAdded),
+  ]) {
+    test('FEAT-015 airplane: $row', () async {
+      await expectOffline();
+      final cache = Directory.systemTemp.createTempSync('exactsize_offline_f015_');
+      final service = CompressionService(const CompressionRunner(), TempFiles(cache));
+      NativePixelBuffer pixels() => NativePixelBuffer.allocate(width: w, height: h, channels: 3, hasTransparency: false)
+        ..bytes.setAll(0, minKb == null ? syntheticPhoto(w, h) : syntheticSignature(w, h));
+      final clock = Stopwatch()..start();
+      final png = await service.compress(CompressionRequest(pixels: pixels(), minKb: minKb, maxKb: maxKb, format: OutputFormat.png));
+      expect(png, isA<CompressionFailure>());
+      expect((png as CompressionFailure).reason, reason);
+      expect(png.probe, anyOf(JpegProbe.fits, JpegProbe.fitsLowQuality), reason: 'probe ran offline');
+      final jpeg = await service.compress(CompressionRequest(
+          pixels: pixels(), minKb: minKb, maxKb: maxKb, format: OutputFormat.jpeg, formatSwitched: true, probe: false));
+      clock.stop();
+      expect(jpeg, isA<CompressionSuccess>());
+      expect((jpeg as CompressionSuccess).notices, containsAll({Notice.formatChanged, notice}));
+      expect(clock.elapsed, lessThan(const Duration(seconds: 8)), reason: 'no network wait');
+      cache.deleteSync(recursive: true);
+    }, skip: skip != null);
+  }
 }
