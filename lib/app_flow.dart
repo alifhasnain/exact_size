@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'features/compression/data/compression_runner.dart' show CancelSignal;
 import 'features/compression/data/native_pixel_buffer.dart';
-import 'features/compression/domain/compression_result.dart' show OutputFormat;
+import 'features/compression/domain/compression_result.dart' show CompressionFailure, OutputFormat, Reason;
 import 'features/compression/presentation/compression_providers.dart';
 import 'features/compression/presentation/suggestion_controller.dart';
 import 'features/crop/data/crop_renderer.dart';
@@ -129,6 +129,8 @@ class _CropStepState extends ConsumerState<_CropStep> {
     final failed = ref.read(compressionControllerProvider);
     final session = ref.read(cropControllerProvider);
     final tried = ref.read(suggestionControllerProvider.notifier);
+    // A second tap in the same frame finds the switched run already going (AC-7.5).
+    if (failed is! CompressionDone || failed.result is! CompressionFailure) return;
     if (session == null || !tried.beginSwitch()) return;
     tried.markTried(widget.spec.format, fit: false);
     final cancel = CancelSignal();
@@ -142,9 +144,18 @@ class _CropStepState extends ConsumerState<_CropStep> {
     }
     // shortcut: a render error leaves the failure screen as it is (the same crop rendered once already).
     if (r case RenderOk(:final pixels)) {
-      unawaited(ref
+      final run = ref
           .read(compressionControllerProvider.notifier)
-          .start(widget.spec.request(pixels, format: OutputFormat.jpeg, formatSwitched: true, probe: false)));
+          .start(widget.spec.request(pixels, format: OutputFormat.jpeg, formatSwitched: true, probe: false));
+      tried.endSwitch();
+      await run;
+      if (!mounted) return;
+      // A finished JPEG run counts as tried (FR-15); a cancelled one does not (AC-2.5).
+      if (ref.read(compressionControllerProvider) case CompressionDone(:final result, formatSwitched: true)
+          when !(result is CompressionFailure && result.reason == Reason.cancelled)) {
+        tried.markTried(OutputFormat.jpeg, fit: false);
+      }
+      return;
     }
     tried.endSwitch();
   }

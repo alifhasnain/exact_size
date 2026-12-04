@@ -13,6 +13,7 @@ import 'package:exact_size/features/compression/domain/compression_result.dart' 
 import 'package:exact_size/features/compression/domain/compression_result.dart' as out show Reason;
 import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/compression/presentation/compression_providers.dart';
+import 'package:exact_size/features/compression/presentation/failure_suggestions.dart';
 import 'package:exact_size/features/compression/presentation/suggestion_controller.dart';
 import 'package:exact_size/features/crop/data/preview_decoder.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
@@ -528,6 +529,7 @@ void main() {
       await tester.pumpAndSettle();
       final again = compression.requests.last;
       expect((again.format, again.formatSwitched), (OutputFormat.png, false));
+      expect(find.text('Make a JPEG instead'), findsOneWidget, reason: 'a cancelled JPEG run is not tried');
     });
 
     testWidgets('a switched run that fails offers no JPEG; none-left when nothing remains; Choose another clears (AC-7.2)',
@@ -569,6 +571,112 @@ void main() {
       expect(c.read(pickControllerProvider).current, isNotNull);
       expect(compression.cancels, 1, reason: 'the failure is dropped with the result route');
       expect(c.read(suggestionControllerProvider).tried, isEmpty);
+    });
+
+    // FEAT-015-T17 robustness (FR-22, FR-24, AC-7.3, AC-7.5, AC-9.4).
+
+    int items(WidgetTester tester) => tester.widget<FailureSuggestions>(find.byType(FailureSuggestions)).suggestions.items.length;
+
+    Future<void> relocale(WidgetTester tester, String locale) async {
+      final scope = tester.widget<ProviderScope>(find.byType(ProviderScope));
+      await tester.pumpWidget(ProviderScope(overrides: scope.overrides, child: ExactSizeApp(locale: Locale(locale))));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('rotation, 200% font and en to ar keep items, tried list and notices; no new run (FR-22)', (tester) async {
+      final compression = _ScriptedCompression([(r) => fail(r, out.Reason.pngAboveMax), succeed({Notice.formatChanged})]);
+      final (c, _) = await onFailure(tester, compression);
+      c.read(suggestionControllerProvider.notifier).markTried(OutputFormat.png, fit: false);
+      final tried = c.read(suggestionControllerProvider).tried;
+      expect(items(tester), 2);
+
+      tester.view.physicalSize = const Size(800, 360); // landscape
+      await tester.pumpAndSettle();
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await relocale(tester, 'ar');
+      expect(tester.takeException(), isNull);
+      expect(items(tester), 2);
+      expect(c.read(suggestionControllerProvider).tried, tried);
+      expect(compression.requests, hasLength(1), reason: 'no new run or probe');
+
+      await relocale(tester, 'en');
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.physicalSize = const Size(360, 800);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
+
+      tester.view.physicalSize = const Size(800, 360);
+      await relocale(tester, 'ar');
+      expect(find.byIcon(Icons.swap_horiz), findsOneWidget, reason: 'the format-change notice stays');
+      expect(find.byType(ExportPanel), findsOneWidget);
+      expect(compression.requests, hasLength(2));
+    });
+
+    testWidgets('two taps on "Make a JPEG instead" within one frame start one run (AC-7.5, FR-24)', (tester) async {
+      final compression = _ScriptedCompression([(r) => fail(r, out.Reason.pngAboveMax), succeed({Notice.formatChanged})]);
+      final (c, rendered) = await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.tap(find.text('Make a JPEG instead'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(compression.requests, hasLength(2), reason: 'the failed run and one switched run');
+      expect(rendered, hasLength(2));
+      expect(c.read(suggestionControllerProvider).switches, 1);
+    });
+
+    testWidgets('a 4-tap sequence (JPEG, Back, Continue, any switch) never runs a (format, mode) pair twice (AC-7.3)',
+        (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngAboveMax),
+        (r) => fail(r, out.Reason.aboveMax, probe: JpegProbe.notRun),
+        (r) => fail(r, out.Reason.pngAboveMax),
+      ]);
+      await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead')); // tap 1
+      await tester.pumpAndSettle();
+      expect(find.text('Make a JPEG instead'), findsNothing);
+      await tester.tap(find.text('Back')); // tap 2: crop, tried list kept (OQ-T4)
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue')); // tap 3: the entered PNG again
+      await tester.pumpAndSettle();
+      expect(find.text('Make a JPEG instead'), findsNothing, reason: 'JPEG already ran for this photo and spec'); // tap 4 has no switch
+      final switched = [
+        for (final r in compression.requests)
+          if (r.formatSwitched) r.format,
+      ];
+      expect(switched, [OutputFormat.jpeg]);
+    });
+
+    testWidgets('operator handover: the second photo\'s failure screen shows nothing from the first (AC-9.4)', (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngBelowMin, dir: Direction.tooSmall),
+        (r) => fail(r, out.Reason.belowMin, dir: Direction.tooSmall, probe: JpegProbe.notRun),
+        (r) => fail(r, out.Reason.pngAboveMax),
+      ]);
+      final (c, _) = await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("We've tried the options"), findsOneWidget);
+
+      // A new share arrives on the failure screen; the next customer goes through target and crop.
+      decoder.previews.add(await image(tester));
+      await deliver(tester, const Picked(uri: _uri, origin: PickOrigin.share));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue')); // target step, typed values reused
+      await tester.pumpAndSettle();
+      if (find.byType(CropScreen).evaluate().isEmpty) {
+        openCropStep(tester.element(find.byType(TargetScreen)), c.read(pickControllerProvider).current!, png);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+
+      expect(compression.requests.last.formatSwitched, isFalse);
+      expect(find.textContaining("We've tried the options"), findsNothing);
+      expect(find.text('Make a JPEG instead'), findsOneWidget);
+      expect(c.read(suggestionControllerProvider).switches, 0);
     });
 
     test('no FEAT-015 code writes a target value (AC-5.2)', () {
