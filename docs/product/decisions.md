@@ -177,3 +177,5 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-04 | BRIEF, ROADMAP | Changed | 1.6 / 1.5 | Product Owner: paid tier becomes a one-time purchase (non-consumable, Google Play Billing) instead of a yearly subscription. Reasons: occasional use, likely better fit for the main markets, less to build, works offline with no server. A yearly Pro tier may come later with recurring extras. Both docs Under Discussion until `/approve BRIEF` and `/approve ROADMAP`. Bangladesh payment rules and conversion are unverified [Hypothesis] |
 | 2026-12-04 | BRIEF | Approved | 1.6 | Paid tier is a one-time purchase (replaces yearly subscription) |
 | 2026-12-04 | ROADMAP | Approved | 1.5 | FEAT-026 and Phase B exit use the one-time purchase; effort unchanged until `/tech-plan` |
+| 2026-12-04 | FEAT-008 | Changed | 1.2 | Gate G-N3: NFR-3 JPEG border distance 8 px → 15 px (7 px in 4:4:4), measured in FEAT-008-T06; JPEG block size sets the bound. Product Owner chose 15 px over forcing 4:4:4 in Fit |
+| 2026-12-04 | FEAT-008 | Approved | 1.2 | NFR-3 at 15 px; unblocks T08 |

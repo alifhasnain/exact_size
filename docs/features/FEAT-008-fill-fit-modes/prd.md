@@ -2,8 +2,8 @@
 id: FEAT-008
 title: Fill vs fit modes
 status: Approved
-version: 1.1
-updated: 2026-12-01
+version: 1.2
+updated: 2026-12-04
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-002, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019, FEAT-020, FEAT-028, FEAT-029]
 ---
 
@@ -187,7 +187,7 @@ Priorities are inside this feature; the roadmap rates the feature itself Should.
 |---|---|---|
 | NFR-1 | Performance | Mode toggle redraw at most 300 ms median [Assumption]. Final render stays within FEAT-002 NFR-1 (2 s median, 5 s p95 for a 12 MP source and a target up to 2 MP) [Assumption, carried over]. |
 | NFR-2 | Memory | Peak memory with Fit stays within FEAT-002 NFR-2 (200 MB for 12 MP source and target up to 2 MP; 350 MB for a 24 MP target). Fit shall not hold a second full W×H buffer; Stage 6 may resample straight into the pre-filled canvas. |
-| NFR-3 | Accuracy | Output exactly W×H on 100% of renders. Border pixels exactly 255 in the buffer. After JPEG encoding at or above FEAT-004's quality floor, border pixels at least 8 px from the content edge decode to at least 250 per channel [Assumption, verify in Stage 6]. |
+| NFR-3 | Accuracy | Output exactly W×H on 100% of renders. Border pixels exactly 255 in the buffer. After JPEG encoding at or above FEAT-004's quality floor, border pixels at least 15 px from the content edge decode to at least 250 per channel (7 px when 4:4:4 is used) [Fact](FEAT-008-TASKS Test record, T06: JPEG works in 16×16 blocks in 4:2:0 and 8×8 in 4:4:4, so ringing stays inside the block that holds the content edge). |
 | NFR-4 | Accessibility | FR-30 and FR-31; text scales to 200%; WCAG AA contrast for the outline and notices [Assumption: project target, as FEAT-006 NFR-2]; no information by colour alone. |
 | NFR-5 | Offline / poor network | Fully offline; no network call (FR-36). |
 | NFR-6 | Localisation | en, es-419, pt-BR, hi, id, ar (RTL, Western digits 0-9) [Fact](CLAUDE.md, Localization). Translations "AI-reviewed only", never "native-quality". Messages short and plain. |
@@ -309,3 +309,5 @@ Each has a recommended default; the default applies if the Product Owner does no
 | 1.0 | 2026-12-01 | Approved (/approve); open questions closed with their recommended defaults |
 | 1.1 | 2026-12-01 | Clarification (FEAT-008-TECH section 12), OQ-T5: AC-3.2 and the section 9 rotate row state that Fill starts from `CropMath.initial` for the new rotation. No behaviour change. Under Discussion until re-approved |
 | 1.1 | 2026-12-01 | Re-approved by Product Owner |
+| 1.2 | 2026-12-04 | Gate G-N3 (tech OQ-T3): NFR-3 JPEG distance 8 px → 15 px (7 px in 4:4:4), the T06 measurement at q 40 and 100. Borders stay exactly 255 in the buffer and in PNG. No behaviour change |
+| 1.2 | 2026-12-04 | Approved by Product Owner |
