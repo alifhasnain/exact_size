@@ -34,6 +34,7 @@ class ResultScreen extends ConsumerStatefulWidget {
     this.onEditTarget,
     this.onSwitchToJpeg,
     this.onTryFill,
+    this.fit = false,
   });
 
   /// The target as entered (FEAT-006 FR-3); the check compares against it and
@@ -46,6 +47,9 @@ class ResultScreen extends ConsumerStatefulWidget {
 
   /// FEAT-015 failure screen actions (FR-6, FR-10, FR-12); the flow wires them.
   final VoidCallback? onEditTarget, onSwitchToJpeg, onTryFill;
+
+  /// The run used FEAT-008 Fit (FEAT-015 FR-10).
+  final bool fit;
 
   @override
   ConsumerState<ResultScreen> createState() => _ResultScreenState();
@@ -134,9 +138,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           suggestions: suggest(SuggestionInput(
             reason: f.reason,
             runFormat: runFormat,
+            fit: widget.fit,
+            fitWithBorders: f.notices.contains(Notice.bordersAdded),
             probe: f.probe,
             probeFlattened: f.probeFlattened,
-            tried: {...tried.tried, (format: runFormat, fit: false)}, // fit and borders arrive with FEAT-008 (T21)
+            tried: {...tried.tried, (format: runFormat, fit: widget.fit)},
             switches: tried.switches,
           )),
           switching: tried.switching,

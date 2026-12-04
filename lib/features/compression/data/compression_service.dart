@@ -42,11 +42,26 @@ class CompressionService {
     void Function(CompressionFailure failure)? onFailureEarly,
   ) async {
     final borders = request.pixels.hasBorders; // FEAT-008: read now, the runner frees the pixels
-    final plan =
-        await _runner.run(request, cancel: cancel, onProgress: onProgress, onFailureEarly: onFailureEarly);
+    // FEAT-015 FR-10 (decision 2026-12-01): failures carry bordersAdded too, so the failure
+    // screen can offer Fill. Never shown there and never logged (OutcomeLog filters it).
+    CompressionFailure marked(CompressionFailure f) => !borders
+        ? f
+        : CompressionFailure(
+            reason: f.reason,
+            closestBytes: f.closestBytes,
+            direction: f.direction,
+            jpegWouldFit: f.jpegWouldFit,
+            probe: f.probe,
+            probeFlattened: f.probeFlattened,
+            notices: {...f.notices, Notice.bordersAdded},
+          );
+    final plan = await _runner.run(request,
+        cancel: cancel,
+        onProgress: onProgress,
+        onFailureEarly: onFailureEarly == null ? null : (f) => onFailureEarly(marked(f)));
     switch (plan) {
       case PlanFailed(:final failure):
-        return failure;
+        return failure.reason == Reason.cancelled ? failure : marked(failure);
       case ReadyToWrite r:
         final String path;
         try {

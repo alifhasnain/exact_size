@@ -15,6 +15,7 @@ import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/compression/presentation/compression_providers.dart';
 import 'package:exact_size/features/compression/presentation/failure_suggestions.dart';
 import 'package:exact_size/features/compression/presentation/suggestion_controller.dart';
+import 'package:exact_size/features/crop/data/crop_renderer.dart';
 import 'package:exact_size/features/crop/data/preview_decoder.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
@@ -439,9 +440,12 @@ void main() {
         }))!;
 
     CompressionRunState fail(CompressionRequest r, out.Reason reason,
-            {Direction dir = Direction.tooBig, JpegProbe probe = JpegProbe.fits}) =>
-        CompressionDone(CompressionFailure(reason: reason, closestBytes: 61300, direction: dir, probe: probe),
-            minKb: r.minKb, maxKb: r.maxKb, formatSwitched: r.formatSwitched);
+            {Direction dir = Direction.tooBig, JpegProbe probe = JpegProbe.fits, Set<Notice> notices = const {}}) =>
+        CompressionDone(
+            CompressionFailure(reason: reason, closestBytes: 61300, direction: dir, probe: probe, notices: notices),
+            minKb: r.minKb,
+            maxKb: r.maxKb,
+            formatSwitched: r.formatSwitched);
 
     CompressionRunState Function(CompressionRequest) succeed(Set<Notice> notices) => (r) {
           final out = File('${tmp.path}/[PLACEHOLDER].jpg')..writeAsBytesSync(List.filled(48200, 1));
@@ -453,7 +457,8 @@ void main() {
         };
 
     /// Crop step for [png] with typed target values, then Continue; the render records each buffer.
-    Future<(ProviderContainer, List<PixelBuffer>)> onFailure(WidgetTester tester, _ScriptedCompression compression) async {
+    Future<(ProviderContainer, List<PixelBuffer>)> onFailure(WidgetTester tester, _ScriptedCompression compression,
+        {bool fit = false, List<RenderRequest>? renders, void Function(ProviderContainer)? beforeFit}) async {
       decoder.previews.add(await image(tester));
       final rendered = <PixelBuffer>[];
       final c = await pumpApp(tester, overrides: [
@@ -463,6 +468,7 @@ void main() {
         ),
         compressionControllerProvider.overrideWith(() => compression),
         cropRenderProvider.overrideWithValue((req, cancel) async {
+          renders?.add(req);
           final p = TestPixels(req.target.width, req.target.height, 3, Uint8List(req.target.width * req.target.height * 3),
               hasTransparency: false);
           rendered.add(p);
@@ -473,10 +479,101 @@ void main() {
       c.read(targetFormProvider.notifier).fill(typed);
       openCropStep(tester.element(find.byType(TargetScreen)), c.read(pickControllerProvider).current!, png);
       await tester.pumpAndSettle();
+      beforeFit?.call(c);
+      if (fit) {
+        c.read(cropControllerProvider.notifier).setMode(FitMode.fit); // 40x30 into 30x30: borders top and bottom
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
       await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
       return (c, rendered);
     }
+
+    // FEAT-015-T21 (FR-10, FR-11, AC-4.1 to AC-4.3): Try Fill after a Fit failure with borders.
+    const borders = {Notice.bordersAdded};
+    final tryFill = find.text('Try Fill');
+
+    testWidgets('AC-4.1, AC-4.2: Fit with borders and BELOW_MIN offers Try Fill; the tap restores the Fill crop, runs nothing',
+        (tester) async {
+      final renders = <RenderRequest>[];
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.belowMin, dir: Direction.tooSmall, notices: borders),
+        (r) => fail(r, out.Reason.belowMin, dir: Direction.tooSmall),
+      ]);
+      CropRect? moved;
+      final (c, _) = await onFailure(tester, compression, fit: true, renders: renders, beforeFit: (c) {
+        c.read(cropControllerProvider.notifier).drag(-3, 0); // an earlier Fill crop to restore
+        moved = c.read(cropControllerProvider)!.cropRect;
+      });
+      expect(renders.single.mode, FitMode.fit);
+      expect(tryFill, findsOneWidget);
+      expect(find.text('It may help. Fill crops the edges.'), findsOneWidget);
+
+      await tester.tap(tryFill);
+      await tester.pumpAndSettle();
+      expect(find.byType(CropScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsNothing);
+      final s = c.read(cropControllerProvider)!;
+      expect(s.mode, FitMode.fill);
+      expect(s.cropRect, moved, reason: 'AC-4.2: the earlier Fill crop is restored');
+      expect(compression.requests, hasLength(1), reason: 'no compression until Continue');
+      expect(c.read(suggestionControllerProvider).tried, contains((format: OutputFormat.png, fit: true)));
+      expect(c.read(suggestionControllerProvider).switches, 1);
+
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+      expect(compression.requests, hasLength(2));
+      expect(renders.last.mode, FitMode.fill);
+      expect(tryFill, findsNothing, reason: 'FR-11: never Fill to Fit');
+    });
+
+    for (final (name, fit, reason, notices) in [
+      ('Fill and BELOW_MIN', false, out.Reason.belowMin, const <Notice>{}),
+      ('Fit without borders and BELOW_MIN', true, out.Reason.belowMin, const <Notice>{}),
+      ('Fit with borders and ABOVE_MAX', true, out.Reason.aboveMax, borders),
+      ('Fit with borders and PNG_ABOVE_MAX', true, out.Reason.pngAboveMax, borders),
+      ('Fit with borders and TOO_DEGRADED', true, out.Reason.tooDegraded, borders),
+    ]) {
+      testWidgets('AC-4.3: no Try Fill for $name', (tester) async {
+        final small = reason == out.Reason.belowMin;
+        await onFailure(
+            tester,
+            _ScriptedCompression([
+              (r) => fail(r, reason, dir: small ? Direction.tooSmall : Direction.tooBig, notices: notices),
+            ]),
+            fit: fit);
+        expect(find.byType(FailureSuggestions), findsOneWidget);
+        expect(tryFill, findsNothing);
+      });
+    }
+
+    testWidgets('PNG, then JPEG, then Fill: the chain stops at 2 switches', (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngBelowMin, dir: Direction.tooSmall, notices: borders),
+        (r) => fail(r, out.Reason.belowMin, dir: Direction.tooSmall, notices: borders),
+        (r) => fail(r, out.Reason.pngBelowMin, dir: Direction.tooSmall),
+      ]);
+      final (c, _) = await onFailure(tester, compression, fit: true);
+      expect(find.text('Make a JPEG instead'), findsOneWidget);
+      expect(tryFill, findsOneWidget);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+      expect(compression.requests.last.format, OutputFormat.jpeg);
+      expect(tryFill, findsOneWidget, reason: 'the JPEG run in Fit failed too small with borders');
+      await tester.tap(tryFill);
+      await tester.pumpAndSettle();
+      expect(c.read(suggestionControllerProvider).switches, 2);
+      expect(c.read(suggestionControllerProvider).tried,
+          containsAll([(format: OutputFormat.png, fit: true), (format: OutputFormat.jpeg, fit: true)]));
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+      expect(compression.requests, hasLength(3));
+      expect(find.text('Make a JPEG instead'), findsNothing, reason: 'at most two switches');
+      expect(find.textContaining("We've tried the options"), findsOneWidget);
+    });
 
     testWidgets(
         'PNG too big: JPEG switch re-renders, runs a JPEG once, shows the format-change notice; rows compare to JPEG (AC-2.2, AC-2.4)',

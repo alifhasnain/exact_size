@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T21: Fill suggestion wiring: Try Fill after a Fit failure with borders
 - FEAT-008-T20: G-final: key-state screenshots accepted, booth dialog, P4 CI green (driver race fixed)
 - FEAT-008-T19: 24 MP Fit memory row, offline Fit row, dependency diff, toggle timing
 - FEAT-008-T18: Preset background line on the crop step in Fit; gate G4 and push P3 (CI green)

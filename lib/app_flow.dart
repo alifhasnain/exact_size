@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'features/compression/data/compression_runner.dart' show CancelSignal;
 import 'features/compression/data/native_pixel_buffer.dart';
 import 'features/compression/domain/compression_result.dart' show CompressionFailure, OutputFormat, Reason;
+import 'features/compression/domain/pixel_buffer.dart' show FitMode;
 import 'features/compression/presentation/compression_providers.dart';
 import 'features/compression/presentation/suggestion_controller.dart';
 import 'features/crop/data/crop_renderer.dart';
@@ -134,7 +135,8 @@ class _CropStepState extends ConsumerState<_CropStep> {
     // A second tap in the same frame finds the switched run already going (AC-7.5).
     if (failed is! CompressionDone || failed.result is! CompressionFailure) return;
     if (session == null || !tried.beginSwitch()) return;
-    tried.markTried(widget.spec.format, fit: false);
+    final fit = session.mode == FitMode.fit;
+    tried.markTried(widget.spec.format, fit: fit);
     final cancel = CancelSignal();
     final r = await ref.read(cropRenderProvider)(session.renderRequest(widget.image.handle), cancel);
     cancel.dispose();
@@ -155,10 +157,25 @@ class _CropStepState extends ConsumerState<_CropStep> {
       // A finished JPEG run counts as tried (FR-15); a cancelled one does not (AC-2.5).
       if (ref.read(compressionControllerProvider) case CompressionDone(:final result, formatSwitched: true)
           when !(result is CompressionFailure && result.reason == Reason.cancelled)) {
-        tried.markTried(OutputFormat.jpeg, fit: false);
+        tried.markTried(OutputFormat.jpeg, fit: fit);
       }
       return;
     }
+    tried.endSwitch();
+  }
+
+  /// FEAT-015 FR-10, AC-4.2: back to the crop step with Fill selected and the
+  /// Fill crop restored; nothing runs until Continue, and FEAT-008's
+  /// confirmations still apply there. Counts as one switch (at most two).
+  void _tryFill() {
+    final failed = ref.read(compressionControllerProvider);
+    final tried = ref.read(suggestionControllerProvider.notifier);
+    if (failed is! CompressionDone || failed.result is! CompressionFailure) return;
+    if (!tried.beginSwitch()) return; // a second tap in the same frame does nothing
+    tried.markTried(failed.formatSwitched ? OutputFormat.jpeg : widget.spec.format, fit: true);
+    final crop = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == crop);
+    ref.read(cropControllerProvider.notifier).setMode(FitMode.fill);
     tried.endSwitch();
   }
 
@@ -182,6 +199,8 @@ class _CropStepState extends ConsumerState<_CropStep> {
                       onStartOver: () => _chooseAnother(context, ref),
                       onEditTarget: _editTarget,
                       onSwitchToJpeg: _switchToJpeg,
+                      onTryFill: _tryFill,
+                      fit: ref.read(cropControllerProvider)?.mode == FitMode.fit,
                     )));
           },
           onChooseAnother: () => _chooseAnother(context, ref),

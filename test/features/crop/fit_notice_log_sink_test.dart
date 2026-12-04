@@ -123,11 +123,13 @@ void main() {
     expect((same as CompressionSuccess).notices, isNot(contains(Notice.bordersAdded)));
   });
 
-  test('a failed Fit run carries no bordersAdded (success only, FEAT-008-T13)', () async {
+  test('a failed Fit run carries bordersAdded for the Fill suggestion; the log never shows it (FEAT-015-T21)', () async {
     final r = await service.compress(
         CompressionRequest(pixels: fitBuffer(4000, 3000, const Target(1200, 1200)), maxKb: 1, format: OutputFormat.png));
     expect(r, isA<CompressionFailure>());
-    expect((r as CompressionFailure).notices, isNot(contains(Notice.bordersAdded)));
+    expect((r as CompressionFailure).notices, contains(Notice.bordersAdded));
+    expect(wrapper, isNotEmpty, reason: 'the failure was logged');
+    expect(leaks(wrapper), isEmpty);
   });
 
   test('AC-8.3: the Fit export name has no mode', () {

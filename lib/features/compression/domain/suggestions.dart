@@ -72,7 +72,7 @@ final class SuggestionInput {
   /// The run used FEAT-008 Fit.
   final bool fit;
 
-  /// Fit added borders. Hard-wired false until FEAT-008 ships (T21).
+  /// Fit added borders (the failure carries `Notice.bordersAdded`; T21).
   final bool fitWithBorders;
   final JpegProbe probe;
   final bool probeFlattened;
