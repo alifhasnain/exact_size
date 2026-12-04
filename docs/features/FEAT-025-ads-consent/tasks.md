@@ -121,7 +121,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `pubspec.yaml`: `google_mobile_ads` and `url_launcher` exact pins (V1, V14). One `// FEAT-025 ads` block in `build.gradle.kts`: `manifestPlaceholders["adsAppId"]` per build type (debug and profile: the sample app ID; release: the Gradle property `exactsize.adsAppId` from git-ignored `local.properties`, never committed). `AndroidManifest.xml`: the app-ID `meta-data` with `${adsAppId}`, the V3 start-up overrides (vendor flag or named removal under F3), the OQ-T3 removals. `reviewed_packages.txt` and `reviewed_dependencies.txt`: new entries with `network / data / permissions` notes, bootstrapped from the test and task output (V13); the "network: none" header line reworded (F5). `GeneratedPluginRegistrant.java` exemption with a reason only if V13 found a hit. No Dart file imports the SDK yet.
 - **Done when:** `flutter test` is green (reviewed packages, scan); a local release build passes both FEAT-016 gates and writes both markers; `aapt2 dump permissions` on the release APK equals the set approved at D1; the merged manifest shows each V3 override; a debug build on the local emulator starts and the pick screen works with no crash (SDK not initialised).
 
-### - [ ] FEAT-025-T08 — `AdsPlatform` seam, fake, outcome log and DI defaults
+### - [x] FEAT-025-T08 — `AdsPlatform` seam, fake, outcome log and DI defaults
 - **Implements:** FR-26, FR-29 (never-throws contract), FR-30, NFR-11 · **ADRs:** ADR-008, ADR-001
 - **Depends on:** T02, T03 (D1)
 - **Size:** 0.25 d

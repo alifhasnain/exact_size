@@ -10,6 +10,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:exact_size/features/ads/data/ads_module.dart' as _i758;
+import 'package:exact_size/features/ads/domain/ad_free.dart' as _i862;
 import 'package:exact_size/features/compression/data/compression_module.dart'
     as _i1067;
 import 'package:exact_size/features/compression/data/compression_service.dart'
@@ -39,12 +41,16 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final compressionModule = _$CompressionModule();
+    final adsModule = _$AdsModule();
     final exportModule = _$ExportModule();
     final pickModule = _$PickModule();
     final previewModule = _$PreviewModule();
     await gh.singletonAsync<_i630.TempFiles>(
       () => compressionModule.tempFiles,
       preResolve: true,
+    );
+    gh.lazySingleton<_i862.AdFreeEntitlement>(
+      () => adsModule.adFreeEntitlement,
     );
     gh.lazySingleton<_i527.ExportBridge>(() => exportModule.exportBridge);
     gh.lazySingleton<_i396.ExportOutcomeLog>(
@@ -77,6 +83,8 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$CompressionModule extends _i1067.CompressionModule {}
+
+class _$AdsModule extends _i758.AdsModule {}
 
 class _$ExportModule extends _i750.ExportModule {}
 
