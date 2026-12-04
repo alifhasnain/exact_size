@@ -52,7 +52,7 @@ android {
     val localProps = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
-    val releaseAdsAppId = (findProperty("exactsize.adsAppId") as String?) ?: localProps.getProperty("exactsize.adsAppId")
+    val releaseAdsAppId = ((findProperty("exactsize.adsAppId") as String?) ?: localProps.getProperty("exactsize.adsAppId"))?.trim()
     buildTypes.configureEach { manifestPlaceholders["adsAppId"] = sampleAdsAppId }
     buildTypes.getByName("release") { manifestPlaceholders["adsAppId"] = releaseAdsAppId ?: sampleAdsAppId }
 }

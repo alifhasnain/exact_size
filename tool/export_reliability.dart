@@ -15,6 +15,9 @@ import 'dart:io';
 import 'dart:math';
 
 const _pkg = 'com.trinomiallabs.exactsize';
+
+/// Activity classes keep the original Kotlin package (namespace), not the application ID.
+const _classes = 'com.exactsize.exact_size';
 late List<String> _dev;
 
 Future<String> adb(String command) async => '${(await Process.run('adb', [..._dev, 'shell', command])).stdout}'.trim();
@@ -35,7 +38,7 @@ Future<List<Map<String, dynamic>>> waitFor(String name, int count, {int seconds 
   throw StateError('timed out waiting for $name #$count');
 }
 
-Future<void> launch() async => adb('am start -n $_pkg/.MainActivity');
+Future<void> launch() async => adb('am start -n $_pkg/$_classes.MainActivity');
 
 Future<void> stop() async => adb('am force-stop $_pkg');
 

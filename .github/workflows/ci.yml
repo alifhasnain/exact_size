@@ -54,11 +54,9 @@ jobs:
       # ship in the APK); checkAdIds fails the build when they are missing or Google's samples.
       - name: Release APK for arm, arm64, x64
         env:
-          ADS_APP_ID: ${{ vars.ADS_APP_ID }}
+          ORG_GRADLE_PROJECT_exactsize.adsAppId: ${{ vars.ADS_APP_ID }} # Gradle project property
           ADS_BANNER_ID: ${{ vars.ADS_BANNER_ID }}
-        run: |
-          echo "exactsize.adsAppId=$ADS_APP_ID" >> android/local.properties
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --dart-define=EXACTSIZE_ADS_BANNER_ID="$ADS_BANNER_ID"
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --dart-define=EXACTSIZE_ADS_BANNER_ID="$ADS_BANNER_ID"
       - name: Privacy gates ran (FEAT-016 FR-11)
         run: test -f build/app/outputs/privacy/checkMergedManifest.ok && test -f build/app/outputs/privacy/checkReviewedDependencies.ok
       - name: 16 KB page alignment (main app, 3 ABIs)
@@ -86,6 +84,9 @@ jobs:
           restore-keys: hooks-shaking-
       - run: flutter pub get
       - name: Native tree shaking (record_use)
+        env: # FEAT-025 FR-37: release builds need the real ad IDs
+          ORG_GRADLE_PROJECT_exactsize.adsAppId: ${{ vars.ADS_APP_ID }}
+          ADS_BANNER_ID: ${{ vars.ADS_BANNER_ID }}
         run: bash tool/check_tree_shaking.sh
       - name: 16 KB page alignment (probe app with libes_codec.so, 3 ABIs)
         run: bash tool/check_16kb_alignment.sh build/probe-release.apk

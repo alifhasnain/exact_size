@@ -22,6 +22,9 @@ import 'package:integration_test/common.dart';
 ///   --target integration_test/export_bridge_test.dart --dart-define=EXPORT_DRIVER=true -d [id]
 /// ```
 const _package = 'com.trinomiallabs.exactsize';
+
+/// Activity classes keep the original Kotlin package (namespace), not the application ID.
+const _classes = 'com.exactsize.exact_size';
 const _part = '/sdcard/Pictures/ExactSize/.exactsize-1x1-drvprt.jpg.part';
 final _dev = [
   if (Platform.environment['DEVICE'] case final d?) ...['-s', d],
@@ -68,7 +71,7 @@ Future<String> handle(String request) async {
   }
   if (request.startsWith('ownshare:')) {
     final uri = 'content://$_package.share/share/${request.substring(9)}';
-    await adb('am start -n $_package/.ShareTargetActivity -a android.intent.action.SEND -t "image/*" --eu android.intent.extra.STREAM $uri');
+    await adb('am start -n $_package/$_classes.ShareTargetActivity -a android.intent.action.SEND -t "image/*" --eu android.intent.extra.STREAM $uri');
     return 'done';
   }
   if (request == 'plant') {

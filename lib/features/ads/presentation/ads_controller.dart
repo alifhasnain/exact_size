@@ -91,9 +91,9 @@ class AdsController extends Notifier<AdsStatus> {
   Future<void> start() async {
     if (_started) return;
     _started = true;
-    final entitlement = ref.read(adFreeEntitlementProvider);
     AdFreeState current;
     try {
+      final entitlement = ref.read(adFreeEntitlementProvider);
       current = entitlement.current;
       _sub = entitlement.changes.listen(_onEntitlement, onError: (Object _) => _onEntitlement(AdFreeState.unknown));
     } on Object {

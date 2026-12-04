@@ -12,13 +12,13 @@ apk=build/app/outputs/flutter-apk/app-release.apk
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-flutter build apk --release --target-platform android-arm64
+flutter build apk --release --target-platform android-arm64 ${ADS_BANNER_ID:+--dart-define=EXACTSIZE_ADS_BANNER_ID=$ADS_BANNER_ID}
 if ! unzip -l "$apk" | grep -q 'libes_codec.so'; then
   echo "FAIL: main app does not bundle libes_codec.so although the flow calls es_codec"; exit 1
 fi
 echo "OK: main app release APK bundles libes_codec.so"
 
-flutter build apk --release --target-platform android-arm,android-arm64,android-x64 \
+flutter build apk --release --target-platform android-arm,android-arm64,android-x64 ${ADS_BANNER_ID:+--dart-define=EXACTSIZE_ADS_BANNER_ID=$ADS_BANNER_ID} \
   -t integration_test/interop_probe_app.dart
 cp "$apk" build/probe-release.apk
 unzip -q -o "$apk" 'lib/arm64-v8a/libes_codec.so' -d "$tmp"

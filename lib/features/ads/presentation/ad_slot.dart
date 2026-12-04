@@ -31,7 +31,6 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
   bool _visitActive = false;
   bool _requestedThisVisit = false;
   int _token = 0; // a load that finishes after its visit ended is dropped
-  double _width = 0;
   late final AdsController _ctl = ref.read(adsControllerProvider.notifier);
 
   bool get _effective => widget.active && _resumed && _routeCurrent;
@@ -42,6 +41,10 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     final state = WidgetsBinding.instance.lifecycleState;
     _resumed = state == null || state == AppLifecycleState.resumed;
+    // FR-29: ads start only after the pick screen's first frame; nothing awaits them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ctl.start();
+    });
   }
 
   @override
@@ -91,14 +94,21 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
   }
 
   Future<void> _maybeLoad() async {
-    if (!mounted || !_visitActive || _requestedThisVisit || _banner != null || _width <= 0) return;
+    if (!mounted || !_visitActive || _requestedThisVisit || _banner != null) return;
+    // No LayoutBuilder (the pick column measures intrinsic height): the collapsed slot still gets
+    // the column's full width when stretched; otherwise fall back to the screen width.
+    final measured = context.size?.width ?? 0;
+    final width = measured > 0 ? measured : MediaQuery.sizeOf(context).width;
     final ctl = ref.read(adsControllerProvider.notifier);
     if (!ctl.mayRequest(widget.placement, placementActive: true)) return;
     _requestedThisVisit = true; // FR-18: one request per visit
     ctl.markRequested(widget.placement);
     final token = ++_token;
-    final banner = await ref.read(adsPlatformProvider).loadBanner(_width.floor());
-    if (!mounted || token != _token || !_visitActive || !ctl.mayRequest(widget.placement, placementActive: true, ignoreCoolDown: true)) {
+    final banner = await ref.read(adsPlatformProvider).loadBanner(width.floor());
+    if (!mounted ||
+        token != _token ||
+        !_visitActive ||
+        !ctl.mayRequest(widget.placement, placementActive: true, ignoreCoolDown: true)) {
       banner?.dispose(); // FR-20: a late load is attached nowhere
       return;
     }
@@ -125,26 +135,25 @@ class _AdSlotState extends ConsumerState<AdSlot> with WidgetsBindingObserver {
         WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoad());
       }
     });
-    return LayoutBuilder(builder: (context, box) {
-      _width = box.maxWidth.isFinite ? box.maxWidth : MediaQuery.sizeOf(context).width;
-      final banner = _banner;
-      // The window inset, not MediaQuery: a Scaffold body never sees the keyboard inset (AC-2.3).
-      if (banner == null || View.of(context).viewInsets.bottom > 0) return const SizedBox.shrink();
-      final outline = Theme.of(context).colorScheme.outline.withValues(alpha: 0.24);
-      return Semantics(
-        container: true,
-        label: AppLocalizations.of(context).adsSlotLabel,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-            Divider(height: 1, thickness: 1, color: outline),
-            const SizedBox(height: 8),
-            Center(child: SizedBox.fromSize(size: banner.size, child: banner.view)),
-          ],
-        ),
-      );
-    });
+    final banner = _banner;
+    // The window inset, not MediaQuery: a Scaffold body never sees the keyboard inset (AC-2.3).
+    if (banner == null || View.of(context).viewInsets.bottom > 0) return const SizedBox.shrink();
+    final outline = Theme.of(context).colorScheme.outline.withValues(alpha: 0.24);
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).adsSlotLabel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 16),
+          Divider(height: 1, thickness: 1, color: outline),
+          const SizedBox(height: 8),
+          Center(
+            child: SizedBox.fromSize(size: banner.size, child: banner.view),
+          ),
+        ],
+      ),
+    );
   }
 }

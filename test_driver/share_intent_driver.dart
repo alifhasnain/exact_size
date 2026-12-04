@@ -22,6 +22,9 @@ import '../tool/metadata/check_output.dart';
 ///   --target integration_test/pick_share_test.dart -d [id]
 /// ```
 const _package = 'com.trinomiallabs.exactsize';
+
+/// Activity classes keep the original Kotlin package (namespace), not the application ID.
+const _classes = 'com.exactsize.exact_size';
 const _image = '/sdcard/Download/es_share_t25.png';
 const _metaImage = '/sdcard/Download/es_share_meta.jpg'; // FEAT-018-T07 seeded source
 final _dev = [
@@ -34,7 +37,7 @@ Future<String> adb(String command) async {
 }
 
 Future<void> share(String kind, String mediaUri, [String? metaUri]) {
-  final base = 'am start -n $_package/.ShareTargetActivity -a android.intent.action.SEND -t "image/*"';
+  final base = 'am start -n $_package/$_classes.ShareTargetActivity -a android.intent.action.SEND -t "image/*"';
   return adb(switch (kind) {
     'content' => '$base -d $mediaUri --eu android.intent.extra.STREAM $mediaUri --grant-read-uri-permission',
     'nogrant' => '$base --eu android.intent.extra.STREAM $mediaUri',
@@ -102,7 +105,7 @@ Future<void> main() async {
   // AC-8.3: only single-image send is registered. The SEND query proves the command works here.
   final send = await adb('cmd package query-activities -a android.intent.action.SEND -t "image/*"');
   final multiple = await adb('cmd package query-activities -a android.intent.action.SEND_MULTIPLE -t "image/*"');
-  if (!send.contains('$_package.ShareTargetActivity')) {
+  if (!send.contains('$_classes.ShareTargetActivity')) {
     failures.add('AC-8.3: SEND image/* does not list ShareTargetActivity');
   }
   if (multiple.contains(_package)) failures.add('AC-8.3: SEND_MULTIPLE image/* lists the app');
@@ -111,7 +114,7 @@ Future<void> main() async {
   await share('content', uri);
   await Future<void>.delayed(const Duration(seconds: 3));
   final activities = await adb('dumpsys activity activities');
-  final instances = activities.split('\n').where((l) => l.contains('Hist') && l.contains('$_package/.MainActivity')).length;
+  final instances = activities.split('\n').where((l) => l.contains('Hist') && l.contains('$_package/$_classes.MainActivity')).length;
   if (instances != 1) failures.add('warm share: $instances MainActivity records, expected 1');
 
   // Cold start (AC-8.1): app stopped, share starts it; the result waiting at start-up is accepted once.
@@ -129,7 +132,7 @@ Future<void> main() async {
   final top = (await adb('dumpsys activity activities'))
       .split('\n')
       .firstWhere((l) => l.contains('topResumedActivity') || l.contains('mResumedActivity'), orElse: () => ''); // API 28 prints mResumedActivity
-  if (!top.contains('$_package/.MainActivity')) failures.add('cold share: MainActivity is not on top');
+  if (!top.contains('$_package/$_classes.MainActivity')) failures.add('cold share: MainActivity is not on top');
 
   await adb('am force-stop $_package');
   await adb("run-as $_package rm -f files/share_request"); // the cold-started test may have asked again

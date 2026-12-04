@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ads/domain/ad_placement.dart';
+import '../../ads/presentation/ad_slot.dart';
 import '../../crop/presentation/crop_controller.dart';
 import '../../privacy/presentation/privacy_screen.dart';
 import '../domain/pick_types.dart';
@@ -27,8 +29,11 @@ class PickScreen extends ConsumerWidget {
       onPicked(context, next);
     });
     final controller = ref.read(pickControllerProvider.notifier);
+    final state = ref.watch(pickControllerProvider);
     return PickView(
-      state: ref.watch(pickControllerProvider),
+      state: state,
+      // FEAT-025: the only ad placement; idle means no pick is opening (FR-14, FR-20).
+      adSlot: AdSlot(placement: AdPlacement.pick, active: state.phase == PickPhase.idle),
       onLaunch: controller.launch,
       onCancel: controller.cancelOpening,
       // FEAT-016 FR-2: a photo shared in while it is open goes through popUntil above.

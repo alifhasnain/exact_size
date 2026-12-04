@@ -18,6 +18,7 @@ class PickView extends StatefulWidget {
     required this.onCancel,
     this.showFiles = true,
     this.onPrivacy,
+    this.adSlot,
   });
 
   final PickState state;
@@ -29,6 +30,9 @@ class PickView extends StatefulWidget {
 
   /// Opens the privacy explainer (FEAT-016 FR-2). No entry control when null.
   final VoidCallback? onPrivacy;
+
+  /// FEAT-025: the ad slot, placed in the bottom free space only (layout L-B, design.md section 1).
+  final Widget? adSlot;
 
   @override
   State<PickView> createState() => _PickViewState();
@@ -83,8 +87,9 @@ class _PickViewState extends State<PickView> {
                           child: BoothSpecCell(l.appTitle),
                         ),
                       ),
-                      const Spacer(),
-                      const SizedBox(height: 32),
+                      // FEAT-025 L-B: controls are anchored from the top; this gap depends on the
+                      // viewport only, so nothing moves when the ad slot below gains height.
+                      SizedBox(height: (box.maxHeight * 0.10).clamp(24, 72)),
                       _Cabin(
                         child: opening
                             ? _Opening(label: l.pickOpening, onCancel: widget.onCancel)
@@ -96,8 +101,7 @@ class _PickViewState extends State<PickView> {
                                 focus: _focus,
                               ),
                       ),
-                      const Spacer(),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
                       _Plaque(text: l.pickPrivacyNote, style: text.bodyMedium),
                       if (widget.onPrivacy case final onPrivacy?)
                         _PrivacyEntry(
@@ -106,6 +110,8 @@ class _PickViewState extends State<PickView> {
                           // Disabled while a pick is opening, like the keys.
                           onPressed: state.phase == PickPhase.opening ? null : onPrivacy,
                         ),
+                      const Spacer(), // the only flexible space (L-B)
+                      ?widget.adSlot,
                     ],
                   ),
                 ),
