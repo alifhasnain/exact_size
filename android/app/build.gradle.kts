@@ -92,21 +92,31 @@ abstract class CheckMergedManifest : DefaultTask() {
         val id = applicationId.get()
         val problems = mutableListOf<String>()
 
-        // FEAT-016 FR-8: the reviewed set of permissions (T01 H3: release APK, 2026-11-26).
-        val reviewed = setOf("android.permission.WRITE_EXTERNAL_STORAGE", "$id.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
-        val network = mapOf(
-            "android.permission.INTERNET" to "lets the app use the network",
-            "android.permission.ACCESS_NETWORK_STATE" to "reads the network state",
-            "android.permission.ACCESS_WIFI_STATE" to "reads the Wi-Fi state",
-            "com.google.android.gms.permission.AD_ID" to "reads the advertising ID",
+        // FEAT-016 FR-8: the reviewed set of permissions (T01 H3: release APK, 2026-11-26), each with a note.
+        // FEAT-016 2.0 F1 (FEAT-025-T04): the ads build adds the ad SDK's permissions found in
+        // FEAT-025-T01 V2 and accepted at G0; Topics and Attribution are removed by name (F3, T07).
+        val reviewed = mapOf(
+            "android.permission.WRITE_EXTERNAL_STORAGE" to "FEAT-007: Save on Android 9 only (maxSdkVersion 28)",
+            "$id.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" to "AndroidX core: protects the app's own non-exported receivers",
+            "android.permission.INTERNET" to "FEAT-025: ad SDK and consent platform only; ExactSize code makes no network call",
+            "android.permission.ACCESS_NETWORK_STATE" to "FEAT-025: ad SDK checks connectivity before loading an ad",
+            "com.google.android.gms.permission.AD_ID" to "FEAT-025: ad SDK reads the advertising ID (declared in Data safety)",
+            "android.permission.ACCESS_ADSERVICES_AD_ID" to "FEAT-025: ad SDK, Privacy Sandbox ad ID (declared in Data safety)",
+            "android.permission.WAKE_LOCK" to "FEAT-025: ad SDK measurement module and WorkManager",
+            "android.permission.FOREGROUND_SERVICE" to "FEAT-025: WorkManager (pulled in by the ad SDK)",
         )
+        val network = mapOf("android.permission.ACCESS_WIFI_STATE" to "reads the Wi-Fi state")
         val banned = setOf("android.permission.CAMERA", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_MEDIA_LOCATION",
-            "android.permission.MANAGE_EXTERNAL_STORAGE")
+            "android.permission.MANAGE_EXTERNAL_STORAGE",
+            // FEAT-016 2.0 F1: still refused in the ads build.
+            "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_BACKGROUND_LOCATION",
+            "android.permission.READ_PHONE_STATE", "android.permission.QUERY_ALL_PACKAGES",
+            "android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS", "android.permission.GET_ACCOUNTS")
         for (tag in listOf("uses-permission", "uses-permission-sdk-23")) {
             for (p in root.all(tag)) {
                 val name = p.a("name")
                 if (name in banned || name.startsWith("android.permission.READ_MEDIA_")) {
-                    problems += "Banned permission $name in the merged manifest (FEAT-001 FR-18, FEAT-007 FR-8). Find the dependency that adds it; do not strip it with tools:node=\"remove\"."
+                    problems += "Banned permission $name in the merged manifest (FEAT-001 FR-18, FEAT-007 FR-8, FEAT-016 FR-8). Find the dependency that adds it; do not strip it with tools:node=\"remove\". $followFr12"
                 } else if (name in network) {
                     problems += "Permission $name ($tag) ${network[name]}: ExactSize never uses the network (FEAT-016 FR-8). Find the dependency that adds it; do not strip it with tools:node=\"remove\". $followFr12"
                 } else if (name !in reviewed) {
@@ -178,9 +188,9 @@ abstract class CheckMergedManifest : DefaultTask() {
         fun ask(r: Element, tag: String, name: String) =
             r.appendChild(r.ownerDocument.createElement(tag).also { it.setAttributeNS(android, "android:name", name) })
         val namedIn = mapOf(
-            "INTERNET added" to "android.permission.INTERNET",
-            "ACCESS_NETWORK_STATE as uses-permission-sdk-23" to "android.permission.ACCESS_NETWORK_STATE",
-            "AD_ID added" to "com.google.android.gms.permission.AD_ID",
+            "ACCESS_FINE_LOCATION added" to "android.permission.ACCESS_FINE_LOCATION",
+            "READ_PHONE_STATE as uses-permission-sdk-23" to "android.permission.READ_PHONE_STATE",
+            "QUERY_ALL_PACKAGES added" to "android.permission.QUERY_ALL_PACKAGES",
             "unknown permission added" to "[PLACEHOLDER].permission.UNREVIEWED",
         )
         val mutations: List<Pair<String, (Element, Element, Element) -> Unit>> = listOf(
@@ -195,9 +205,9 @@ abstract class CheckMergedManifest : DefaultTask() {
             "second path in share_paths.xml" to { _, s, _ ->
                 s.appendChild(s.ownerDocument.createElement("files-path").also { it.setAttribute("name", "x"); it.setAttribute("path", "") })
             },
-            "INTERNET added" to { r, _, _ -> ask(r, "uses-permission", "android.permission.INTERNET") },
-            "ACCESS_NETWORK_STATE as uses-permission-sdk-23" to { r, _, _ -> ask(r, "uses-permission-sdk-23", "android.permission.ACCESS_NETWORK_STATE") },
-            "AD_ID added" to { r, _, _ -> ask(r, "uses-permission", "com.google.android.gms.permission.AD_ID") },
+            "ACCESS_FINE_LOCATION added" to { r, _, _ -> ask(r, "uses-permission", "android.permission.ACCESS_FINE_LOCATION") },
+            "READ_PHONE_STATE as uses-permission-sdk-23" to { r, _, _ -> ask(r, "uses-permission-sdk-23", "android.permission.READ_PHONE_STATE") },
+            "QUERY_ALL_PACKAGES added" to { r, _, _ -> ask(r, "uses-permission", "android.permission.QUERY_ALL_PACKAGES") },
             "unknown permission added" to { r, _, _ -> ask(r, "uses-permission", "[PLACEHOLDER].permission.UNREVIEWED") },
             "allowBackup removed" to { r, _, _ -> r.all("application").first().removeAttributeNS(android, "allowBackup") },
             "allowBackup true" to { r, _, _ -> r.all("application").first().setAttributeNS(android, "android:allowBackup", "true") },

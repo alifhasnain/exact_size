@@ -93,7 +93,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
   - Tell the Product Owner. Only `/approve` sets a status back to Approved.
 - **Done when:** the diffs touch only the listed requirements, version, status and Change log; both re-approvals (or rejections with a named consequence and a proposed tasks.md change) are in the Test record; E1 state or the OQ-T2 (b) decision is recorded; D1 recorded.
 
-### - [ ] FEAT-025-T04 — Manifest gate: permission allow-list widened (F1)
+### - [x] FEAT-025-T04 — Manifest gate: permission allow-list widened (F1)
 - **Implements:** FR-23, FR-6, NFR-7 · **ADRs:** ADR-008
 - **Depends on:** T03 (D1)
 - **Size:** 0.5 d
