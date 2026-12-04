@@ -40,6 +40,7 @@ class CropScreen extends ConsumerStatefulWidget {
     required this.onChooseAnother,
     this.render = _defaultRender,
     this.recentsBinding = const AndroidRecentsBinding(),
+    this.backgroundRule = false,
   });
 
   /// The original, re-opened read-only by the render (FR-7).
@@ -54,6 +55,9 @@ class CropScreen extends ConsumerStatefulWidget {
   final VoidCallback onChooseAnother;
   final CropRenderFn render;
   final RecentsBinding recentsBinding;
+
+  /// FEAT-008 FR-20: the applied form preset has a background rule.
+  final bool backgroundRule;
 
   /// Progress shows only for renders slower than this (FR-18).
   static const progressDelay = Duration(milliseconds: 500);
@@ -240,6 +244,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                       thin: CropFrameLayout.of(box.biggest, widget.target).thin,
                       onAction: controller.perform,
                       onMode: controller.setMode,
+                      backgroundRule: widget.backgroundRule,
                       onContinue: s == null || _busy ? null : () => _continue(s, m, l10n),
                     );
                     if (landscape) {
@@ -304,6 +309,7 @@ class _Panel extends StatelessWidget {
     required this.thin,
     required this.onAction,
     required this.onMode,
+    required this.backgroundRule,
     required this.onContinue,
   });
 
@@ -314,6 +320,7 @@ class _Panel extends StatelessWidget {
   final bool thin;
   final void Function(CropAction) onAction;
   final void Function(FitMode) onMode;
+  final bool backgroundRule;
   final VoidCallback? onContinue;
 
   @override
@@ -370,7 +377,8 @@ class _Panel extends StatelessWidget {
                   const Icon(Icons.rule, size: 20, color: Booth.text),
                   Expanded(
                     child: Text(
-                      l10n.fitFormRuleNote,
+                      // FR-20: the stronger line when the applied preset has a background rule.
+                      backgroundRule ? l10n.fitPresetBackgroundNote : l10n.fitFormRuleNote,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Booth.text),
                     ),
                   ),

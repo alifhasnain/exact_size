@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../target/presentation/target_form_controller.dart';
 import '../data/preset_asset_source.dart';
 import '../domain/preset_types.dart';
 
@@ -29,3 +30,11 @@ class AppliedPresetController extends Notifier<AppliedPreset?> {
 
   void clear() => state = null;
 }
+
+/// FEAT-008 FR-20: the applied preset (still matching the five values) has a background rule.
+/// False while the library loads, failed, or no preset applies.
+final presetBackgroundRuleProvider = Provider<bool>((ref) {
+  final forms = ref.watch(presetLibraryProvider).value?.forms ?? const <PresetForm>[];
+  final applied = appliedSpec(ref.watch(appliedPresetProvider), ref.watch(targetFormProvider).input, forms);
+  return applied?.$2.notCovered.contains(const BackgroundNote()) ?? false;
+});

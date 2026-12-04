@@ -17,6 +17,7 @@ import 'features/crop/presentation/crop_screen.dart';
 import 'features/export/presentation/result_screen.dart';
 import 'features/pick/domain/pick_types.dart';
 import 'features/pick/presentation/pick_controller.dart';
+import 'features/presets/presentation/preset_providers.dart';
 import 'features/target/domain/target_spec.dart';
 import 'features/target/presentation/target_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -42,8 +43,8 @@ void openTargetStep(BuildContext context, PickedImage image) {
 const _targetRoute = RouteSettings(name: 'target');
 
 /// Opens crop for [image] at [spec] (called by the target step's Continue).
-void openCropStep(BuildContext context, PickedImage image, TargetSpec spec) {
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _CropStep(image, spec)));
+void openCropStep(BuildContext context, PickedImage image, TargetSpec spec, {bool backgroundRule = false}) {
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _CropStep(image, spec, backgroundRule)));
 }
 
 /// Start-over from inside the flow: release once, then back to the pick screen.
@@ -72,7 +73,7 @@ class _TargetRoute extends ConsumerWidget {
         info: image.info,
         onContinue: (spec) {
           ref.read(suggestionControllerProvider.notifier).clear(); // a new spec starts a new chain (FEAT-015 FR-15)
-          openCropStep(context, image, spec);
+          openCropStep(context, image, spec, backgroundRule: ref.read(presetBackgroundRuleProvider));
         },
       ),
     );
@@ -82,9 +83,10 @@ class _TargetRoute extends ConsumerWidget {
 /// Decodes the preview (progress after 500 ms), then shows [CropScreen]. The
 /// preview belongs to this route and is disposed with it.
 class _CropStep extends ConsumerStatefulWidget {
-  const _CropStep(this.image, this.spec);
+  const _CropStep(this.image, this.spec, this.backgroundRule);
   final PickedImage image;
   final TargetSpec spec;
+  final bool backgroundRule;
 
   @override
   ConsumerState<_CropStep> createState() => _CropStepState();
@@ -169,6 +171,7 @@ class _CropStepState extends ConsumerState<_CropStep> {
           preview: image,
           info: widget.image.info,
           target: widget.spec.dimensions,
+          backgroundRule: widget.backgroundRule,
           render: ref.read(cropRenderProvider),
           onContinue: (pixels) {
             // The buffer moves to FEAT-004 with the request (ADR-003); the flow never frees it.

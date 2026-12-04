@@ -28,6 +28,7 @@ import 'package:exact_size/features/export/presentation/export_panel.dart';
 import 'package:exact_size/features/export/presentation/result_screen.dart';
 import 'package:exact_size/features/pick/presentation/pick_controller.dart';
 import 'package:exact_size/features/pick/presentation/pick_screen.dart';
+import 'package:exact_size/features/presets/presentation/preset_providers.dart';
 import 'package:exact_size/features/preview/domain/measured_output.dart';
 import 'package:exact_size/features/target/domain/target_spec.dart';
 import 'package:exact_size/features/target/domain/target_input.dart';
@@ -312,6 +313,22 @@ void main() {
       expect(c.read(cropControllerProvider)!.target.height, 20);
       expect(c.read(cropControllerProvider)!.crop, isNot(moved));
     });
+
+    for (final rule in [true, false]) {
+      testWidgets('FEAT-008-T18: the target step hands the preset background rule ($rule) to the crop step', (tester) async {
+        decoder.previews.add(await image(tester));
+        final c = await onTargetStep(tester, overrides: [presetBackgroundRuleProvider.overrideWithValue(rule)]);
+        expect(c.read(presetBackgroundRuleProvider), rule);
+        for (final (label, v) in [('Width', '40'), ('Height', '30'), ('Maximum size', '50')]) {
+          await tester.enterText(find.widgetWithText(TextField, label), v);
+        }
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<CropScreen>(find.byType(CropScreen)).backgroundRule, rule);
+      });
+    }
 
     testWidgets('Continue hands the same buffer to compression once with the spec; leaving the running result screen cancels (T11, FEAT-007-T19)',
         (tester) async {

@@ -37,7 +37,8 @@ class PresetRow extends ConsumerWidget {
     if (forms.isEmpty) return const SizedBox.shrink();
 
     final s = PresetStrings(l);
-    final (form, spec) = _applied(ref, forms);
+    final applied = appliedSpec(ref.watch(appliedPresetProvider), ref.watch(targetFormProvider).input, forms);
+    final (form, spec) = (applied?.$1, applied?.$2);
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -89,20 +90,6 @@ class PresetRow extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  /// The picked form and spec while the five values still equal it (FR-13), else (null, null).
-  (PresetForm?, PresetSpec?) _applied(WidgetRef ref, List<PresetForm> forms) {
-    final picked = ref.watch(appliedPresetProvider);
-    final input = ref.watch(targetFormProvider).input;
-    if (picked == null) return (null, null);
-    for (final f in forms) {
-      if (f.id != picked.formId) continue;
-      for (final spec in f.specs) {
-        if (spec.kind == picked.kind && spec.matches(input)) return (f, spec);
-      }
-    }
-    return (null, null);
   }
 
   Future<void> _choose(BuildContext context, WidgetRef ref, List<PresetForm> forms, PresetStrings s) async {

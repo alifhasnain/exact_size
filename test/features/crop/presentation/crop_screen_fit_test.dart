@@ -126,4 +126,31 @@ void main() {
       expect(find.text(ll.fitFormRuleNote), findsOneWidget);
     });
   }
+
+  group('FEAT-008-T18 (FR-20, AC-5.2): preset background line', () {
+    testWidgets('with the rule: the stronger line replaces the generic one in Fit with borders', (tester) async {
+      await pumpScreen(tester, portrait, landscape, backgroundRule: true);
+      expect(find.text(l.fitPresetBackgroundNote), findsNothing, reason: 'Fill');
+      await tapMode(tester, l.fitModeFit);
+      expect(find.text(l.fitPresetBackgroundNote), findsOneWidget);
+      expect(find.text(l.fitFormRuleNote), findsNothing);
+      await tapMode(tester, l.fitModeFill);
+      expect(find.text(l.fitPresetBackgroundNote), findsNothing);
+      expect(find.text(l.fitFormRuleNote), findsNothing);
+    });
+
+    testWidgets('without the rule: the generic line only', (tester) async {
+      await pumpScreen(tester, portrait, landscape);
+      await tapMode(tester, l.fitModeFit);
+      expect(find.text(l.fitFormRuleNote), findsOneWidget);
+      expect(find.text(l.fitPresetBackgroundNote), findsNothing);
+    });
+
+    testWidgets('with the rule but no borders: neither line', (tester) async {
+      await pumpScreen(tester, source(4000, 3000), landscape, backgroundRule: true);
+      await tapMode(tester, l.fitModeFit);
+      expect(find.text(l.fitPresetBackgroundNote), findsNothing);
+      expect(find.text(l.fitFormRuleNote), findsNothing);
+    });
+  });
 }

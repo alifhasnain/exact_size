@@ -156,3 +156,16 @@ final class AppliedPreset {
   @override
   String toString() => 'AppliedPreset(<redacted>)';
 }
+
+/// The picked form and spec while the five values still equal it (FEAT-011 FR-13), else null.
+/// Shared by the preset row and FEAT-008 FR-20 (the background line on the crop step).
+(PresetForm, PresetSpec)? appliedSpec(AppliedPreset? picked, TargetInput input, List<PresetForm> forms) {
+  if (picked == null) return null;
+  for (final f in forms) {
+    if (f.id != picked.formId) continue;
+    for (final spec in f.specs) {
+      if (spec.kind == picked.kind && spec.matches(input)) return (f, spec);
+    }
+  }
+  return null;
+}

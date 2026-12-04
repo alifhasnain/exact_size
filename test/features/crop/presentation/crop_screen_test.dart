@@ -69,7 +69,8 @@ Future<ProviderContainer> pumpScreen(WidgetTester tester, SourceInfo info, Targe
     CropRenderFn? render,
     RecentsBinding? recents,
     double textScale = 1,
-    bool pushed = false}) async {
+    bool pushed = false,
+    bool backgroundRule = false}) async {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -92,6 +93,7 @@ Future<ProviderContainer> pumpScreen(WidgetTester tester, SourceInfo info, Targe
             target: target,
             onContinue: onContinue ?? (_) {},
             onChooseAnother: onChooseAnother ?? () {},
+            backgroundRule: backgroundRule,
           ),
         );
         if (!pushed) return screen;
