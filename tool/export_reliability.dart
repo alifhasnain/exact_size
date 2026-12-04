@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-const _pkg = 'com.exactsize.exact_size';
+const _pkg = 'com.trinomiallabs.exactsize';
 late List<String> _dev;
 
 Future<String> adb(String command) async => '${(await Process.run('adb', [..._dev, 'shell', command])).stdout}'.trim();

@@ -32,7 +32,7 @@ import '../test_support/fake_system_picker.dart';
 /// new file afterwards except the accepted capture.
 ///   DEVICE=[id] flutter drive --driver test_driver/push_fixtures_driver.dart \
 ///     --target integration_test/target_flow.dart -d [id]
-const _authority = 'content://com.exactsize.exact_size.camera';
+const _authority = 'content://com.trinomiallabs.exactsize.camera';
 const _fixture = 'chart_diagonal.png'; // 400×300, synthetic
 
 void main() {

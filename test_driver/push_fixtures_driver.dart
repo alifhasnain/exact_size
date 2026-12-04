@@ -14,7 +14,7 @@ import '../tool/metadata/check_output.dart';
 ///   flutter drive --driver test_driver/push_fixtures_driver.dart \
 ///     --target integration_test/decode_matrix.dart -d [id]
 /// ```
-const _package = 'com.exactsize.exact_size';
+const _package = 'com.trinomiallabs.exactsize';
 const _tmp = '/data/local/tmp/exactsize_fixtures';
 
 Future<void> main() async {

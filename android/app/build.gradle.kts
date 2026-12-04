@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.exactsize.exact_size"
+        applicationId = "com.trinomiallabs.exactsize" // Product Owner 2026-12-05; namespace and Kotlin package unchanged
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 28 // ADR-001: Android 9 minimum (HEIC decode on all supported devices)

@@ -21,7 +21,7 @@ import 'package:integration_test/common.dart';
 /// DEVICE=[id] flutter drive --driver test_driver/export_driver.dart \
 ///   --target integration_test/export_bridge_test.dart --dart-define=EXPORT_DRIVER=true -d [id]
 /// ```
-const _package = 'com.exactsize.exact_size';
+const _package = 'com.trinomiallabs.exactsize';
 const _part = '/sdcard/Pictures/ExactSize/.exactsize-1x1-drvprt.jpg.part';
 final _dev = [
   if (Platform.environment['DEVICE'] case final d?) ...['-s', d],

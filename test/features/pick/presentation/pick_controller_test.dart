@@ -19,7 +19,7 @@ import '../../../../test_support/fake_system_picker.dart';
 const _info = SourceInfo(
     rawWidth: 40, rawHeight: 30, mime: 'image/jpeg', exifOrientation: 1, isAnimated: false, hasAlpha: false, decodePath: DecodePath.region);
 const _uri = 'content://media/external/images/media/[PLACEHOLDER]';
-const _camUri = 'content://com.exactsize.exact_size.camera/camera/[PLACEHOLDER]';
+const _camUri = 'content://com.trinomiallabs.exactsize.camera/camera/[PLACEHOLDER]';
 
 class _Probe extends SourceProbe {
   ProbeResult next = const ProbeOk(_info);

@@ -25,7 +25,7 @@ import '../tool/metadata/check_output.dart';
 /// crop render and compression, each to JPEG and PNG; every output passes the allow-list,
 /// the signature scan and the canary scan. Run through crop_data_matrix.dart. Prints row IDs
 /// and PASS / N/A only, never a value or a canary token.
-const _cameraAuthority = 'content://com.exactsize.exact_size.camera';
+const _cameraAuthority = 'content://com.trinomiallabs.exactsize.camera';
 const _target = Target(120, 80);
 
 void main() {

@@ -11,7 +11,7 @@ void main() {
 
   test('app cache output folder: write, then sweep', () async {
     final files = await TempFiles.appCache();
-    expect(files.dir.path, contains('com.exactsize.exact_size'), reason: 'app-private storage');
+    expect(files.dir.path, contains('com.trinomiallabs.exactsize'), reason: 'app-private storage');
     expect(files.dir.path, contains('cache'));
     final path = await files.write(Uint8List(100), OutputFormat.png);
     expect(path, startsWith(files.dir.path));
@@ -22,7 +22,7 @@ void main() {
   test('FEAT-001-T04: camera folder is app-private and separate', () async {
     final camera = await TempFiles.appCache(folder: 'camera');
     final out = await TempFiles.appCache();
-    expect(camera.dir.path, contains('com.exactsize.exact_size'));
+    expect(camera.dir.path, contains('com.trinomiallabs.exactsize'));
     expect(camera.dir.path, endsWith('camera'));
     final a = await camera.write(Uint8List(10), OutputFormat.jpeg), b = await camera.write(Uint8List(10), OutputFormat.jpeg);
     final o = await out.write(Uint8List(10), OutputFormat.png);

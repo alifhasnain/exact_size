@@ -22,7 +22,7 @@ import '../test_support/fake_system_picker.dart';
 ///   DEVICE=[id] LARGE_DIR=[dir, optional] flutter drive \
 ///     --driver test_driver/push_fixtures_driver.dart \
 ///     --target integration_test/pick_data_matrix.dart -d [id]
-const _authority = 'content://com.exactsize.exact_size.camera';
+const _authority = 'content://com.trinomiallabs.exactsize.camera';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

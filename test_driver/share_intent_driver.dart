@@ -21,7 +21,7 @@ import '../tool/metadata/check_output.dart';
 /// DEVICE=[id] flutter drive --driver test_driver/share_intent_driver.dart \
 ///   --target integration_test/pick_share_test.dart -d [id]
 /// ```
-const _package = 'com.exactsize.exact_size';
+const _package = 'com.trinomiallabs.exactsize';
 const _image = '/sdcard/Download/es_share_t25.png';
 const _metaImage = '/sdcard/Download/es_share_meta.jpg'; // FEAT-018-T07 seeded source
 final _dev = [
