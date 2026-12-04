@@ -2,7 +2,7 @@
 id: FEAT-008-DESIGN
 title: Fill vs fit modes (crop screen, result screen notices) — lean design (impeccable, gate G3)
 status: Proposed
-version: 0.1
+version: 0.2
 updated: 2026-12-04
 links: [FEAT-008, FEAT-008-TECH, FEAT-008-TASKS, FEAT-002, FEAT-006, FEAT-015-DESIGN, PRODUCT.md]
 ---
@@ -63,6 +63,12 @@ The existing `AlertDialog` is reused, so there is one dialog and one action pair
 `fitSmallConfirm` becomes a **statement without a question**. Each paragraph then reads well alone (small only: the action buttons ask), and together they end with the single "Continue anyway?" of the enlargement line. No string is concatenated: these are two `Text` paragraphs in a `Column`.
 
 Fill keeps today's dialog. Fit is never blocked.
+
+**Booth look (0.2, Product Owner 2026-12-04: the stock dialog read as too basic).** The dialog route sits outside the crop screen's booth theme, so it showed the default dark grey card with teal text buttons. `BoothDialog` (`lib/ui/booth.dart`) fixes this for every crop-step dialog, including the render-error dialog. Strings, order and behaviour are unchanged, and it stays an `AlertDialog`.
+- The card is the control-plate maroon with a hairline border.
+- Each paragraph is a row with the icon of its panel notice: `border_outer` for a small image, `warning_amber_rounded` for a strong enlargement, `error_outline` for an error.
+- The keys are stacked and full width, at least 48 dp, because the labels run long in every language. "Choose another photo" is the pale chrome key (the suggested choice) and "Continue anyway" is the outlined key.
+- No amber: the flash amber stays reserved for Continue.
 
 ## Result screen (FR-23, FR-24, OQ-T7)
 - **Notice order** (`noticeOrder` in `spec_check_view.dart`). It is a fixed list with the most consequential first:
@@ -157,3 +163,4 @@ No store text mentions borders in R1. If a later store listing does, it gets leg
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft (FEAT-008-T10, lean impeccable pass) |
 | 0.1 | 2026-12-04 | Accepted by the Product Owner (gate G3). T11 note: `{percent}` carries the % sign; no visible change |
+| 0.2 | 2026-12-04 | Booth look for the crop-step dialogs (`BoothDialog`), requested by the Product Owner at G-final; minor, no copy change |

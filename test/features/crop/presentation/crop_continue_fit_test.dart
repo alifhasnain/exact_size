@@ -5,6 +5,7 @@ import 'package:exact_size/features/crop/domain/fit_math.dart';
 import 'package:exact_size/features/crop/presentation/crop_controller.dart';
 import 'package:exact_size/features/crop/presentation/crop_messages.dart';
 import 'package:exact_size/l10n/app_localizations.dart';
+import 'package:exact_size/ui/booth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -147,5 +148,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(log, hasLength(1));
     expect(log.single.mode, FitMode.fill);
+  });
+
+  group('booth dialog (PO 2026-12-04, impeccable polish)', () {
+    testWidgets('plate card, reason icons, stacked 48 dp keys; guidelines pass', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpScreen(tester, source(2, 100), const Target(300, 300));
+      await fit(tester);
+      await tapContinue(tester);
+      final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+      expect(dialog.backgroundColor, Booth.plate);
+      expect(inDialog(find.byIcon(Icons.border_outer)), findsOneWidget);
+      expect(inDialog(find.byIcon(Icons.warning_amber_rounded)), findsOneWidget);
+      final other = tester.getRect(find.text(l.cropButtonChooseAnother)), go = tester.getRect(find.text(l.cropButtonContinueAnyway));
+      expect(other.top, lessThan(go.top), reason: 'stacked, Choose another first');
+      for (final b in [find.byType(FilledButton), find.byType(OutlinedButton)]) {
+        expect(tester.getSize(inDialog(b)).height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.widget<FilledButton>(inDialog(find.byType(FilledButton))).style?.backgroundColor?.resolve({}),
+          isNot(Booth.flash), reason: 'amber stays reserved for Continue');
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
+    for (final lang in ['ar', 'hi']) {
+      testWidgets('$lang at 360x640 and 200%: both reasons and both keys fit, no overflow', (tester) async {
+        final ll = lookupAppLocalizations(Locale(lang));
+        await pumpScreen(tester, source(2, 100), const Target(300, 300), locale: Locale(lang), textScale: 2);
+        tester.view.physicalSize = const Size(360, 640);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ll.fitModeFit));
+        await tester.pumpAndSettle();
+        final go = find.widgetWithText(FilledButton, ll.cropButtonContinue);
+        await tester.ensureVisible(go);
+        await tester.pumpAndSettle();
+        await tester.tap(go);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.text(ll.cropButtonContinueAnyway));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ll.cropButtonContinueAnyway));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      });
+    }
   });
 }

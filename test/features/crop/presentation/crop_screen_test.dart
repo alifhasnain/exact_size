@@ -326,7 +326,7 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
         await tester.pumpAndSettle();
         expect(find.text(m.reason(reason)), findsOneWidget, reason: reason.code);
-        final actions = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton));
+        final actions = find.descendant(of: find.byType(AlertDialog), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
         expect(actions, findsOneWidget, reason: reason.code);
         await tester.tap(actions);
         await tester.pumpAndSettle();

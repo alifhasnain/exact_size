@@ -102,24 +102,19 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     final fit = s.fit;
+    // Each reason keeps the icon of its notice on the panel.
     final reasons = [
-      if (fit != null && fit.small) m.fitSmall(fit),
-      if (s.upscaleLevel == UpscaleLevel.strong) m.confirmEnlarge(s.upscaleFactor),
+      if (fit != null && fit.small) (Icons.border_outer, m.fitSmall(fit)),
+      if (s.upscaleLevel == UpscaleLevel.strong) (Icons.warning_amber_rounded, m.confirmEnlarge(s.upscaleFactor)),
     ];
     if (reasons.isNotEmpty) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          scrollable: true,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [for (final r in reasons) Text(r)],
-          ),
+        builder: (context) => BoothDialog(
+          rows: reasons,
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cropButtonChooseAnother)),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.cropButtonContinueAnyway)),
+            BoothDialog.suggested(label: l10n.cropButtonChooseAnother, onPressed: () => Navigator.pop(context, false)),
+            BoothDialog.quiet(label: l10n.cropButtonContinueAnyway, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       );
@@ -159,12 +154,12 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     final fixTarget = reason == Reason.invalidTargetDimensions;
     final chooseAnother = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        content: Text(m.reason(reason, targetMessage: fixTarget ? checkTarget(widget.target) : null)),
+      builder: (context) => BoothDialog(
+        rows: [(Icons.error_outline, m.reason(reason, targetMessage: fixTarget ? checkTarget(widget.target) : null))],
         actions: [
-          TextButton(
+          BoothDialog.suggested(
+            label: fixTarget ? MaterialLocalizations.of(context).okButtonLabel : l10n.cropButtonChooseAnother,
             onPressed: () => Navigator.pop(context, !fixTarget),
-            child: Text(fixTarget ? MaterialLocalizations.of(context).okButtonLabel : l10n.cropButtonChooseAnother),
           ),
         ],
       ),

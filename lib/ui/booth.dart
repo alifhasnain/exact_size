@@ -96,3 +96,77 @@ class BoothNotice extends StatelessWidget {
     );
   }
 }
+
+/// A booth dialog: the control plate as the card, each reason an icon-plus-text
+/// row like the panel notices, and stacked full-width keys (labels run long in
+/// every language). The flash amber stays reserved for Continue.
+class BoothDialog extends StatelessWidget {
+  const BoothDialog({super.key, required this.rows, required this.actions});
+
+  /// Icon and text per paragraph, in order.
+  final List<(IconData, String)> rows;
+
+  /// Top to bottom; build them with [BoothDialog.suggested] and [BoothDialog.quiet].
+  final List<Widget> actions;
+
+  static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+
+  /// The pale chrome key: the suggested choice.
+  static Widget suggested({required String label, required VoidCallback onPressed}) => FilledButton(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      backgroundColor: Booth.key,
+      foregroundColor: Booth.onKey,
+      minimumSize: const Size.fromHeight(52),
+      shape: _shape,
+    ),
+    child: Text(label, textAlign: TextAlign.center),
+  );
+
+  /// The outlined key: the other choice, same size and reach.
+  static Widget quiet({required String label, required VoidCallback onPressed}) => OutlinedButton(
+    onPressed: onPressed,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: Booth.text,
+      side: BorderSide(color: Booth.text.withValues(alpha: 0.6), width: 1.5),
+      minimumSize: const Size.fromHeight(52),
+      shape: _shape,
+    ),
+    child: Text(label, textAlign: TextAlign.center),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Theme.of(context).textTheme.bodyLarge?.copyWith(color: Booth.text, height: 1.4);
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: Booth.plate,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Booth.text.withValues(alpha: 0.14)),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (icon, text) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Icon(icon, size: 24, color: Booth.text),
+                  Expanded(child: Text(text, style: body)),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: 12), a],
+        ],
+      ),
+    );
+  }
+}
