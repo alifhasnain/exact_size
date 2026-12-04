@@ -6,6 +6,7 @@ import 'package:exact_size/features/compression/data/compression_runner.dart';
 import 'package:exact_size/features/compression/domain/byte_window.dart';
 import 'package:exact_size/features/compression/domain/compression_request.dart';
 import 'package:exact_size/features/compression/domain/jpeg_plan.dart';
+import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/crop/data/crop_renderer.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
@@ -88,44 +89,60 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  /// One line per spec that failed and has no engineReview; empty means the library passes.
-  Future<List<String>> run(PresetLibrary library) async {
+  /// Render [spec]'s fixture in [mode] (Fit: the whole image) and compress it.
+  Future<String> outcomeOf(PresetSpec spec, FitMode mode) async {
+    final src = sources[spec.kind]!;
+    // A KB-only spec has no pixel size of its own; FR-20 runs it at one fixed test size.
+    final t = spec.kbOnly ? kbOnlyTestSize : Target(spec.width!, spec.height!);
+    final info = (await const SourceProbe().probe(src) as ProbeOk).info;
+    final (ow, oh) = CropMath.orientedSize(info, 0);
+    final r = await const CropRenderer().render(
+      RenderRequest(
+        src: src,
+        info: info,
+        cropRect: mode == FitMode.fit
+            ? CropRect(0, 0, ow, oh)
+            : CropMath.toCropRect(CropMath.initial(info, t), info, t),
+        quarterTurns: 0,
+        target: t,
+        mode: mode,
+      ),
+    );
+    final String outcome;
+    switch (r) {
+      case RenderErr(:final reason):
+        outcome = reason.code;
+      case RenderOk(:final pixels):
+        final size = (pixels.width, pixels.height);
+        final result = await const CompressionRunner().run(
+          CompressionRequest(pixels: pixels, minKb: spec.minKb, maxKb: spec.maxKb, format: spec.format),
+        );
+        final window = ByteWindow.fromKb(minKb: spec.minKb, maxKb: spec.maxKb);
+        outcome = switch (result) {
+          ReadyToWrite(:final bytes) when size == (t.width, t.height) && window.contains(bytes.length) => 'READY',
+          ReadyToWrite() => 'SIZE_OR_KB_MISMATCH',
+          PlanFailed(:final failure) => failure.reason.code,
+        };
+    }
+    return outcome;
+  }
+
+  /// One line per spec that failed in Fill or Fit (FEAT-008 FR-29, OQ-T2) and has no
+  /// engineReview; empty means the library passes. One engineReview covers both modes.
+  /// [plantFailureIn]: test hook, every spec fails in that mode only.
+  Future<List<String>> run(PresetLibrary library, {FitMode? plantFailureIn}) async {
     final problems = <String>[];
     for (final form in library.forms) {
       for (final spec in form.specs) {
         final at = '${form.id} ${spec.kind.name}';
-        final src = sources[spec.kind]!;
-        // A KB-only spec has no pixel size of its own; FR-20 runs it at one fixed test size.
-        final t = spec.kbOnly ? kbOnlyTestSize : Target(spec.width!, spec.height!);
-        final info = (await const SourceProbe().probe(src) as ProbeOk).info;
-        final r = await const CropRenderer().render(
-          RenderRequest(
-            src: src,
-            info: info,
-            cropRect: CropMath.toCropRect(CropMath.initial(info, t), info, t),
-            quarterTurns: 0,
-            target: t,
-          ),
-        );
-        final String outcome;
-        switch (r) {
-          case RenderErr(:final reason):
-            outcome = reason.code;
-          case RenderOk(:final pixels):
-            final size = (pixels.width, pixels.height);
-            final result = await const CompressionRunner().run(
-              CompressionRequest(pixels: pixels, minKb: spec.minKb, maxKb: spec.maxKb, format: spec.format),
-            );
-            final window = ByteWindow.fromKb(minKb: spec.minKb, maxKb: spec.maxKb);
-            outcome = switch (result) {
-              ReadyToWrite(:final bytes) when size == (t.width, t.height) && window.contains(bytes.length) => 'READY',
-              ReadyToWrite() => 'SIZE_OR_KB_MISMATCH',
-              PlanFailed(:final failure) => failure.reason.code,
-            };
+        final failed = <String>[];
+        for (final mode in FitMode.values) {
+          final outcome = mode == plantFailureIn ? 'PLANTED' : await outcomeOf(spec, mode);
+          // ignore: avoid_print
+          print('FR-20 $at ${mode.name} -> $outcome');
+          if (outcome != 'READY') failed.add('${mode.name} $outcome');
         }
-        // ignore: avoid_print
-        print('FR-20 $at -> $outcome');
-        if (outcome != 'READY' && (spec.engineReview?.trim() ?? '').isEmpty) problems.add('$at: $outcome');
+        if (failed.isNotEmpty && (spec.engineReview?.trim() ?? '').isEmpty) problems.add('$at: ${failed.join(', ')}');
       }
     }
     return problems;
@@ -170,6 +187,18 @@ void main() {
     final reported = await run(parseLibrary(planted(null)));
     expect(reported, hasLength(1));
     expect(reported.single, startsWith('test-unreachable photo: '));
+    expect(reported.single, contains('fill '));
+    expect(reported.single, contains('fit '));
     expect(await run(parseLibrary(planted('Synthetic test: a reason the Product Owner accepts.'))), isEmpty);
+  });
+
+  // FEAT-008-T09 (OQ-T2): a failure in Fit alone fails the run.
+  testWidgets('a planted Fit-only failure is reported for every spec', (_) async {
+    final library = parseLibrary(presetFixtureLibrary);
+    final reported = await run(library, plantFailureIn: FitMode.fit);
+    expect(reported, hasLength(library.forms.fold<int>(0, (n, f) => n + f.specs.length)));
+    for (final line in reported) {
+      expect(line, endsWith(': fit PLANTED'));
+    }
   });
 }

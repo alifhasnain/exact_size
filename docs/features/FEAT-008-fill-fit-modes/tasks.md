@@ -165,7 +165,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
 
   The output holds row IDs and PASS/FAIL only.
 
-### - [ ] FEAT-008-T09 — Dual-mode preset CI run (Fit failures fail CI) — gate G2, push P2
+### - [x] FEAT-008-T09 — Dual-mode preset CI run (Fit failures fail CI) — gate G2, push P2
 - **Implements:** FR-29, FR-27 (KB contract in both modes), AC-8.1, NFR-10 · **ADRs:** ADR-003
 - **Depends on:** T08
 - **Size:** S (0.15 d)
@@ -447,6 +447,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 | 2026-12-04 | T06 | `fit_pad_exactness_test.dart`: buffer borders exactly 255 and PNG round trip exact (pass). JPEG at q 40 and 100: smallest distance that holds is **15 px for 4:2:0, 7 px for 4:4:4** (16×16 and 8×8 JPEG blocks), above the PRD's 8 px. The test asserts the measured 15 (`test_support/fit_nfr3.dart`). **Gate G-N3 raised:** FEAT-008 PRD minor bump proposed to the Product Owner | host | PASS at D = 15; G-N3 open |
 | 2026-12-04 | T07 | `CropSession` gains `mode`, `savedFill`, mode-aware `cropRect`, `upscaleFactor`, `fit`; `CropController.setMode`, Fit rotation, no-op move/zoom/centre/reset/gestures, `ModeAnnouncement`, `BordersAnnouncement` (text arrives with T11 strings; nothing emits them on screen before T16). `crop_controller_fit_test.dart` 12 tests: AC-2.1, 2.3, 2.4, 3.1, 3.2, Fit rect, AC-6.2 3.0×, FR-17, 20 toggles, one announcement per change, redacted text, no persistence and no new spec field | host | PASS |
 | 2026-12-04 | T08 | `metadata_matrix.dart`: `output()` takes `mode` and `target`; 8 `fit:` rows (4 sources × JPEG, PNG at 120×160) and 4 `fit-orient:` rows (EXIF 6 and 8 at 240×80, side borders at x = 60, image upright). Every Fit row: `checkFile`, `signatureHits`, `canaryHits` clean, no PNG `bKGD`, `hasBorders`, two renders with equal SHA, borders ≥ 250 beyond the approved 15 px in JPEG and exactly 255 in PNG (FEAT-008 1.2 NFR-3). `crop_data_matrix` 50 tests pass, rows = 44, `FILL-SHA api36-android_arm64 PASS`, logcat scan 0 canary hits | Realme phone API 36 (synthetic fixtures, app uninstalled) | PASS |
+| 2026-12-04 | T09 | `preset_fixture_run.dart` runs every spec in Fill and Fit (Fit: whole image, `mode: fit`) and prints `FR-20 <form> <kind> <mode> -> <outcome>`; one `engineReview` covers both modes (OQ-T2). Phone: 64 READY lines, the one reviewed spec TOO_DEGRADED in both modes, no unreviewed failure; a planted Fit-only failure is reported for every fixture spec; the planted unreachable spec is reported once (both modes on one line). 4 tests pass, 41 s test time, 82 s with the build. Local analyze clean, host suite 1012 pass | Realme phone API 36 (app uninstalled) | PASS (G2 local) |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.
