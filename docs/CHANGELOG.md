@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T18: failure screen and notices translated into es, pt, hi, ar and id, two blind reviews per language (AI-reviewed only); P3 CI green
 - FEAT-015-T17: robustness: rotation, font scale and locale keep the failure screen state; double tap starts one switch; a finished JPEG run counts as tried; operator handover starts clean
 - FEAT-015-T16: switch and edit flow: JPEG switch re-renders the crop and runs once, Edit target returns to the typed target step, tried list cleared on new chains; result screen uses the run spec; fixed notice order
 - FEAT-015-T15: failure screen with suggestions per the accepted design (message first, checking options, at most two options, fixed actions)
