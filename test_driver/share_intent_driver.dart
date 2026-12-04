@@ -81,7 +81,10 @@ Future<void> main() async {
   var serving = true;
   final server = () async {
     while (serving) {
-      final kind = (await adb("run-as $_package sh -c 'cat files/share_request 2>/dev/null; rm -f files/share_request'")).trim();
+      // Atomic take (mv) before reading, so a request written mid-poll is never deleted unread.
+      final kind = (await adb(
+              "run-as $_package sh -c 'mv files/share_request files/share_request.taken 2>/dev/null && cat files/share_request.taken; rm -f files/share_request.taken'"))
+          .trim();
       if (kind.isNotEmpty) await share(kind, uri, metaUri);
       await Future<void>.delayed(const Duration(milliseconds: 300));
     }

@@ -84,7 +84,11 @@ Future<void> main() async {
   var serving = true;
   final server = () async {
     while (serving) {
-      final request = (await adb("run-as $_package sh -c 'cat files/export_request 2>/dev/null; rm -f files/export_request'")).trim();
+      // Take the request with an atomic mv before reading it: a request written between a
+      // separate cat and rm was deleted unread, and the test timed out ("driver did not answer").
+      final request = (await adb(
+              "run-as $_package sh -c 'mv files/export_request files/export_request.taken 2>/dev/null && cat files/export_request.taken; rm -f files/export_request.taken'"))
+          .trim();
       if (request.isNotEmpty) {
         final reply = await handle(request);
         await adb("run-as $_package sh -c 'echo $reply > files/export_reply'");
@@ -99,7 +103,7 @@ Future<void> main() async {
   serving = false;
   await server;
   await adb('rm -f $_part');
-  await adb("run-as $_package rm -f files/export_request files/export_reply");
+  await adb("run-as $_package rm -f files/export_request files/export_request.taken files/export_reply");
 
   if (response.allTestsPassed) {
     stdout.writeln('All tests passed.');

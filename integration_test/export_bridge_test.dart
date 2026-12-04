@@ -50,7 +50,8 @@ void main() {
         final dir = (await getApplicationSupportDirectory()).path;
         final reply = File('$dir/export_reply');
         if (reply.existsSync()) reply.deleteSync();
-        await File('$dir/export_request').writeAsString(command);
+        // Write then rename: the driver never sees a half-written request.
+        await (await File('$dir/export_request.tmp').writeAsString(command)).rename('$dir/export_request');
       });
 
   /// Waits for the driver's reply to the last request.

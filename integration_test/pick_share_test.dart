@@ -32,11 +32,19 @@ void main() {
     final request = File('${(await getApplicationSupportDirectory()).path}/share_request');
     if (request.existsSync()) request.deleteSync();
     await app.main();
+    // A slow CI emulator may not have built the first screen yet: wait for it (up to 30 s)
+    // instead of looking once.
+    for (var i = 0; i < 150 && find.byType(PickView).evaluate().isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // live binding: pump does not wait
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
+    expect(find.byType(PickView), findsOneWidget, reason: 'the pick screen did not appear within 30 s');
     final c = ProviderScope.containerOf(tester.element(find.byType(PickView)));
 
     Future<PickState> shareAndWait(String kind, bool Function(PickState) done) async {
-      await request.writeAsString(kind);
+      // Write then rename: the driver never sees a half-written request.
+      await (await File('${request.path}.tmp').writeAsString(kind)).rename(request.path);
       for (var i = 0; i < 100; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 200)); // live binding: pump does not wait
         await tester.pump();
