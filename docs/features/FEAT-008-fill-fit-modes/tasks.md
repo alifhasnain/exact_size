@@ -81,7 +81,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d or less, **M** ≈ 0.5 d. Each task is o
   - P1 CI is green, and the API 28 log holds the `FILL-SHA` lines (row IDs and hashes only).
   - The result is recorded in the Test record.
 
-### - [ ] FEAT-008-T04 — `es_resample` `out_stride`, Dart `outStride`, regenerated bindings
+### - [x] FEAT-008-T04 — `es_resample` `out_stride`, Dart `outStride`, regenerated bindings
 - **Implements:** FR-2, FR-9, FR-10 (one resample into a sub-rect), NFR-3 (buffer bytes) · **ADRs:** ADR-005, ADR-003
 - **Depends on:** T03 (G1, P1), G0 (`/approve FEAT-002`)
 - **Size:** S (0.25 d)
@@ -442,6 +442,7 @@ _Filled in by T03 to T20 with the date, the device or CI run, and the result. Us
 |---|---|---|---|---|
 | 2026-12-04 | T03 | Fill SHA-256 baseline recorded with unchanged code (gate G1). Host: 17 cases in `fill_regression_test.dart` (package:image decode, then the renderer's Fill steps: initial crop, strided `resample`, `orient`, `finishAlpha`; 8 EXIF transforms, manual turns, upscale, alpha, charts). Device: 19 rows in `integration_test/fill_sha_rows.dart` through the real `CropRenderer`, run in `crop_data_matrix` (50 tests pass). Device keys carry the ABI (`api36-android_arm64`), because stb output could differ by CPU [Hypothesis]; the three PNG rows that need no sampled decode hash the same on host x64 and phone arm64. Planted one-digit change: host test fails; device test checks it in-run. Full host suite 981 pass, analyze clean, no change under `lib/` | host Windows x64; Realme phone API 36 (synthetic fixtures, app uninstalled) | PASS (G1 local) |
 | 2026-12-04 | T03 / T04 | P1 CI run 47302799827 green on the first try (build, analyze, test incl. `FILL-SHA host PASS` on Linux, tree shaking, API 28). API 28 printed 19 `FILL-SHA api28-android_x64` lines; added to the baseline and marked recorded. The JPEG and PNG rows equal the phone's; the 3 HEIC rows differ (platform decoder) | CI API 28 | PASS (G1) |
+| 2026-12-04 | T04 | `es_resample` gains `out_stride` (error below `out_w*4`); Dart `resample(outStride:)`, null = tight; bindings regenerated with `tool/ffigen.dart` (one `Int32` added, no other function). New `test/es_resample_stride_test.dart`: 5 off-grid sub-rects × both alpha layouts × both filters keep every outside byte 255; wide stride equals the tight content; a short stride throws and writes nothing. Fill SHAs unchanged: host PASS, phone `crop_data_matrix` 50 tests, `FILL-SHA api36-android_arm64 PASS`. No lock or Gradle change | host; Realme phone API 36 | PASS |
 
 ## Instructions for Claude Code
 - Before starting a task, read `prd.md`, `tech.md`, ADR-003, ADR-004 and ADR-005.

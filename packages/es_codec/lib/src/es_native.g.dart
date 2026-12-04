@@ -105,6 +105,7 @@ external int es_orient(
     ffi.Int32,
     ffi.Int32,
     ffi.Int32,
+    ffi.Int32,
   )
 >(isLeaf: true)
 external int es_resample(
@@ -115,6 +116,7 @@ external int es_resample(
   ffi.Pointer<ffi.Uint8> out,
   int out_w,
   int out_h,
+  int out_stride,
   int alpha,
   int filter,
 );
