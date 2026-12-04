@@ -227,6 +227,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                       l10n: l10n,
                       thin: CropFrameLayout.of(box.biggest, widget.target).thin,
                       onAction: controller.perform,
+                      onMode: controller.setMode,
                       onContinue: s == null || _busy ? null : () => _continue(s, m, l10n),
                     );
                     if (landscape) {
@@ -290,6 +291,7 @@ class _Panel extends StatelessWidget {
     required this.l10n,
     required this.thin,
     required this.onAction,
+    required this.onMode,
     required this.onContinue,
   });
 
@@ -299,12 +301,17 @@ class _Panel extends StatelessWidget {
   final AppLocalizations l10n;
   final bool thin;
   final void Function(CropAction) onAction;
+  final void Function(FitMode) onMode;
   final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
     final s = session;
+    final fit = s?.fit;
     final notices = <(IconData, String)>[
+      // FEAT-008 FR-18, FR-13: the borders notice, or the same-shape note.
+      if (fit != null && fit.hasBorders) (Icons.border_outer, messages.fitBorders(fit)!),
+      if (fit != null && !fit.hasBorders) (Icons.info_outline, l10n.fitSameShape),
       if (s != null && s.upscaleLevel != UpscaleLevel.none)
         (
           s.upscaleLevel == UpscaleLevel.strong ? Icons.warning_amber_rounded : Icons.info_outline,
@@ -323,12 +330,41 @@ class _Panel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (s != null) ...[
+            _ModeControl(mode: s.mode, l10n: l10n, onMode: onMode),
+            const SizedBox(height: 8),
+            // The selected mode's meaning, always visible (design.md; not a live region:
+            // the mode change is announced once by the controller).
+            Text(
+              s.mode == FitMode.fill ? l10n.fitModeFillHint : l10n.fitModeFitHint,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Booth.text),
+            ),
+            const SizedBox(height: 12),
+          ],
           Semantics(
             liveRegion: true,
             child: Column(
               children: [for (final (icon, text) in notices) BoothNotice(icon: icon, text: text)],
             ),
           ),
+          // FEAT-008 FR-19: fixed, non-blocking, outside the live region (it does not change).
+          if (fit != null && fit.hasBorders)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  const Icon(Icons.rule, size: 20, color: Booth.text),
+                  Expanded(
+                    child: Text(
+                      l10n.fitFormRuleNote,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Booth.text),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           // The control plate.
           DecoratedBox(
             decoration: BoxDecoration(color: Booth.plate, borderRadius: BorderRadius.circular(16)),
@@ -348,11 +384,15 @@ class _Panel extends StatelessWidget {
                           l10n.cropButtonRotateCounterclockwise,
                         ),
                         tool(CropAction.rotateClockwise, Icons.rotate_right, l10n.cropButtonRotateClockwise),
-                        tool(CropAction.zoomOut, Icons.zoom_out, l10n.cropButtonZoomOut, repeat: true),
-                        tool(CropAction.zoomIn, Icons.zoom_in, l10n.cropButtonZoomIn, repeat: true),
+                        // Fit: only rotate acts (FEAT-008 FR-17, OQ-T1); the rest is not built.
+                        if (fit == null) ...[
+                          tool(CropAction.zoomOut, Icons.zoom_out, l10n.cropButtonZoomOut, repeat: true),
+                          tool(CropAction.zoomIn, Icons.zoom_in, l10n.cropButtonZoomIn, repeat: true),
+                        ],
                       ]),
                       // Physical directions: never mirrored in RTL (FR-23).
-                      Directionality(
+                      if (fit == null)
+                        Directionality(
                         textDirection: TextDirection.ltr,
                         child: _Group([
                           tool(CropAction.moveLeft, Icons.west, l10n.cropButtonMoveLeft, repeat: true),
@@ -363,13 +403,14 @@ class _Panel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      TextButton(onPressed: act(CropAction.centre), child: Text(l10n.cropButtonCentre)),
-                      TextButton(onPressed: act(CropAction.reset), child: Text(l10n.cropButtonReset)),
-                    ],
-                  ),
+                  if (fit == null)
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        TextButton(onPressed: act(CropAction.centre), child: Text(l10n.cropButtonCentre)),
+                        TextButton(onPressed: act(CropAction.reset), child: Text(l10n.cropButtonReset)),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -392,6 +433,48 @@ class _Panel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// FEAT-008 FR-30 (design.md): two segments with text, icon and hint; the check
+/// mark shows the selected one, so the state is never colour alone; 48 dp tall.
+class _ModeControl extends StatelessWidget {
+  const _ModeControl({required this.mode, required this.l10n, required this.onMode});
+  final FitMode mode;
+  final AppLocalizations l10n;
+  final void Function(FitMode) onMode;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        label: l10n.fitModeGroupLabel,
+        child: SegmentedButton<FitMode>(
+          expandedInsets: EdgeInsets.zero,
+          segments: [
+            ButtonSegment(
+              value: FitMode.fill,
+              icon: const Icon(Icons.crop),
+              label: Text(l10n.fitModeFill),
+              tooltip: l10n.fitModeFillHint,
+            ),
+            ButtonSegment(
+              value: FitMode.fit,
+              icon: const Icon(Icons.fit_screen),
+              label: Text(l10n.fitModeFit),
+              tooltip: l10n.fitModeFitHint,
+            ),
+          ],
+          selected: {mode},
+          showSelectedIcon: true,
+          onSelectionChanged: (s) => onMode(s.single),
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: Booth.text,
+            selectedForegroundColor: Booth.onKey,
+            selectedBackgroundColor: Booth.key,
+            side: BorderSide(color: Booth.text.withValues(alpha: 0.6), width: 1.5),
+          ),
+        ),
+      );
 }
 
 class _Group extends StatelessWidget {

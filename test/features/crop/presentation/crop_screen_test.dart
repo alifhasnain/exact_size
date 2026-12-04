@@ -237,6 +237,8 @@ void main() {
       await pumpScreen(tester, source(200, 200), const Target(300, 300), onContinue: (s) => got = s);
       expect(find.textContaining('smaller than'), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      // FEAT-008 design.md: the mode control sits above the notices; the panel scrolls.
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
       await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
@@ -248,6 +250,7 @@ void main() {
       await pumpScreen(tester, source(100, 100), const Target(300, 300),
           onContinue: (_) => continued++, onChooseAnother: () => other++);
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
       await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue anyway'));
