@@ -7,7 +7,7 @@ library;
 
 /// Devices whose rows are recorded: a missing or different row fails there.
 /// Any other device prints `FILL-SHA <key> <sha>` lines and passes.
-const fillShaRecordedDevices = <String>{'api36-android_arm64'};
+const fillShaRecordedDevices = <String>{'api36-android_arm64', 'api28-android_x64'};
 
 const fillShaBaseline = <String, String>{
   // Host (Windows x64 MSVC build of es_codec), 2026-12-04.
@@ -48,6 +48,26 @@ const fillShaBaseline = <String, String>{
   'api36-android_arm64:png_zone': '570d5c2d422b12e4d63bfa4e53d554b8fde732c53af2cb5881e0f3d8244274eb',
   'api36-android_arm64:png_diagonal': '5ee4fd12c56b89a956dd2fc56fa828bcfbd81cc8d8c8278309d49585fd2751d7',
   'api36-android_arm64:png_diagonal_turn2': '71e55671cf3b48d051bf0178791b93b1fbabf8cc2905900f9d12587f0eb4ea86',
+  // CI API 28 x86_64 emulator, P1 run 47302799827, 2026-12-04.
+  'api28-android_x64:jpeg_exif1': '6994a9639f748163454f62562b6d3c28df7e858e8d294d5ad34cf997c5df95b0',
+  'api28-android_x64:jpeg_exif2': '8588a86170e116cf1a3449e7946677d4767694963f7f3e0a970e57015cba03f3',
+  'api28-android_x64:jpeg_exif3': '8588a86170e116cf1a3449e7946677d4767694963f7f3e0a970e57015cba03f3',
+  'api28-android_x64:jpeg_exif4': '6994a9639f748163454f62562b6d3c28df7e858e8d294d5ad34cf997c5df95b0',
+  'api28-android_x64:jpeg_exif5': '8015271d64f03d92f1869845b847e27939631a14b7c1401ad30272f366e88ea0',
+  'api28-android_x64:jpeg_exif6': '42972854364799ad850628300ea82b249f7e36516970bb22d83bc0688103dd7f',
+  'api28-android_x64:jpeg_exif7': 'c44182110a428a37e329d3ce1ccf808eb282b5fb6856802b04f83f3dce2b8254',
+  'api28-android_x64:jpeg_exif8': 'cadc328b6353ac7060c28db08e8278128d50e9b38959830c34b3338dfd81f623',
+  'api28-android_x64:heic_1': '989806a79556b91734bccce402520ddf1ae5896cd06487c6af9c9bab2e500aed',
+  'api28-android_x64:heic_exif6': 'ff8fda816f3e97736ee354f920478c91ee81685e1709f143fa5c5d30779d648b',
+  'api28-android_x64:heic_irot7': '4dc8c47a6dacb5afa52e5096628b3bb04d988b7f727ab5edc0558502a25ffb37',
+  'api28-android_x64:jpeg_turn1': '55c9d4bcc3b62586647d46dc74ae3c31287d7db4f32ea098a3e21bff2738066e',
+  'api28-android_x64:jpeg_exif6_turn3': '88a23b444e2d54a5224603f48317e9da05e2d756ebec0ae4fc5837e3c96e7c54',
+  'api28-android_x64:jpeg_upscaled': 'f8ab80309e9a0bacbcc3f613f6fc2fba87aadf5c742d1e3489edb4a4059b64a1',
+  'api28-android_x64:png_alpha': 'd3635f44d05d0bcfc9550ad66ffecb3496d57553e3f2d42631ed58e8a96e1c4b',
+  'api28-android_x64:png_opaque': '797050ab6a48778c9d96a2f4a28cdd4d2edb2df5518c46c98a5d776c7fb5cf86',
+  'api28-android_x64:png_zone': '570d5c2d422b12e4d63bfa4e53d554b8fde732c53af2cb5881e0f3d8244274eb',
+  'api28-android_x64:png_diagonal': '5ee4fd12c56b89a956dd2fc56fa828bcfbd81cc8d8c8278309d49585fd2751d7',
+  'api28-android_x64:png_diagonal_turn2': '71e55671cf3b48d051bf0178791b93b1fbabf8cc2905900f9d12587f0eb4ea86',
 };
 
 /// Keys of [actual] whose hash is missing from or differs in [baseline].
