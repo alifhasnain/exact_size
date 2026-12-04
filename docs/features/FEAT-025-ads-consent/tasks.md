@@ -68,7 +68,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 
 ## Tasks
 
-### - [ ] FEAT-025-T01 — Stage 7 verification spike (V1–V14) — gate G0
+### - [x] FEAT-025-T01 — Stage 7 verification spike (V1–V14) — gate G0
 - **Implements:** verification for FR-1, FR-3, FR-4, FR-10, FR-11, FR-16, FR-18, FR-20, FR-23, FR-24, FR-25, FR-33, FR-37, NFR-1, NFR-2, NFR-4, NFR-9 · **ADRs:** ADR-008, ADR-001
 - **Depends on:** —
 - **Size:** 2.0 d, in two sittings with one record: build side (V1, V2, V3, V6, V10, V13, V14), then run side (V4, V5, V7, V8, V9, V11, V12). The only task above 1.5 d; it merges no code.
@@ -372,6 +372,7 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 | 2026-12-05 | T01 | V12 initialise cost | Real phone, profile spike | **Pass.** `MobileAds.initialize` after the first frame: 1.65–1.98 s, asynchronous; no skipped frames or Davey reports; banner loaded 2.8–2.9 s later. Real-app time-to-interactive comparison stays in T24 |
 | 2026-12-05 | T01 | V13 closure and scan | Local `flutter test test/privacy/` | **Pass.** Whole-tree scan hits only the file importing the plugin; `GeneratedPluginRegistrant.java` gives no hit, so the exemption is the ads folder only. Dart closure adds `google_mobile_ads`, `webview_flutter` (+ android, platform_interface, wkwebview), `url_launcher` (+ 7 platform packages), `flutter_web_plugins`, `web` |
 | 2026-12-05 | T01 | V14 url_launcher | Merged manifest | **Partial.** No own `queries` entry needed: the ads SDK already declares VIEW https; `url_launcher` adds a non-exported `WebViewActivity`. "No browser" result not tested on the phone (would need a setting change); covered by a fake in T19 [Hypothesis] |
+| 2026-12-05 | T01 | G0 | Product Owner | **Accepted as proposed:** (1) V2 permission and component list accepted; Topics and Attribution permissions removed under F3, the rest kept; (2) V3: CR-11, not ADR-008 Option B; (3) new CR-12 (the consent form is answered, not dismissed: Back does not close it) and CR-13 (each cold start is `unknown` until the consent update returns, so an offline cold start shows no ad) join the D1 bundle with CR-8 and CR-11; (4) proxy hostname logging and TalkBack on the real phone are asked for again at T23 and T25 |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-008, ADR-001, ADR-006 and ADR-007 before starting a task.

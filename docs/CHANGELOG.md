@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T01: Verification spike V1-V14 on the real phone; G0 accepted
 - FEAT-025-T02: Ads domain: ad-free entitlement contract, consent state, placement list and the ad request gate, with tests
 - FEAT-015-T21: Fill suggestion wiring: Try Fill after a Fit failure with borders
 - FEAT-008-T20: G-final: key-state screenshots accepted, booth dialog, P4 CI green (driver race fixed)
