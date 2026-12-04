@@ -677,6 +677,33 @@ class AppLocalizationsHi extends AppLocalizations {
       'ExactSize सिर्फ़ वही फ़ोटो खोलता है, जो आप चुनते हैं। यह आपकी गैलरी या बाकी फ़ाइलें नहीं देखता।';
 
   @override
+  String get privacyAdsTitle => 'Ads';
+
+  @override
+  String get privacyAds =>
+      'ExactSize shows ads from Google. Ads may use your phone\'s advertising ID. The ads are not personalised. ExactSize never gives ads your photos.';
+
+  @override
+  String get adsChoices => 'Ad choices';
+
+  @override
+  String get adsChoicesNotNeeded =>
+      'No ad choice is needed where you are. Ads here are not personalised.';
+
+  @override
+  String get adsRemoved => 'Ads are removed on this phone.';
+
+  @override
+  String get adsChoicesUnavailable =>
+      'Ad choices can\'t open right now. Try again later.';
+
+  @override
+  String get adsPolicyLink => 'Privacy policy';
+
+  @override
+  String get adsSlotLabel => 'Advertisement';
+
+  @override
   String get presetChooseForm => 'फ़ॉर्म चुनें';
 
   @override

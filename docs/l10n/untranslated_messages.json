@@ -1,1 +1,67 @@
-{}
+{
+  "ar": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ],
+
+  "es": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ],
+
+  "hi": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ],
+
+  "id": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ],
+
+  "pt": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ],
+
+  "pt_BR": [
+    "privacyAdsTitle",
+    "privacyAds",
+    "adsChoices",
+    "adsChoicesNotNeeded",
+    "adsRemoved",
+    "adsChoicesUnavailable",
+    "adsPolicyLink",
+    "adsSlotLabel"
+  ]
+}

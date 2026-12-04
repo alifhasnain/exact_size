@@ -22,12 +22,17 @@ const latinTokens = ['100%', 'GPS', 'GDPR', 'PCI'];
 const connectivityKeys = {'pickSourceUnavailable', 'privacyOffline', 'privacyOfflineTitle'};
 final connectivityWords = RegExp(r'internet|connect|network|offline|online', caseSensitive: false);
 
-bool isPrivacyKey(String key) => key.startsWith('privacy') || key == 'pickPrivacyNote' || key == 'exportPrivacy';
+bool isPrivacyKey(String key) =>
+    key.startsWith('privacy') || key.startsWith('ads') || key == 'pickPrivacyNote' || key == 'exportPrivacy';
+
+/// FEAT-025 (FEAT-016 2.0 F6): the Ads section of the explainer has its own 50-word cap.
+bool isAdsKey(String key) => key.startsWith('ads') || key.startsWith('privacyAds');
+const adsWordCap = 50;
 
 /// Explainer body keys: the six parts (FR-3). FEAT-018's privacyFileDetails is shown inside part (d)
 /// and counted there.
 bool isPartBody(String key) =>
-    key.startsWith('privacy') && !key.endsWith('Title') && key != 'privacyEntry' && key != 'privacyFileDetails';
+    key.startsWith('privacy') && !key.endsWith('Title') && key != 'privacyEntry' && key != 'privacyFileDetails' && !isAdsKey(key);
 
 /// FEAT-018 AC-6.2: English strings that talk about file details must cite register claim C11.
 final metadataWords = RegExp(r'metadata|exif|location|time taken|camera model', caseSensitive: false);
@@ -58,6 +63,8 @@ List<String> bannedClaims(Map<String, String> strings) => [
 List<String> keyRuleProblems(Map<String, Object?> arb) {
   final problems = <String>[];
   for (final MapEntry(:key, :value) in values(arb).entries) {
+    // F9: a literal vendor name ("Google") is text, not a placeholder; `{` is still refused.
+    if (key.startsWith('ads') && value.contains('{')) problems.add('Privacy key $key is missing an ID, has a placeholder, or lacks a translation.');
     if (!key.startsWith('privacy')) continue;
     final description = ((arb['@$key'] as Map?)?['description'] as String?) ?? '';
     final needsId = key != 'privacyEntry' && key != 'privacyTitle';
@@ -81,6 +88,15 @@ List<String> sentences(String text) =>
     text.split(RegExp(r'(?<=[.!?])\s+')).where((s) => s.trim().isNotEmpty).toList();
 
 int words(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+
+/// FEAT-025 F6: sentence and section caps for the ads strings.
+List<String> adsCopyProblems(Map<String, String> strings) => [
+      if (words(strings['privacyAds'] ?? '') > adsWordCap) 'privacyAds is over $adsWordCap words (FEAT-016 F6).',
+      for (final MapEntry(:key, :value) in strings.entries)
+        if (isAdsKey(key))
+          for (final s in sentences(value))
+            if (words(s) > 20) '$key has a sentence over 20 words (FEAT-016 FR-3).',
+    ];
 
 void main() {
   final en = arb('en');
@@ -108,8 +124,11 @@ void main() {
   });
 
   test('every locale has every privacy key, translated (FR-6, FEAT-016-T16)', () {
-    final keys = [for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote') k];
+    // FEAT-025: the Ads keys join this check in FEAT-025-T21 (translations); until then the
+    // ads build is not released (tasks.md T15).
+    final keys = [for (final k in english.keys) if ((k.startsWith('privacy') || k == 'pickPrivacyNote') && !isAdsKey(k)) k];
     expect(keys, hasLength(16));
+    expect([for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote') k], hasLength(18));
     for (final locale in locales.where((l) => l != 'en')) {
       final strings = values(arb(locale));
       for (final k in keys) {
@@ -142,7 +161,24 @@ void main() {
     }
   });
 
+  test('Ads section: at most 50 words, no sentence over 20 words, every ads key present (FEAT-025 FR-32, F6)', () {
+    const keys = ['privacyAdsTitle', 'privacyAds', 'adsChoices', 'adsChoicesNotNeeded', 'adsRemoved',
+        'adsChoicesUnavailable', 'adsPolicyLink', 'adsSlotLabel'];
+    expect(english.keys.where(isAdsKey).toSet(), keys.toSet());
+    expect(words(english['privacyAds']!), lessThanOrEqualTo(adsWordCap));
+    expect(adsCopyProblems(english), isEmpty);
+    // F8: adsChoicesUnavailable is the neutral message; it names no network, so FR-15 holds.
+    expect(connectivityWords.hasMatch(english['adsChoicesUnavailable']!), isFalse);
+  });
+
   group('self-tests', () {
+    test('FEAT-025: a banned claim in an ads key and a 21-word sentence each fail', () {
+      expect(bannedClaims({...english, 'adsRemoved': 'No data collected.'}), hasLength(1));
+      final long = List.filled(21, 'word').join(' ');
+      expect(adsCopyProblems({...english, 'adsChoicesNotNeeded': '$long.'}), hasLength(1));
+      expect(adsCopyProblems({...english, 'privacyAds': List.filled(51, 'w').join(' ')}), isNotEmpty);
+    });
+
     test('a planted banned phrase fails with the PRD message', () {
       final scratch = {...english, 'privacyOnPhone': 'Your photo never leaves your phone.'};
       expect(bannedClaims(scratch), [

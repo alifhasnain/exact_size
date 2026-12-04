@@ -170,7 +170,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** **Stop and tell the Product Owner before any visual work.** One short impeccable pass on Material 3 and the existing theme; no image comps, no reviewer subagents, one round. Inputs: tech section 2.3 (L-B default, L-A, L-C), the FEAT-001 G3 pick design, FEAT-016's explainer, the tech section 8.4 English drafts. Decide: viewport-share gaps; slot gap 16 dp inside `SafeArea`; Ads section after part (f) with heading, body, Ad choices row (at least 48 dp), policy link and the neutral message as a `SnackBar`. Define the G2 screenshot list (proposed: pick collapsed; pick with the sample banner; consent form over pick, EEA debug; explainer Ads section `notAdFree`; Ads section `adFree`; ar at 200% on 360x640).
 - **Done when:** the design reference (synthetic content only) and its date are in the PR and `docs/CHANGELOG.md`; the Product Owner's acceptance of the layout and the English copy (including "Google" and the advertising-ID sentence matched to V2), or named fixes, is recorded; if L-A, PRD 1.2 with CR-9 is re-approved before T16; G1 recorded.
 
-### - [ ] FEAT-025-T15 — English strings and copy-test changes (F6, F8, F9)
+### - [x] FEAT-025-T15 — English strings and copy-test changes (F6, F8, F9)
 - **Implements:** FR-9, FR-32, FR-35, NFR-5, NFR-8 · **ADRs:** —
 - **Depends on:** T14 (G1)
 - **Size:** 0.5 d

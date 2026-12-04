@@ -1114,6 +1114,54 @@ abstract class AppLocalizations {
   /// **'ExactSize opens only the photo you choose. It does not browse your gallery or your files.'**
   String get privacyReads;
 
+  /// FEAT-025 FR-32: title of the Ads section after explainer part (f). Register: C12, C14.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads'**
+  String get privacyAdsTitle;
+
+  /// FEAT-025 FR-32, FEAT-016 F6: body of the Ads section, at most 50 words. 'Google' is the ad network's name: keep it in Latin letters, do not translate. 'advertising ID' is the phone's reset-able ad identifier; use the term Android uses in your language. Register: C12, C14, and the vendor disclosure row (advertising ID).
+  ///
+  /// In en, this message translates to:
+  /// **'ExactSize shows ads from Google. Ads may use your phone\'s advertising ID. The ads are not personalised. ExactSize never gives ads your photos.'**
+  String get privacyAds;
+
+  /// FEAT-025 FR-7: label of the row that opens the ad network's consent options form. Register: C15.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad choices'**
+  String get adsChoices;
+
+  /// FEAT-025 CR-4: shown under the Ad choices label when the user's region needs no consent choice. Register: C14.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad choice is needed where you are. Ads here are not personalised.'**
+  String get adsChoicesNotNeeded;
+
+  /// FEAT-025 FR-27: replaces the Ad choices label after the one-time ad-free purchase. Register: C16.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads are removed on this phone.'**
+  String get adsRemoved;
+
+  /// FEAT-025 FR-9, CR-3, FEAT-016 F8: short message when the options form or the policy link cannot open. Do not mention the internet, a connection or the network.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad choices can\'t open right now. Try again later.'**
+  String get adsChoicesUnavailable;
+
+  /// FEAT-025 FR-10: link that opens the privacy policy in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get adsPolicyLink;
+
+  /// FEAT-025 AC-2.5: screen-reader label of the ad banner area on the pick screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisement'**
+  String get adsSlotLabel;
+
   /// FEAT-011 FR-5, FR-13: label of the target-step row that opens the form list, shown while no preset is applied.
   ///
   /// In en, this message translates to:
