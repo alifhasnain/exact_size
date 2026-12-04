@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T07: google_mobile_ads 9.2.0 and url_launcher 6.3.3 pinned and reviewed; ad app ID per build type; Topics and Attribution permissions removed by name
 - FEAT-025-T06: Privacy scan exempts only the lib/features/ads/ folder (prefix match, self-tested)
 - FEAT-025-T05: Manifest gate checks providers, services, receivers and queries against reviewed lists; tools:node remove only for the named list (17 self-tests)
 - FEAT-025-T04: Manifest gate allows the reviewed ad SDK permissions with notes; location, phone-state, contacts and QUERY_ALL_PACKAGES now banned with self-tests

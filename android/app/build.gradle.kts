@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
@@ -41,6 +42,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // FEAT-025 ads (FR-37, ADR-008): the ad network app ID per build type. Debug and profile use
+    // Google's published sample app ID. Release reads `exactsize.adsAppId` from a -P property (CI
+    // repository variable) or the git-ignored android/local.properties; never committed.
+    // shortcut: release falls back to the sample ID until FEAT-025-T10 adds the release-ID check.
+    val sampleAdsAppId = "ca-app-pub-3940256099942544~3347511713"
+    val localProps = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    val releaseAdsAppId = (findProperty("exactsize.adsAppId") as String?) ?: localProps.getProperty("exactsize.adsAppId")
+    buildTypes.configureEach { manifestPlaceholders["adsAppId"] = sampleAdsAppId }
+    buildTypes.getByName("release") { manifestPlaceholders["adsAppId"] = releaseAdsAppId ?: sampleAdsAppId }
 }
 
 kotlin {

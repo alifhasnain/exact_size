@@ -114,7 +114,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `test/privacy/whole_tree_scan_test.dart`: the `exempt` map gains the folder key `lib/features/ads/` (prefix match) with the reason "FEAT-025 FR-24; FEAT-016 change log F4"; `exemptProblems` checks the folder exists; temp-dir self-test: a file under the exempt folder is skipped, a sibling `features/adsx/` and `features/pick/` file still hits. The `GeneratedPluginRegistrant.java` exemption, if V13 needs it, lands in T07 with the plugin.
 - **Done when:** the scan passes on the tree; the self-test rows pass; a planted `HttpClient()` in a temp sibling folder gives exactly one hit.
 
-### - [ ] FEAT-025-T07 — SDK in the build: pins, Gradle block, app ID, start-up overrides, reviewed lists (F5)
+### - [x] FEAT-025-T07 — SDK in the build: pins, Gradle block, app ID, start-up overrides, reviewed lists (F5)
 - **Implements:** FR-33, FR-23, FR-24, FR-25, FR-37 (app ID placeholder), NFR-7, NFR-9 · **ADRs:** ADR-008, ADR-001
 - **Depends on:** T04, T05, T06
 - **Size:** 1.0 d
@@ -374,6 +374,7 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 | 2026-12-05 | T01 | V14 url_launcher | Merged manifest | **Partial.** No own `queries` entry needed: the ads SDK already declares VIEW https; `url_launcher` adds a non-exported `WebViewActivity`. "No browser" result not tested on the phone (would need a setting change); covered by a fake in T19 [Hypothesis] |
 | 2026-12-05 | T01 | G0 | Product Owner | **Accepted as proposed:** (1) V2 permission and component list accepted; Topics and Attribution permissions removed under F3, the rest kept; (2) V3: CR-11, not ADR-008 Option B; (3) new CR-12 (the consent form is answered, not dismissed: Back does not close it) and CR-13 (each cold start is `unknown` until the consent update returns, so an offline cold start shows no ad) join the D1 bundle with CR-8 and CR-11; (4) proxy hostname logging and TalkBack on the real phone are asked for again at T23 and T25 |
 | 2026-12-05 | T03 | D1 | Product Owner | **Passed.** FEAT-025 PRD 1.1 and FEAT-016 PRD 2.0 re-approved (`/approve`); CR-2 = no limit, no stored count (no `PromptCounter`, -0.25 d); FEAT-016 major bump accepted, back to Approved; E1 not ready (no publisher account yet), OQ-T2 (b) asked again at T10 |
+| 2026-12-05 | T07 | SDK in the build | Local release build; real phone (debug) | **Pass.** Both gates pass (17 manifest self-tests; 93 Gradle modules reviewed); `aapt2 dump permissions`: WRITE_EXTERNAL_STORAGE (max 28), INTERNET, ACCESS_NETWORK_STATE, AD_ID, ACCESS_ADSERVICES_AD_ID, WAKE_LOCK, FOREGROUND_SERVICE and the AndroidX receiver permission, equal to the D1 set; Topics and Attribution removed by name. No V3 start-up override needed (SDK sets its own optimise flags). Debug build on the phone opens the pick screen with no crash (SDK not initialised); uninstalled after. `flutter analyze` clean; `flutter test` 1078 passed. Release still falls back to the sample app ID until T10 (E1 open) |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-008, ADR-001, ADR-006 and ADR-007 before starting a task.

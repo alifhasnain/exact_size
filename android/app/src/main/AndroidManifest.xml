@@ -6,6 +6,10 @@
     <!-- FEAT-007 (FR-7, FR-8, ADR-007): Android 9 only, asked when the user taps Save. API 29+ saves
          through MediaStore with no permission. checkMergedManifest refuses a higher maxSdkVersion. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- FEAT-025 OQ-T3, FEAT-016 2.0 F3 (named list in checkMergedManifest): ads are
+         non-personalised, so the ad SDK's Topics and Attribution permissions are removed. -->
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
     <!-- FEAT-016 FR-17: no app data in cloud backup or device transfer (checked by checkMergedManifest). -->
     <application
         android:allowBackup="false"
@@ -84,6 +88,10 @@
             </intent-filter>
             <meta-data android:name="photopicker_activity:0:required" android:value="" />
         </service>
+        <!-- FEAT-025 (ADR-008): ad network app ID, set per build type in build.gradle.kts. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${adsAppId}" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

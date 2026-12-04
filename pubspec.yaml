@@ -25,6 +25,8 @@ dependencies:
   path_provider: 2.1.6 # app cache dir for temp output (FEAT-004-T17)
   jni: 1.2.1 # JNIgen runtime for the crop data layer (FEAT-002-T12); same version as es_codec
   jni_flutter: 1.1.0 # Android application Context for JNIgen calls (moved out of jni in 1.0)
+  google_mobile_ads: 9.2.0 # FEAT-025 ads and UMP consent (ADR-008, T01 V1); imported only in lib/features/ads/
+  url_launcher: 6.3.3 # FEAT-025 FR-10 privacy policy link in the system browser (T01 V14)
 
 dev_dependencies:
   flutter_test:

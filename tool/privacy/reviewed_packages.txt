@@ -1,7 +1,8 @@
 # FEAT-016 FR-10: reviewed Dart packages of the runtime closure (`dart pub deps --json`, from the
 # root's direct, non-dev dependencies). One entry per line: name  # network: ...; data: ...; permissions: ...; purpose
-# Notes come from each package's documented purpose (reviewed 2026-11-27, FEAT-016-T05). The app has
-# no INTERNET permission and the FEAT-016 scan bans network use in app code. A new package fails
+# Notes come from each package's documented purpose (reviewed 2026-11-27, FEAT-016-T05; FEAT-025-T07 added the ads
+# packages, the only ones with "network: yes"). The FEAT-016 scan bans network use in app code outside
+# lib/features/ads/ (F4, F5). A new package fails
 # `flutter test` until it is reviewed and added here (FEAT-016 FR-12).
 
 archive                           # network: none; data: none; permissions: none; decompression used by image (in memory)
@@ -23,8 +24,10 @@ flutter                           # network: none; data: none; permissions: none
 flutter_localizations             # network: none; data: none; permissions: none; localized framework strings
 flutter_riverpod                  # network: none; data: none; permissions: none; state management
 flutter_test                      # network: none; data: none; permissions: none; pulled in by flutter_riverpod's flutter_test dependency; test-only API, never imported by app code (FEAT-016 scan)
+flutter_web_plugins               # network: none; data: none; permissions: none; Flutter SDK web plugin registry, pulled in by url_launcher_web; not in the Android build
 get_it                            # network: none; data: none; permissions: none; dependency injection
 glob                              # network: none; data: none; permissions: none; build hook tooling (es_codec native build); runs on the build machine, not in the APK
+google_mobile_ads                 # network: yes (ad and consent requests by the Google Mobile Ads SDK and UMP); data: device IDs, IP, app info per the vendor disclosure; permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID (FEAT-025, ADR-008); imported only in lib/features/ads/
 hooks                             # network: none; data: none; permissions: none; build hook tooling (es_codec native build); runs on the build machine, not in the APK
 image                             # network: none; data: none; permissions: none; image decode/encode in memory (FEAT-004)
 injectable                        # network: none; data: none; permissions: none; dependency injection annotations
@@ -66,8 +69,21 @@ stream_channel                    # network: none; data: none; permissions: none
 string_scanner                    # network: none; data: none; permissions: none; pulled in by flutter_riverpod's flutter_test dependency; test-only API, never imported by app code (FEAT-016 scan)
 term_glyph                        # network: none; data: none; permissions: none; pulled in by flutter_riverpod's flutter_test dependency; test-only API, never imported by app code (FEAT-016 scan)
 test_api                          # network: none; data: none; permissions: none; pulled in by flutter_riverpod's flutter_test dependency; test-only API, never imported by app code (FEAT-016 scan)
+url_launcher                      # network: none itself; hands one https link to the system browser on tap (FEAT-025 FR-10); data: none; permissions: none
+url_launcher_android              # network: none itself; Android side of url_launcher (opens the browser); data: none; permissions: none
+url_launcher_ios                  # network: none; data: none; permissions: none; iOS side of url_launcher, not in the Android build
+url_launcher_linux                # network: none; data: none; permissions: none; desktop side of url_launcher, not in the Android build
+url_launcher_macos                # network: none; data: none; permissions: none; desktop side of url_launcher, not in the Android build
+url_launcher_platform_interface   # network: none; data: none; permissions: none; url_launcher interface
+url_launcher_web                  # network: none; data: none; permissions: none; web side of url_launcher, not in the Android build
+url_launcher_windows              # network: none; data: none; permissions: none; desktop side of url_launcher, not in the Android build
 uuid                              # network: none; data: none; permissions: none; random IDs used by riverpod; generated on device
 vector_math                       # network: none; data: none; permissions: none; vector maths
 vm_service                        # network: none; data: none; permissions: none; pulled in by flutter_riverpod's flutter_test dependency; test-only API, never imported by app code (FEAT-016 scan); contains a VM-service client that release builds cannot use (no VM service, no INTERNET permission)
+web                               # network: none; data: none; permissions: none; Dart web bindings pulled in by url_launcher_web; not in the Android build
+webview_flutter                   # network: yes, only for ad and consent-form content rendered by google_mobile_ads; data: per the ad vendor disclosure; permissions: none of its own (FEAT-025)
+webview_flutter_android           # network: yes, only for ad and consent-form content (Android WebView); data: per the ad vendor disclosure; permissions: none of its own (FEAT-025)
+webview_flutter_platform_interface# network: none; data: none; permissions: none; webview interface
+webview_flutter_wkwebview         # network: none in the Android build; iOS side of webview_flutter
 xdg_directories                   # network: none; data: none; permissions: none; implementation for another platform; not used on Android
 yaml                              # network: none; data: none; permissions: none; build hook tooling (es_codec native build); runs on the build machine, not in the APK

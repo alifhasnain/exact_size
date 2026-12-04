@@ -1,50 +1,93 @@
 # FEAT-016 FR-10: reviewed external modules of the release runtime classpath (group:module).
 # One entry per line: group:module  # network: ...; data: ...; permissions: ...; purpose
-# Notes come from each library's documented purpose (reviewed 2026-11-27, FEAT-016-T04). The app
-# has no INTERNET permission (checkMergedManifest), so no library here can reach the network.
+# Notes come from each library's documented purpose (reviewed 2026-11-27, FEAT-016-T04; FEAT-025-T07
+# added the ad SDK closure). Only entries marked "network: yes" can reach the network, through the
+# ad SDK in the FEAT-025 ads build (FEAT-016 2.0 F1, F5); every other entry stays network: none.
 # A new module fails the release build until it is reviewed and added here (FEAT-016 FR-12).
 
 androidx.activity:activity                         # network: none; data: none; permissions: none; Activity Result API for the picker and camera contracts (FEAT-001, ADR-006)
 androidx.annotation:annotation                     # network: none; data: none; permissions: none; compile-time annotations
 androidx.annotation:annotation-experimental        # network: none; data: none; permissions: none; compile-time annotations
 androidx.annotation:annotation-jvm                 # network: none; data: none; permissions: none; compile-time annotations
+androidx.appcompat:appcompat                       # network: none; data: none; permissions: none; UI support classes (FEAT-025 ad SDK closure, used by the ad and consent activities)
+androidx.appcompat:appcompat-resources             # network: none; data: none; permissions: none; UI resources (FEAT-025 ad SDK closure)
 androidx.arch.core:core-common                     # network: none; data: none; permissions: none; lifecycle support classes
 androidx.arch.core:core-runtime                    # network: none; data: none; permissions: none; lifecycle support classes
+androidx.browser:browser                           # network: none; data: none; permissions: none; custom tabs: opens an ad landing page in the browser only when the user taps an ad (FEAT-025 ad SDK closure)
 androidx.collection:collection                     # network: none; data: none; permissions: none; in-memory collections
 androidx.collection:collection-jvm                 # network: none; data: none; permissions: none; in-memory collections
 androidx.concurrent:concurrent-futures             # network: none; data: none; permissions: none; futures helper
+androidx.constraintlayout:constraintlayout         # network: none; data: none; permissions: none; layouts used by google_mobile_ads native templates (FEAT-025)
+androidx.constraintlayout:constraintlayout-core    # network: none; data: none; permissions: none; layout solver (FEAT-025)
 androidx.core:core                                 # network: none; data: none; permissions: DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; platform compatibility; declares the app's DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 androidx.core:core-ktx                             # network: none; data: none; permissions: none; Kotlin extensions for androidx.core
 androidx.core:core-viewtree                        # network: none; data: none; permissions: none; view-tree owners
+androidx.cursoradapter:cursoradapter               # network: none; data: none; permissions: none; UI support classes (FEAT-025 ad SDK closure)
 androidx.customview:customview                     # network: none; data: none; permissions: none; view helpers
+androidx.datastore:datastore                       # network: none; data: none; permissions: none; local key-value storage in app-private files (FEAT-025 ad SDK closure); excluded from backup (FEAT-016 FR-17)
+androidx.datastore:datastore-core                  # network: none; data: none; permissions: none; local key-value storage core (FEAT-025 ad SDK closure)
+androidx.drawerlayout:drawerlayout                 # network: none; data: none; permissions: none; UI support classes (FEAT-025 ad SDK closure)
 androidx.exifinterface:exifinterface               # network: none; data: none; permissions: none; reads EXIF in process (FEAT-001 orientation)
 androidx.fragment:fragment                         # network: none; data: none; permissions: none; fragment support used by the activity library
 androidx.interpolator:interpolator                 # network: none; data: none; permissions: none; animation curves
 androidx.lifecycle:lifecycle-common                # network: none; data: none; permissions: none; lifecycle state
 androidx.lifecycle:lifecycle-common-java8          # network: none; data: none; permissions: none; lifecycle state
+androidx.lifecycle:lifecycle-common-jvm            # network: none; data: none; permissions: none; lifecycle support classes
 androidx.lifecycle:lifecycle-livedata              # network: none; data: none; permissions: none; observable state
 androidx.lifecycle:lifecycle-livedata-core         # network: none; data: none; permissions: none; observable state
 androidx.lifecycle:lifecycle-livedata-core-ktx     # network: none; data: none; permissions: none; observable state
 androidx.lifecycle:lifecycle-process               # network: none; data: none; permissions: none; process lifecycle (non-exported startup provider)
 androidx.lifecycle:lifecycle-runtime               # network: none; data: none; permissions: none; lifecycle state
+androidx.lifecycle:lifecycle-runtime-android       # network: none; data: none; permissions: none; lifecycle support classes
+androidx.lifecycle:lifecycle-service               # network: none; data: none; permissions: none; lifecycle for WorkManager services (FEAT-025 ad SDK closure)
 androidx.lifecycle:lifecycle-viewmodel             # network: none; data: none; permissions: none; view-model holder
+androidx.lifecycle:lifecycle-viewmodel-android     # network: none; data: none; permissions: none; lifecycle support classes
 androidx.lifecycle:lifecycle-viewmodel-savedstate  # network: none; data: none; permissions: none; saved-state handle (in memory, no backup)
+androidx.lifecycle:lifecycle-viewmodel-savedstate-android # network: none; data: none; permissions: none; lifecycle support classes
 androidx.loader:loader                             # network: none; data: none; permissions: none; loader support
+androidx.privacysandbox.ads:ads-adservices         # network: none itself (calls the on-device Privacy Sandbox service); data: Privacy Sandbox ad ID; permissions: ACCESS_ADSERVICES_AD_ID (Topics and Attribution removed, F3); FEAT-025 ad SDK closure
+androidx.privacysandbox.ads:ads-adservices-java    # network: none itself; data: as ads-adservices; permissions: as ads-adservices; Java wrapper (FEAT-025 ad SDK closure)
 androidx.profileinstaller:profileinstaller         # network: none; data: none; permissions: none; writes ART profiles on the device; receiver guarded by the system DUMP permission
+androidx.room:room-common                          # network: none; data: none; permissions: none; local database annotations (FEAT-025 ad SDK closure, WorkManager)
+androidx.room:room-runtime                         # network: none; data: none; permissions: none; local database in app-private storage (FEAT-025 ad SDK closure, WorkManager); excluded from backup (FEAT-016 FR-17)
 androidx.savedstate:savedstate                     # network: none; data: none; permissions: none; activity saved state (in memory)
+androidx.savedstate:savedstate-android             # network: none; data: none; permissions: none; saved state support classes
+androidx.sqlite:sqlite                             # network: none; data: none; permissions: none; local database (FEAT-025 ad SDK closure, WorkManager)
+androidx.sqlite:sqlite-framework                   # network: none; data: none; permissions: none; local database (FEAT-025 ad SDK closure, WorkManager)
 androidx.startup:startup-runtime                   # network: none; data: none; permissions: none; app startup initializers (non-exported provider)
 androidx.tracing:tracing                           # network: none; data: none; permissions: none; systrace markers, local only
+androidx.vectordrawable:vectordrawable             # network: none; data: none; permissions: none; vector images (FEAT-025 ad SDK closure)
+androidx.vectordrawable:vectordrawable-animated    # network: none; data: none; permissions: none; vector images (FEAT-025 ad SDK closure)
 androidx.versionedparcelable:versionedparcelable   # network: none; data: none; permissions: none; parcel helpers
 androidx.viewpager:viewpager                       # network: none; data: none; permissions: none; view helpers
+androidx.webkit:webkit                             # network: yes, only for ad and consent-form content rendered in a WebView; data: per the ad vendor disclosure; permissions: none of its own; FEAT-025 ad SDK closure
 androidx.window.extensions.core:core               # network: none; data: none; permissions: none; window extensions API (foldables)
 androidx.window:window                             # network: none; data: none; permissions: none; window metrics (foldables)
 androidx.window:window-java                        # network: none; data: none; permissions: none; window metrics (foldables)
+androidx.work:work-runtime                         # network: none itself; schedules the ad SDK background work; data: local job database; permissions: WAKE_LOCK, FOREGROUND_SERVICE; FEAT-025 ad SDK closure
 com.getkeepsafe.relinker:relinker                  # network: none; data: none; permissions: none; loads bundled native libraries (Flutter engine)
+com.google.android.gms:play-services-ads           # network: yes (ad requests); data: device IDs, IP, app info, ad interactions per the vendor disclosure; permissions: through play-services-ads-api; Google Mobile Ads SDK (FEAT-025, ADR-008)
+com.google.android.gms:play-services-ads-api       # network: yes (ad requests); data: as play-services-ads; permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID, ACCESS_ADSERVICES_*; Google Mobile Ads SDK (FEAT-025)
+com.google.android.gms:play-services-ads-identifier # network: none itself; data: reads the advertising ID for the ad SDK; permissions: AD_ID; FEAT-025 ad SDK closure
+com.google.android.gms:play-services-appset        # network: none itself; data: app set ID for the ad SDK (fraud prevention); permissions: none; FEAT-025 ad SDK closure
+com.google.android.gms:play-services-base          # network: none; data: none; permissions: none; Google Play services client base (FEAT-025 ad SDK closure)
+com.google.android.gms:play-services-basement      # network: none; data: none; permissions: none; Google Play services client base (FEAT-025 ad SDK closure)
+com.google.android.gms:play-services-measurement-base # network: through Google Play services only when the ad SDK runs; data: ad measurement per the vendor disclosure; permissions: none; FEAT-025 ad SDK closure
+com.google.android.gms:play-services-measurement-sdk-api # network: through Google Play services only when the ad SDK runs; data: ad measurement per the vendor disclosure; permissions: WAKE_LOCK; FEAT-025 ad SDK closure
+com.google.android.gms:play-services-tasks         # network: none; data: none; permissions: none; Play services task API (FEAT-025 ad SDK closure)
+com.google.android.play:hsdp                       # network: none itself; data: none; permissions: none; queries the Play Store package for ad landing (FEAT-025 ad SDK closure)
+com.google.android.ump:user-messaging-platform     # network: yes (consent form and status from Google); data: TCF consent string and flags on the phone, consent record ID per the vendor; permissions: none of its own; Google UMP consent platform (FEAT-025, ADR-008)
+com.google.code.findbugs:jsr305                    # network: none; data: none; permissions: none; compile-time annotations
+com.google.errorprone:error_prone_annotations      # network: none; data: none; permissions: none; compile-time annotations
+com.google.guava:failureaccess                     # network: none; data: none; permissions: none; Guava support (FEAT-025 ad SDK closure)
+com.google.guava:guava                             # network: none; data: none; permissions: none; collections and utilities (FEAT-025 ad SDK closure)
 com.google.guava:listenablefuture                  # network: none; data: none; permissions: none; empty compatibility artifact
+com.google.j2objc:j2objc-annotations               # network: none; data: none; permissions: none; compile-time annotations
 io.flutter:arm64_v8a_release                       # network: none; data: none; permissions: none; Flutter engine (release: no VM service, no network use by the engine)
 io.flutter:armeabi_v7a_release                     # network: none; data: none; permissions: none; Flutter engine (release: no VM service, no network use by the engine)
 io.flutter:flutter_embedding_release               # network: none; data: none; permissions: none; Flutter Android embedding
 io.flutter:x86_64_release                          # network: none; data: none; permissions: none; Flutter engine (release: no VM service, no network use by the engine)
+org.checkerframework:checker-qual                  # network: none; data: none; permissions: none; compile-time annotations
 org.jetbrains.kotlin:kotlin-stdlib                 # network: none; data: none; permissions: none; Kotlin standard library
 org.jetbrains.kotlin:kotlin-stdlib-common          # network: none; data: none; permissions: none; Kotlin standard library
 org.jetbrains.kotlin:kotlin-stdlib-jdk7            # network: none; data: none; permissions: none; Kotlin standard library
@@ -53,5 +96,8 @@ org.jetbrains.kotlinx:kotlinx-coroutines-android   # network: none; data: none; 
 org.jetbrains.kotlinx:kotlinx-coroutines-bom       # network: none; data: none; permissions: none; version alignment only, no code
 org.jetbrains.kotlinx:kotlinx-coroutines-core      # network: none; data: none; permissions: none; coroutines
 org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm  # network: none; data: none; permissions: none; coroutines
+org.jetbrains.kotlinx:kotlinx-serialization-bom    # network: none; data: none; permissions: none; version alignment only
+org.jetbrains.kotlinx:kotlinx-serialization-core   # network: none; data: none; permissions: none; in-memory serialisation (FEAT-025 ad SDK closure)
+org.jetbrains.kotlinx:kotlinx-serialization-core-jvm # network: none; data: none; permissions: none; in-memory serialisation (FEAT-025 ad SDK closure)
 org.jetbrains:annotations                          # network: none; data: none; permissions: none; compile-time annotations
 org.jspecify:jspecify                              # network: none; data: none; permissions: none; compile-time nullness annotations
