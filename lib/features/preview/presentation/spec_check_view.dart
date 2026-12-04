@@ -53,14 +53,30 @@ class SpecCheckView extends StatelessWidget {
           ),
         ),
         SpecSlip(spec: spec, measured: state.measured, check: state.check, showAlsoFits: !state.check.window.narrow),
-        for (final n in Notice.values)
+        for (final n in noticeOrder)
           if (state.success.notices.contains(n))
-            BoothNotice(icon: n == Notice.narrowRange ? Icons.warning_amber : Icons.info_outline, text: outcome.notice(n)),
+            BoothNotice(
+              icon: switch (n) {
+                Notice.formatChanged => Icons.swap_horiz,
+                Notice.narrowRange => Icons.warning_amber,
+                _ => Icons.info_outline,
+              },
+              text: outcome.notice(n),
+            ),
         Text(l.checkCaveat, style: small),
       ],
     );
   }
 }
+
+/// Notice order, most consequential first (FEAT-015-DESIGN); not the enum order.
+const noticeOrder = [
+  Notice.formatChanged,
+  Notice.qualityLowered,
+  Notice.transparencyFlattened,
+  Notice.paddingAdded,
+  Notice.narrowRange,
+];
 
 /// The three rows in fixed order (FR-5), each one semantics node read as a sentence (AC-8.2).
 /// Shared with the mismatch state, which passes [showAlsoFits] false (G1 decision 3).

@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-015-T16: switch and edit flow: JPEG switch re-renders the crop and runs once, Edit target returns to the typed target step, tried list cleared on new chains; result screen uses the run spec; fixed notice order
 - FEAT-015-T15: failure screen with suggestions per the accepted design (message first, checking options, at most two options, fixed actions)
 - FEAT-015-T14: failure-screen lean design accepted by the Product Owner (gate G3)
 - FEAT-015-T12: probe time and memory measured on the API 36 phone and API 28 CI; P2 green (gate G2)

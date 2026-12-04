@@ -79,6 +79,8 @@ class SpecCheckController extends Notifier<SpecCheckState> {
 
   void _onRun(CompressionRunState run) {
     if (_started || !ref.mounted) return;
+    // FEAT-015: a switched run is a JPEG; the entered-spec check, alive until auto-dispose, leaves it to the run-spec check.
+    if (run case CompressionDone(formatSwitched: true) when spec.format != OutputFormat.jpeg) return;
     if (run case CompressionDone(result: final CompressionSuccess s)) {
       _started = true;
       _set(const Checking());

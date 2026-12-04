@@ -54,12 +54,18 @@ class ResultScreen extends ConsumerStatefulWidget {
 class _ResultScreenState extends ConsumerState<ResultScreen> {
   var _leaving = false; // one leave() per exit, however often Done or Back is pressed (AC-7.2)
 
+  /// FEAT-015 FR-7: once a JPEG switch ran on this screen, the FEAT-006 rows
+  /// compare against the run's spec. Sticky, so a later Idle keeps the mismatch view.
+  var _switched = false;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final material = MaterialLocalizations.of(context);
     final run = ref.watch(compressionControllerProvider);
-    final check = ref.watch(specCheckControllerProvider(widget.spec));
+    _switched |= run is CompressionDone && run.formatSwitched;
+    final runSpec = _switched ? widget.spec.withFormat(OutputFormat.jpeg) : widget.spec;
+    final check = ref.watch(specCheckControllerProvider(runSpec));
     final success = run is CompressionDone && run.result is CompressionSuccess ? run.result as CompressionSuccess : null;
 
     final Widget body;
@@ -72,7 +78,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            SpecCheckView(spec: widget.spec, state: check),
+            SpecCheckView(spec: runSpec, state: check),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: Booth.plate, borderRadius: BorderRadius.circular(16)),
@@ -89,7 +95,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           spacing: 16,
           children: [
             Semantics(container: true, liveRegion: true, child: BoothNotice(icon: Icons.error_outline, text: l.checkMismatch)),
-            SpecSlip(spec: widget.spec, measured: check.measured, check: check.check, showAlsoFits: false),
+            SpecSlip(spec: runSpec, measured: check.measured, check: check.check, showAlsoFits: false),
             FilledButton.tonal(onPressed: () => Navigator.of(context).maybePop(), child: Text(material.backButtonTooltip)),
           ],
         );
@@ -122,7 +128,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         onBack = null;
         final f = run.result as CompressionFailure;
         final tried = ref.watch(suggestionControllerProvider);
-        final runFormat = run.formatSwitched ? OutputFormat.jpeg : widget.spec.format;
+        final runFormat = runSpec.format;
         body = FailureSuggestions(
           done: run,
           suggestions: suggest(SuggestionInput(

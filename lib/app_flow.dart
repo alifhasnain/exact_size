@@ -3,9 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/compression/data/compression_runner.dart' show CancelSignal;
+import 'features/compression/data/native_pixel_buffer.dart';
+import 'features/compression/domain/compression_result.dart' show OutputFormat;
 import 'features/compression/presentation/compression_providers.dart';
+import 'features/compression/presentation/suggestion_controller.dart';
 import 'features/crop/data/crop_renderer.dart';
 import 'features/crop/data/preview_decoder.dart';
+import 'features/crop/domain/crop_types.dart' show RenderOk;
 import 'features/crop/presentation/crop_controller.dart';
 import 'features/crop/presentation/crop_messages.dart';
 import 'features/crop/presentation/crop_screen.dart';
@@ -30,8 +35,11 @@ final cropRenderProvider = Provider<CropRenderFn>((_) => (request, cancel) => co
 /// pick or share closes this route with popUntil and must keep its own image
 /// and camera file (R2, OQ-T5).
 void openTargetStep(BuildContext context, PickedImage image) {
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _TargetRoute(image)));
+  Navigator.of(context).push(MaterialPageRoute<void>(settings: _targetRoute, builder: (_) => _TargetRoute(image)));
 }
+
+/// Marks the target step so FEAT-015's Edit target can pop back to it.
+const _targetRoute = RouteSettings(name: 'target');
 
 /// Opens crop for [image] at [spec] (called by the target step's Continue).
 void openCropStep(BuildContext context, PickedImage image, TargetSpec spec) {
@@ -41,6 +49,7 @@ void openCropStep(BuildContext context, PickedImage image, TargetSpec spec) {
 /// Start-over from inside the flow: release once, then back to the pick screen.
 /// The target route's guard then sees no current image and releases nothing.
 void _chooseAnother(BuildContext context, WidgetRef ref) {
+  ref.read(suggestionControllerProvider.notifier).clear();
   ref.read(pickControllerProvider.notifier).release();
   ref.read(cropControllerProvider.notifier).end();
   Navigator.of(context).popUntil((route) => route.isFirst);
@@ -55,10 +64,17 @@ class _TargetRoute extends ConsumerWidget {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop || !identical(ref.read(pickControllerProvider).current, image)) return;
+        ref.read(suggestionControllerProvider.notifier).clear();
         ref.read(pickControllerProvider.notifier).release();
         ref.read(cropControllerProvider.notifier).end();
       },
-      child: TargetScreen(info: image.info, onContinue: (spec) => openCropStep(context, image, spec)),
+      child: TargetScreen(
+        info: image.info,
+        onContinue: (spec) {
+          ref.read(suggestionControllerProvider.notifier).clear(); // a new spec starts a new chain (FEAT-015 FR-15)
+          openCropStep(context, image, spec);
+        },
+      ),
     );
   }
 }
@@ -100,6 +116,39 @@ class _CropStepState extends ConsumerState<_CropStep> {
     super.dispose();
   }
 
+  /// FEAT-015 FR-12: back to the target step with the typed values and the
+  /// photo kept; popping the result route drops the failure.
+  void _editTarget() {
+    ref.read(suggestionControllerProvider.notifier).clear();
+    Navigator.of(context).popUntil((route) => route.settings.name == _targetRoute.name);
+  }
+
+  /// FEAT-015 FR-6, FR-7, FR-24: render the same crop again and run it as a
+  /// JPEG. One tap gives one run; the result screen shows the running branch.
+  Future<void> _switchToJpeg() async {
+    final failed = ref.read(compressionControllerProvider);
+    final session = ref.read(cropControllerProvider);
+    final tried = ref.read(suggestionControllerProvider.notifier);
+    if (session == null || !tried.beginSwitch()) return;
+    tried.markTried(widget.spec.format, fit: false);
+    final cancel = CancelSignal();
+    final r = await ref.read(cropRenderProvider)(session.renderRequest(widget.image.handle), cancel);
+    cancel.dispose();
+    // Back or Edit target during the render dropped the failure: start nothing.
+    if (!mounted || !identical(ref.read(compressionControllerProvider), failed)) {
+      if (r case RenderOk(pixels: final NativePixelBuffer p)) p.free();
+      tried.endSwitch();
+      return;
+    }
+    // shortcut: a render error leaves the failure screen as it is (the same crop rendered once already).
+    if (r case RenderOk(:final pixels)) {
+      unawaited(ref
+          .read(compressionControllerProvider.notifier)
+          .start(widget.spec.request(pixels, format: OutputFormat.jpeg, formatSwitched: true, probe: false)));
+    }
+    tried.endSwitch();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -114,7 +163,12 @@ class _CropStepState extends ConsumerState<_CropStep> {
             // The buffer moves to FEAT-004 with the request (ADR-003); the flow never frees it.
             ref.read(compressionControllerProvider.notifier).start(widget.spec.request(pixels));
             Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => ResultScreen(spec: widget.spec, onStartOver: () => _chooseAnother(context, ref))));
+                builder: (_) => ResultScreen(
+                      spec: widget.spec,
+                      onStartOver: () => _chooseAnother(context, ref),
+                      onEditTarget: _editTarget,
+                      onSwitchToJpeg: _switchToJpeg,
+                    )));
           },
           onChooseAnother: () => _chooseAnother(context, ref),
         ),

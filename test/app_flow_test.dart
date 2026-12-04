@@ -9,9 +9,11 @@ import 'package:exact_size/app_flow.dart';
 import 'package:exact_size/di/injection.dart';
 import 'package:exact_size/features/compression/data/temp_files.dart';
 import 'package:exact_size/features/compression/domain/compression_request.dart';
-import 'package:exact_size/features/compression/domain/compression_result.dart' show CompressionSuccess, OutputFormat;
+import 'package:exact_size/features/compression/domain/compression_result.dart' hide Reason;
+import 'package:exact_size/features/compression/domain/compression_result.dart' as out show Reason;
 import 'package:exact_size/features/compression/domain/pixel_buffer.dart';
 import 'package:exact_size/features/compression/presentation/compression_providers.dart';
+import 'package:exact_size/features/compression/presentation/suggestion_controller.dart';
 import 'package:exact_size/features/crop/data/preview_decoder.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
 import 'package:exact_size/features/crop/data/source_probe.dart';
@@ -27,6 +29,8 @@ import 'package:exact_size/features/pick/presentation/pick_controller.dart';
 import 'package:exact_size/features/pick/presentation/pick_screen.dart';
 import 'package:exact_size/features/preview/domain/measured_output.dart';
 import 'package:exact_size/features/target/domain/target_spec.dart';
+import 'package:exact_size/features/target/domain/target_input.dart';
+import 'package:exact_size/features/target/presentation/target_form_controller.dart';
 import 'package:exact_size/features/target/presentation/target_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -77,6 +81,24 @@ class _DoneCompression extends _FakeCompression {
   Future<void> cancel() async {
     cancels++;
     File(result.tempFilePath).deleteSync();
+    state = const CompressionIdle();
+  }
+}
+
+/// Answers the n-th start with the n-th scripted state (FEAT-015-T16).
+class _ScriptedCompression extends _FakeCompression {
+  _ScriptedCompression(this.script);
+  final List<CompressionRunState Function(CompressionRequest)> script;
+  @override
+  Future<void> start(CompressionRequest request) async {
+    requests.add(request);
+    state = script[requests.length - 1](request);
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    if (state case CompressionDone(result: CompressionSuccess(:final tempFilePath))) File(tempFilePath).deleteSync();
     state = const CompressionIdle();
   }
 }
@@ -386,5 +408,181 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+  });
+
+  group('FEAT-015-T16 switch and edit flow', () {
+    const png = TargetSpec(width: 30, height: 30, minKb: 20, maxKb: 50, format: OutputFormat.png);
+    const typed = TargetInput(width: '30', height: '30', minKb: '20', maxKb: '50', format: OutputFormat.png);
+
+    Future<ui.Image> image(WidgetTester tester) async => (await tester.runAsync(() {
+          final r = ui.PictureRecorder();
+          Canvas(r).drawRect(const Rect.fromLTWH(0, 0, 40, 30), Paint()..color = const Color(0xFF8899AA));
+          return r.endRecording().toImage(40, 30);
+        }))!;
+
+    CompressionRunState fail(CompressionRequest r, out.Reason reason,
+            {Direction dir = Direction.tooBig, JpegProbe probe = JpegProbe.fits}) =>
+        CompressionDone(CompressionFailure(reason: reason, closestBytes: 61300, direction: dir, probe: probe),
+            minKb: r.minKb, maxKb: r.maxKb, formatSwitched: r.formatSwitched);
+
+    CompressionRunState Function(CompressionRequest) succeed(Set<Notice> notices) => (r) {
+          final out = File('${tmp.path}/[PLACEHOLDER].jpg')..writeAsBytesSync(List.filled(48200, 1));
+          return CompressionDone(
+              CompressionSuccess(tempFilePath: out.path, sizeBytes: 48200, format: r.format, notices: notices),
+              minKb: r.minKb,
+              maxKb: r.maxKb,
+              formatSwitched: r.formatSwitched);
+        };
+
+    /// Crop step for [png] with typed target values, then Continue; the render records each buffer.
+    Future<(ProviderContainer, List<PixelBuffer>)> onFailure(WidgetTester tester, _ScriptedCompression compression) async {
+      decoder.previews.add(await image(tester));
+      final rendered = <PixelBuffer>[];
+      final c = await pumpApp(tester, overrides: [
+        ...fakeCheckOverrides(
+          image: await image(tester),
+          result: const Measured(MeasuredOutput(bytes: 48200, width: 30, height: 30, format: OutputFormat.jpeg, hasAlpha: false)),
+        ),
+        compressionControllerProvider.overrideWith(() => compression),
+        cropRenderProvider.overrideWithValue((req, cancel) async {
+          final p = TestPixels(req.target.width, req.target.height, 3, Uint8List(req.target.width * req.target.height * 3),
+              hasTransparency: false);
+          rendered.add(p);
+          return RenderOk(p);
+        }),
+      ]);
+      await deliver(tester, const Picked(uri: _uri, origin: PickOrigin.gallery));
+      c.read(targetFormProvider.notifier).fill(typed);
+      openCropStep(tester.element(find.byType(TargetScreen)), c.read(pickControllerProvider).current!, png);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+      return (c, rendered);
+    }
+
+    testWidgets(
+        'PNG too big: JPEG switch re-renders, runs a JPEG once, shows the format-change notice; rows compare to JPEG (AC-2.2, AC-2.4)',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final compression = _ScriptedCompression([(r) => fail(r, out.Reason.pngAboveMax), succeed({Notice.formatChanged})]);
+      final (c, rendered) = await onFailure(tester, compression);
+      expect(find.text('Make a JPEG instead'), findsOneWidget);
+
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+
+      expect(compression.requests, hasLength(2));
+      final switched = compression.requests.last;
+      expect((switched.format, switched.formatSwitched, switched.probe), (OutputFormat.jpeg, true, false));
+      expect((switched.minKb, switched.maxKb), (20, 50));
+      expect(rendered, hasLength(2), reason: 'the same crop rendered again (FR-6)');
+      expect(switched.pixels, same(rendered.last));
+      expect(c.read(suggestionControllerProvider).tried, contains((format: OutputFormat.png, fit: false)));
+      expect(c.read(suggestionControllerProvider).switching, isFalse);
+
+      expect(find.byType(ExportPanel), findsOneWidget, reason: 'the JPEG file meets the run spec (FR-7)');
+      final rows = tester
+          .widgetList<Semantics>(find.byWidgetPredicate((w) => w is Semantics && w.excludeSemantics && w.properties.label != null))
+          .map((s) => s.properties.label!.replaceAll(RegExp('[\u2066-\u2069]'), ''));
+      expect(rows, contains('Format: target JPEG, this file JPEG, Meets.'));
+      expect(find.text('You changed the format from PNG to JPEG. Check that your form allows it.'), findsOneWidget);
+
+      // AC-2.4: nothing writes the switched format back; the next photo's target step still says PNG.
+      expect(c.read(targetFormProvider).input, typed);
+      handle.dispose();
+    });
+
+    testWidgets('signature PNG too small: switch gives format change first, then padding (AC-3.2, notice order)', (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngBelowMin, dir: Direction.tooSmall),
+        succeed({Notice.paddingAdded, Notice.formatChanged}),
+      ]);
+      await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+      final format = find.textContaining('You changed the format');
+      final padding = find.textContaining('Padding was added');
+      expect(format, findsOneWidget);
+      expect(padding, findsOneWidget);
+      expect(tester.getTopLeft(format).dy, lessThan(tester.getTopLeft(padding).dy));
+    });
+
+    testWidgets('Cancel during the switched run lands on crop with the PNG target; Continue runs PNG again (AC-2.5)',
+        (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngAboveMax),
+        (r) => CompressionRunning(pass: 1, maxPasses: 8, minKb: r.minKb, maxKb: r.maxKb),
+        (r) => fail(r, out.Reason.pngAboveMax),
+      ]);
+      await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(compression.cancels, 1);
+      expect(find.byType(CropScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+      final again = compression.requests.last;
+      expect((again.format, again.formatSwitched), (OutputFormat.png, false));
+    });
+
+    testWidgets('a switched run that fails offers no JPEG; none-left when nothing remains; Choose another clears (AC-7.2)',
+        (tester) async {
+      final compression = _ScriptedCompression([
+        (r) => fail(r, out.Reason.pngBelowMin, dir: Direction.tooSmall),
+        (r) => fail(r, out.Reason.belowMin, dir: Direction.tooSmall, probe: JpegProbe.notRun),
+      ]);
+      final (c, _) = await onFailure(tester, compression);
+      await tester.tap(find.text('Make a JPEG instead'));
+      await tester.pumpAndSettle();
+      expect(compression.requests.last.formatSwitched, isTrue);
+      expect(find.text('Make a JPEG instead'), findsNothing);
+      expect(find.text("We've tried the options we can. Check the limits on your form."), findsOneWidget);
+
+      await tester.tap(find.text('Choose another photo'));
+      await settle(tester);
+      expect(c.read(suggestionControllerProvider).tried, isEmpty);
+      expect(c.read(suggestionControllerProvider).switches, 0);
+      expect(c.read(pickControllerProvider).current, isNull);
+      expect(find.byType(PickScreen), findsOneWidget);
+    });
+
+    testWidgets(
+        'Edit target returns to the same target step: typed values and photo kept, nothing prefilled (AC-5.1, FR-12, AC-5.2)',
+        (tester) async {
+      final compression = _ScriptedCompression([(r) => fail(r, out.Reason.pngAboveMax)]);
+      final (c, _) = await onFailure(tester, compression);
+      final targetState = tester.state(find.byType(TargetScreen, skipOffstage: false));
+      c.read(suggestionControllerProvider.notifier).markTried(OutputFormat.png, fit: false);
+
+      await tester.tap(find.text('Edit target'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TargetScreen), findsOneWidget);
+      expect(find.byType(CropScreen), findsNothing);
+      expect(find.byType(ResultScreen), findsNothing);
+      expect(tester.state(find.byType(TargetScreen)), same(targetState), reason: 'the same step, so typed text stays');
+      expect(c.read(targetFormProvider).input, typed, reason: 'no KB or W×H value written');
+      expect(c.read(pickControllerProvider).current, isNotNull);
+      expect(compression.cancels, 1, reason: 'the failure is dropped with the result route');
+      expect(c.read(suggestionControllerProvider).tried, isEmpty);
+    });
+
+    test('no FEAT-015 code writes a target value (AC-5.2)', () {
+      for (final path in [
+        'lib/app_flow.dart',
+        'lib/features/export/presentation/result_screen.dart',
+        'lib/features/compression/presentation/failure_suggestions.dart',
+        'lib/features/compression/presentation/suggestion_controller.dart',
+        'lib/features/compression/domain/suggestions.dart',
+      ]) {
+        final src = File(path).readAsStringSync();
+        expect(src, isNot(contains('targetFormProvider')), reason: path);
+        expect(src, isNot(matches(RegExp(r'\.(setText|setFormat|fill|usePhotoSize)\('))), reason: path);
+      }
+    });
   });
 }

@@ -116,6 +116,15 @@ void main() {
     for (final finder in [q, f]) {
       expect(tester.widget<Text>(finder).data, isNot(matches(RegExp('[0-9]'))));
     }
+    expect(tester.getTopLeft(f).dy, lessThan(tester.getTopLeft(q).dy), reason: 'format change first (FEAT-015-DESIGN)');
+    expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
+  });
+
+  test('FEAT-015-T16: the notice order lists every notice once, most consequential first', () {
+    expect(noticeOrder.toSet(), Notice.values.toSet());
+    expect(noticeOrder, hasLength(Notice.values.length));
+    expect(noticeOrder.first, Notice.formatChanged);
+    expect(noticeOrder.last, Notice.narrowRange);
   });
 
   test('preview box keeps the measured aspect, ≤ 40% of the height, ≤ 4 device px per px (AC-4.1, FR-14)', () {
