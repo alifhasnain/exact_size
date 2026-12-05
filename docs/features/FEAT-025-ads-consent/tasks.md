@@ -234,7 +234,8 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Scope:** `tool/ads/capture.sh` per tech section 8.2: global proxy to a host-side pass-through logger (host names only; no TLS interception, no CA, no payload), per-UID bytes from `dumpsys netstats detail` before and after, proxy reset at the end; a "refuse" mode for the unreachable-vendor row in T25. Run S1–S7 with a debug build and sample IDs; `pm clear` between states; host names classed "CMP" or "ad"; the limits text (Play services UID, no payload inspection) in each record. The release-candidate run on a real phone with the release build is a release-checklist row (T22; needs E1).
 - **Done when:** S1–S7 rows recorded with host classes and byte counts; S1 and S2 show zero ad hosts; S5 and S6 show zero CMP and ad hosts and zero app-UID bytes over a cold start and 60 s idle; S7 zero bytes; the proxy reads `:0` or `null`; the emulator is still running.
 
-### - [ ] FEAT-025-T24 — Memory, start-up and size records
+### - [ ] FEAT-025-T24 — Memory, start-up and size records — **Cut** (Product Owner, 2026-12-05)
+- **Cut:** the Product Owner cut this task on 2026-12-05. Nothing below is run. What remains: spike V12 (SDK initialise after the first frame, 1.65–1.98 s, asynchronous, no skipped frames or Davey reports, real phone), V10 (release APK +4.78 MB, 3 ABIs) and the API 28 CI bundle with the ads build (T13). NFR-1 (start-up delta at most 300 ms) and NFR-2 (memory with a banner loaded and released) have no measured record: [Hypothesis] both hold, unverified.
 - **Implements:** NFR-1, NFR-2, FR-20 · **ADRs:** —
 - **Depends on:** T17
 - **Size:** 0.75 d
@@ -250,7 +251,7 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 
 ### - [ ] FEAT-025-T26 — CI push P2 and run record — gate G-final
 - **Implements:** FR-37, NFR-9, and the evidence for all rows · **ADRs:** —
-- **Depends on:** T22, T24, T25
+- **Depends on:** T22, T25 (T24 cut, 1.1)
 - **Size:** 0.5 d
 - **Scope:** local `flutter analyze` and `flutter test`; push **P2**. Record: build job (FEAT-016 gate markers, release-ID check, 16 KB alignment), API 28 emulator job (bundle and offline step with the ads build; ads silent without Play services), CI time against the last green run. Open items updated.
 - **Done when:** P2 CI is green and recorded; the Test record holds T01–T25 rows; G-final recorded with the Product Owner's acceptance of the Open items. The feature may then go to Implemented through the Product Owner's `/approve`.
@@ -271,18 +272,18 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 | Translations | 0.5 | T21 | 0.5 |
 | `claims.md`, Data safety draft, checklist | 0.5 | T22 | 0.5 |
 | Network capture | 1.0 | T23 (cut in 1.1) | 0 |
-| Memory, start-up, size | 0.75 | T24 | 0.75 |
+| Memory, start-up, size | 0.75 | T24 (cut in 1.1) | 0 |
 | Core-flow regression, TalkBack, form languages | 0.75 | T25 | 0.75 |
 | CI round trips and buffer | 0.5 | T13 (P1 inside), T26 | 0.5 |
 | Not in tech | — | T03 (D1 documents) | 0.25 |
-| **Total** | **15.5 d ≈ 3.1 pw** | **26 tasks (T23 cut)** | **15.0 d ≈ 3.0 pw** |
+| **Total** | **15.5 d ≈ 3.1 pw** | **26 tasks (T23, T24 cut)** | **14.25 d ≈ 2.9 pw** |
 
 The 0.5 d above tech is T03 and the split of the seam work into four PRs. Not counted: the Product Owner's review time at G0, D1, G1, G2 and G-final, and a CR-9 re-approval if L-A is chosen.
 
 **Cut candidates** (each needs the Product Owner's agreement, from tech section 12.4): the prompt counter (T12, CR-2 alternative, −0.25 d); the F2 receiver, service and `queries` allow-lists replaced by a manual checklist row (T05, −0.25 to −0.5 d); the release-candidate real-phone capture limited to S1, S2 and S5 (release checklist, −0.25 d). No cut in T01, T09–T13, T18 or T23: they carry the privacy promise. (1.1: the Product Owner cut T23 anyway on 2026-12-05; see its task entry.)
 
 ## Traceability
-T23 is cut (1.1): rows that list it rely on the other tasks named and on the release-checklist real-phone capture (T22).
+T23 and T24 are cut (1.1): rows that list T23 rely on the other tasks named and on the release-checklist real-phone capture (T22); NFR-1 and NFR-2 have no measured record (see T24).
 
 | Requirement | Tasks | Notes |
 |---|---|---|
@@ -405,4 +406,4 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved by the Product Owner |
-| 1.1 | 2026-12-05 | T23 (network capture) cut by the Product Owner; T25 no longer depends on it and its vendor-unreachable row becomes a known limit; T22's real-phone capture is the only device evidence for S1, S2 and S5; effort 16.0 → 15.0 d |
+| 1.1 | 2026-12-05 | T23 (network capture) cut by the Product Owner; T25 no longer depends on it and its vendor-unreachable row becomes a known limit; T22's real-phone capture is the only device evidence for S1, S2 and S5. T24 (memory, start-up, size) also cut: NFR-1 and NFR-2 unmeasured; T26 no longer depends on it; effort 16.0 → 14.25 d |
