@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T12: `RemoveAdsController` (checking, offer, pending, done, unavailable; one-off status lines; Buy and Restore; each opening re-checks Google Play)
 - FEAT-026-T11: 13 Remove-ads strings in English with claim IDs (C16, C17); claim C17 in the register; copy test covers ad-removal-only wording
 - FEAT-026-T10: lean design pass for the Remove-ads screen and row (design.md 0.2); G1 passed by delegation
 - FEAT-026-T08: `AdFreeModule` registers `AdFreeService` and the named store entitlement; `AdsModule` uses it in release (debug override kept, OQ-T3); `main()` starts the service; `app_start_test` waits for a definitive ad-free state; P1 CI green (run 47518861781), no-Play gateway answers in 234 ms with 1 connection in 60 s
