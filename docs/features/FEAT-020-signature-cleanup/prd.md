@@ -2,7 +2,7 @@
 id: FEAT-020
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021)
 status: Proposed
-version: 0.1
+version: 0.2
 updated: 2026-12-05
 links: [ROADMAP, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-019]
 ---
@@ -26,7 +26,7 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | Still legible (020) | Blind side-by-side check by the Product Owner or the volunteer: "clear, and the same signature" | ≥ 90% of the set |
 | Frame hits the ink (021) | Share of the set where the auto frame holds all ink plus margin with no edit | ≥ 90% |
 | No silent cut-off (021) | Results where ink is cut and no notice shows | 0 on the set |
-| Speed (020, 021) | 12 MP photo on the R1 low-end device: ink detection and auto frame; cleanup | Each ≤ 1 s median, aim well under |
+| Responsive (020, 021) | 12 MP photo on the R1 low-end device: the screen stays responsive, progress shows, Cancel works; time is measured and reported | No time limit (Product Owner, 2026-12-05) |
 | Privacy (020, 021) | New permissions, network classes, SDKs, log fields holding image data | 0 |
 
 **Non-goals:** removing ruled-paper lines, stamps or printed text; handwriting recognition; drawing a signature on screen; AI or downloaded models; binarising, thickening, smoothing or redrawing strokes; forcing a ink colour (OQ-2); photo brightness or background fixes for photos (FEAT-002 non-goal); batch (FEAT-022); promising that a portal accepts the result.
@@ -99,15 +99,15 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 ## 7. Non-functional requirements
 | ID | Category | Requirement |
 |---|---|---|
-| NFR-1 | Performance (021) | On the R1 low-end device (about 2 GB RAM [Assumption], FEAT-002 NFR-1), for a 12 MP source: ink detection and auto frame ≤ 1 s median after decode, aiming well under [Hypothesis, measure]. |
-| NFR-2 | Performance (020) | Cleanup of a buffer up to 2 MP ≤ 1 s median [Hypothesis]; Compare responds ≤ 300 ms [Assumption]. |
+| NFR-1 | Performance (021) | No time limit on any device (Product Owner, 2026-12-05: extra time on low-end phones is acceptable). Ink detection and auto frame run off the UI thread, the crop step stays usable with the default frame until the auto frame arrives, progress shows after 500 ms and Cancel works (FR-20). The time on the R1 low-end device (about 2 GB RAM [Assumption], FEAT-002 NFR-1) for a 12 MP source is measured and recorded, not gated. |
+| NFR-2 | Performance (020) | No time limit for cleanup (Product Owner, 2026-12-05); it runs off the UI thread with progress and Cancel, and its time is recorded. Compare switches between the two prepared previews without recomputing, so it stays instant [Assumption]. |
 | NFR-3 | Memory (020, 021) | Extra peak over FEAT-002 NFR-2 ≤ 50 MB [Assumption]. |
 | NFR-4 | Accessibility | Controls ≥ 48 dp; state changes announced politely; notices use icon plus text; contrast AA [Assumption: project target]; 200% font without clipping; the preview has a text description of its state. |
 | NFR-5 | Offline | Fully offline; no model, codec or file is downloaded. |
 | NFR-6 | Localisation | Six languages; Arabic RTL with Western digits [Fact](CLAUDE.md, Localization); status AI-reviewed only. |
 | NFR-7 | Reliability | No crash or ANR on blank white, all-black, 1×1, 200 MP or corrupt input: fall back to FEAT-002 behaviour. |
 | NFR-8 | Privacy | See section 10. |
-| NFR-9 | Test data | CI uses synthetic charts, labelled synthetic. Tuning and acceptance use 20–30 real signature photos in varied conditions from the Product Owner or consenting volunteers, never synthetic stand-ins presented as real, handled per section 10. |
+| NFR-9 | Test data | Three tiers: (1) CI: synthetic stroke charts only, labelled synthetic, in the repository. (2) Tuning: a public signature dataset the Product Owner downloaded (BHSig260 Bengali and Hindi, CEDAR; 16,680 grayscale scans, already cropped and clean [Fact](local check 2026-12-05: about 1,000×280 px, mean paper luminance about 246–250)), used as ink sources for semi-synthetic test pages: each signature is placed on a larger page and given shadow gradients, paper tint, blue ink, noise, a table edge or JPEG loss by a script, so the true ink box and ink mask are known and the section 3 metrics are computed exactly. Used only if its licence allows it (OQ-5). (3) Acceptance: 10–15 real phone photos of signatures from the Product Owner or consenting volunteers, because scans do not show real camera light, noise or perspective. Never synthetic stand-ins presented as real; tiers 2 and 3 handled per section 10. |
 
 ## 8. Validation rules
 | Input | Rule | Message |
@@ -149,7 +149,8 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 - **Claims:** no new claim. Copy follows the FEAT-016 banned-claim list ("secure", "100%", "anonymous", "never leaves"); the existing temp-copy claim covers the new intermediates, which must be deleted by the same rules. Notices never say a cleaned signature meets a form's rules; some forms may need an unedited handwritten signature, so a short "check the form's rules" line is advised (OQ-10).
 - **Screen exposure:** the crop step already hides from recent apps on Android 13+ [Fact](docs/features/FEAT-002-crop-resize/prd.md, FR-26); screenshots are not blocked.
 - **Misuse:** the app only processes an image the user supplies, never draws or generates a signature, which limits its use for forgery; it cannot verify the signature is the user's [Hypothesis].
-- **Real test set (NFR-9):** FEAT-016 NFR-8 allows synthetic fixtures only; this set needs an explicit exception (OQ-5). Rules: adults only, own signature, written consent per volunteer ([PLACEHOLDER] consent record: purpose, where kept, deletion right); files renamed S-001…, location metadata removed, stored in one folder outside the repository, git, cloud sync and backups; never opened in a chat, AI tool or this assistant (images would be sent to a remote model), judged by the Product Owner or volunteer and by numeric metrics; never in docs, screenshots, commits or store art; copied to a test phone only while testing and deleted after; deleted at once on request, and in full within 30 days [Assumption] of the release decision, with a deletion log (count, conditions, date; no images).
+- **Public dataset (NFR-9 tier 2):** signatures of real people collected for research [Hypothesis: the Kaggle copy has no licence file; CEDAR and BHSig260 were released for research use, which may exclude commercial work]. Before use the Product Owner checks the original licences; if they forbid use for a commercial app, tier 2 is dropped. Same handling as the real set below: outside the repository, cloud sync and backups; processed only by local scripts that output numbers; never opened in a chat or AI tool (this assistant included), never in docs, commits, screenshots, store art or the app.
+- **Real test set (NFR-9 tier 3):** FEAT-016 NFR-8 allows synthetic fixtures only; tiers 2 and 3 need an explicit exception (OQ-5). Rules: adults only, own signature, written consent per volunteer ([PLACEHOLDER] consent record: purpose, where kept, deletion right); files renamed S-001…, location metadata removed, stored in one folder outside the repository, git, cloud sync and backups; never opened in a chat, AI tool or this assistant (images would be sent to a remote model), judged by the Product Owner or volunteer and by numeric metrics; never in docs, screenshots, commits or store art; copied to a test phone only while testing and deleted after; deleted at once on request, and in full within 30 days [Assumption] of the release decision, with a deletion log (count, conditions, date; no images).
 
 ## 11. Dependencies
 - FEAT-002 (crop screen, render, FR-8, FR-16, FR-18), FEAT-008 (Fit), FEAT-011 (spec `kind` photo or signature), FEAT-004 (input contract, FR-20 cleanup), FEAT-006 (real-file preview), FEAT-016 (gates, banned claims), FEAT-019 (strings, six languages).
@@ -163,7 +164,7 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 - [ ] **OQ-2** Ink colour. Recommended: keep the hue. Alternatives: add a "Make ink black" option (Could); forced black. Some forms require blue or black ink; the app does not judge.
 - [ ] **OQ-3** Update the roadmap: shared ink step, FEAT-021 first, effort split (0.5 + 1.5 pw may not cover tuning on the real set).
 - [ ] **OQ-4** Approve PRD changes to FEAT-002 and FEAT-008 (section 11).
-- [ ] **OQ-5 (blocking before testing)** Approve the FEAT-016 NFR-8 exception for the real set, and say who supplies the 20–30 photos.
+- [ ] **OQ-5 (blocking before testing)** Approve the FEAT-016 NFR-8 exception for tiers 2 and 3; confirm the public dataset's licences allow use by a commercial app (else drop tier 2); say who supplies the 10–15 real phone photos.
 - [ ] **OQ-6** Cleanup on the final W×H buffer (recommended: keeps FEAT-002's contract and one resample) or at working resolution before the resample (better for small targets). Decide in Stage 6 with the test set.
 - [ ] **OQ-7** Cleanup default ON for signature presets (recommended) or off.
 - [ ] **OQ-8** Margin, speck and border thresholds, and the quality of 140×60 strips: tune on the set.
@@ -174,3 +175,4 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft: FEAT-020 and FEAT-021 in one PRD (Product Owner direction) |
+| 0.2 | 2026-12-05 | Product Owner: no time limit on low-end phones (NFR-1, NFR-2, section 3); test data in three tiers with the downloaded public signature dataset as semi-synthetic ink sources, licence check first (NFR-9, section 10, OQ-5) |
