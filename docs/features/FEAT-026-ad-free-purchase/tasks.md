@@ -1,7 +1,7 @@
 ---
 id: FEAT-026-TASKS
 title: Paid ad-free upgrade (one-time purchase) — Implementation Tasks
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [FEAT-026, FEAT-026-TECH, ADR-009, ADR-001, ADR-008, FEAT-025, FEAT-025-TASKS, FEAT-016, FEAT-016-CLAIMS, FEAT-019, PRIVACY-POLICY]
@@ -370,4 +370,4 @@ _Filled in by T01, T05, T08, T09, T10, T13, T15, T16, T17 and T21 (one row per c
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft (Proposed). 21 tasks, 9.75 d, gates G0, D1, G0b, G1, G2, G-final |
 | 1.0 | 2026-12-05 | Approved by the Product Owner. Open items 1 (signing config wiring), 2 (FR-24 reading) and 3 (FEAT-025 versioning) stay open: 1 before T09, 2 and 3 at D1 |
-| 1.1 | 2026-12-05 | After G0: T01 ticked with option B and pin 0.5.5; T07 gains the no-Play integration test in the API 28 CI job and the not-ready and no-retry mapping checks (tech 1.1, V7). Status Under Discussion until re-approved |
+| 1.1 | 2026-12-05 | After G0: T01 ticked with option B and pin 0.5.5; T07 gains the no-Play integration test in the API 28 CI job and the not-ready and no-retry mapping checks (tech 1.1, V7). Re-approved by the Product Owner 2026-12-05 |

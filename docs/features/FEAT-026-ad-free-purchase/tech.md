@@ -1,7 +1,7 @@
 ---
 id: FEAT-026-TECH
 title: Paid ad-free upgrade (one-time purchase) — Technical Plan
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [FEAT-026, ADR-009, ADR-001, ADR-006, ADR-007, ADR-008, FEAT-025, FEAT-025-TECH, FEAT-016, FEAT-016-CLAIMS, FEAT-019, PRIVACY-POLICY]
@@ -346,4 +346,4 @@ This is about 0.5 pw above the roadmap's 1.5 pw; the Product Owner updates the r
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft (Proposed). Covers FR-1 to FR-30 and NFR-1 to NFR-12; proposes ADR-009 |
 | 1.0 | 2026-12-05 | Approved by the Product Owner; ADR-009 references updated to Approved. Plan open questions OQ-T1 to OQ-T8 keep their defaults |
-| 1.1 | 2026-12-05 | Clarification after the T01 spike and G0 (option B kept): pin 0.5.5; section 4 gateway rule for clients that are not ready and non-retrying calls (V7); section 7.3 B2 to B5 as found, B3 needed for the Billing Library's data-transport logger, B5 not needed; network note names that logger; R1 and R3 updated. Status Under Discussion until re-approved |
+| 1.1 | 2026-12-05 | Clarification after the T01 spike and G0 (option B kept): pin 0.5.5; section 4 gateway rule for clients that are not ready and non-retrying calls (V7); section 7.3 B2 to B5 as found, B3 needed for the Billing Library's data-transport logger, B5 not needed; network note names that logger; R1 and R3 updated. Re-approved by the Product Owner 2026-12-05 |
