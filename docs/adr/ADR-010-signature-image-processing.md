@@ -1,8 +1,8 @@
 ---
 id: ADR-010
 title: Signature ink analysis and cleanup — pure Dart fixed-point engine in worker isolates; paper-field division and capped tone curve
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-06
 links: [FEAT-020, FEAT-021, FEAT-002, FEAT-008, FEAT-016, ADR-001, ADR-003, ADR-004, ADR-005]
 ---
@@ -64,3 +64,4 @@ Recommend **Option A with F1**. Pinned rules: all pixel maths in integers or 16.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft |
+| 1.0 | 2026-12-06 | Approved by the Product Owner (/approve ADR-010) |
