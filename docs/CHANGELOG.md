@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T26: P2 CI green (run 47502977838, 11 min 54 s); G-final accepted with 12 open items (release-checklist rows before store submission)
 - FEAT-025-T25: marked done by the Product Owner without the device runs; coverage and gaps recorded in the Test record
 - FEAT-025-T22: claims register C12–C16, draft Data safety ads column, permission table for the ads build, release checklist rows; policy URL set to the Product Owner's page (not live yet)
 - FEAT-025-T21: ads strings in es (es-419), pt (pt-BR), hi, id and ar (MSA), AI-reviewed only; copy test requires every ads key translated; 200% test in every locale

@@ -210,3 +210,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-025 design | Accepted | 1.1 | Copy table follows PRD 1.2. |
 | 2026-12-05 | FEAT-016-CLAIMS | Changed | 0.5 | FEAT-025-T22 through the FEAT-016 FR-12 procedure: C12–C16, ads inventory column (draft), ads permission table, release checklist rows. Policy URL set by the Product Owner (page not live yet; release blocked until it is). |
 | 2026-12-05 | FEAT-025-T25 | Marked done | — | Product Owner marked T25 done without the device runs; coverage and gaps in the tasks.md Test record. |
+| 2026-12-05 | FEAT-025 G-final | Accepted | tasks 1.1 | Product Owner accepted the 12 open items in tasks.md; store submission waits for the claims.md release checklist. |
