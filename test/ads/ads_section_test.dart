@@ -15,10 +15,12 @@ import 'fake_ads_platform.dart';
 const _unavailable = "This can't open right now. Try again later.";
 
 class _Harness {
-  _Harness({FakeAdsPlatform? platform, this.entitlement = const AlwaysNotAdFree(), this.opener}) : platform = platform ?? FakeAdsPlatform();
+  _Harness({FakeAdsPlatform? platform, this.entitlement = const AlwaysNotAdFree(), this.opener, this.onRemoveAds})
+      : platform = platform ?? FakeAdsPlatform();
   final FakeAdsPlatform platform;
   final AdFreeEntitlement entitlement;
   final UrlOpener? opener;
+  final VoidCallback? onRemoveAds;
   final opened = <Uri>[];
 
   Future<ProviderContainer> pump(
@@ -54,10 +56,10 @@ class _Harness {
           home: Builder(
             builder: (context) => MediaQuery(
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-              child: const Scaffold(
+              child: Scaffold(
                 body: SingleChildScrollView(
-                  padding: EdgeInsets.all(24),
-                  child: AdsSection(textColor: Colors.black),
+                  padding: const EdgeInsets.all(24),
+                  child: AdsSection(textColor: Colors.black, onRemoveAds: onRemoveAds),
                 ),
               ),
             ),
@@ -163,4 +165,33 @@ void main() {
       expect(t.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
     });
   }
+
+  // FEAT-026-T14 (FR-17, AC-6.3; design.md section 2): the one Remove ads row.
+  Finder removeAdsRow() => find.ancestor(of: find.byIcon(Icons.shopping_bag_outlined), matching: find.byType(InkWell));
+
+  for (final state in [AdFreeState.notAdFree, AdFreeState.unknown]) {
+    testWidgets('${state.name}: Remove ads row below Ad choices, 56 dp, one tap calls the callback once (FR-17)', (t) async {
+      var taps = 0;
+      await _Harness(entitlement: FixedAdFree(state), onRemoveAds: () => taps++).pump(t);
+      expect(find.text('Remove ads'), findsOneWidget);
+      expect(t.getRect(removeAdsRow()).top, greaterThanOrEqualTo(t.getRect(_row()).bottom), reason: 'directly below Ad choices');
+      expect(t.getRect(removeAdsRow()).bottom, lessThanOrEqualTo(t.getRect(find.text('Privacy policy')).top));
+      expect(t.getSize(removeAdsRow()).height, greaterThanOrEqualTo(56));
+      await t.tap(removeAdsRow());
+      await t.pump();
+      expect(taps, 1);
+    });
+  }
+
+  testWidgets('ad-free: no Remove ads row; Ad choices reads "Ads are removed" (FR-17)', (t) async {
+    var taps = 0;
+    await _Harness(entitlement: const FixedAdFree(AdFreeState.adFree), onRemoveAds: () => taps++).pump(t);
+    expect(find.text('Remove ads'), findsNothing);
+    expect(find.text('Ads are removed on this phone.'), findsOneWidget);
+  });
+
+  testWidgets('no callback, no row', (t) async {
+    await _Harness().pump(t);
+    expect(find.text('Remove ads'), findsNothing);
+  });
 }

@@ -3,6 +3,12 @@ import 'dart:io';
 
 import 'package:exact_size/app.dart';
 import 'package:exact_size/di/injection.dart';
+import 'package:exact_size/features/ad_free/data/ad_free_cache.dart';
+import 'package:exact_size/features/ad_free/data/ad_free_log.dart';
+import 'package:exact_size/features/ad_free/data/ad_free_service.dart';
+import 'package:exact_size/features/ad_free/domain/ad_free_record.dart';
+import 'package:exact_size/features/ad_free/domain/billing_gateway.dart';
+import 'package:exact_size/features/ad_free/presentation/remove_ads_screen.dart';
 import 'package:exact_size/features/ads/presentation/ads_section.dart';
 import 'package:exact_size/features/compression/data/temp_files.dart';
 import 'package:exact_size/features/crop/data/source_handle.dart';
@@ -20,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../test_support/fake_system_picker.dart';
+import '../../ad_free/fake_billing_gateway.dart';
 
 const _info = SourceInfo(
   rawWidth: 40,
@@ -200,4 +207,35 @@ void main() {
     expect(find.ancestor(of: find.byIcon(Icons.chevron_right), matching: find.byType(ExcludeSemantics)), findsWidgets);
     handle.dispose();
   });
+
+  testWidgets('pick → explainer → Remove ads is 2 taps from app start, within the 3 of FR-17', (tester) async {
+    final service = AdFreeService(
+      gateway: () => FakeBillingGateway(offer: const OfferOk('[PLACEHOLDER]')),
+      cache: _NoCache(),
+      log: AdFreeLog((_) {}),
+      firstFrame: () => Completer<void>().future,
+      listenToLifecycle: false,
+    );
+    getIt.registerSingleton(service);
+    await pumpScreen(tester);
+    await open(tester); // tap 1
+    final row = find.text(l.adFreeRow);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row); // tap 2
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoveAdsScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyScreen), findsOneWidget);
+    unawaited(service.dispose());
+  });
+}
+
+class _NoCache implements AdFreeCache {
+  @override
+  Future<AdFreeRecord?> read() async => null;
+
+  @override
+  Future<bool> write(AdFreeRecord r) async => true;
 }

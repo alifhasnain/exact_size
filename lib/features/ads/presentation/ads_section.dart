@@ -1,5 +1,5 @@
 /// The explainer's Ads section (FEAT-025 FR-7 to FR-10, FR-27, FR-32; design.md section 3):
-/// title, body, the Ad choices row and the privacy-policy link. The only file that uses
+/// title, body, the Ad choices row, FEAT-026's Remove ads row and the privacy-policy link. The only file that uses
 /// url_launcher, and only on a tap (FR-10).
 library;
 
@@ -21,10 +21,14 @@ typedef UrlOpener = Future<bool> Function(Uri url);
 final adsUrlOpenerProvider = Provider<UrlOpener>((ref) => (url) => launchUrl(url, mode: LaunchMode.externalApplication));
 
 class AdsSection extends ConsumerWidget {
-  const AdsSection({super.key, required this.textColor});
+  const AdsSection({super.key, required this.textColor, this.onRemoveAds});
 
   /// The explainer's text colour (Booth), so the section reads as one more part.
   final Color textColor;
+
+  /// FEAT-026 FR-17: opens the Remove-ads screen. A callback, so this folder imports nothing from
+  /// `ad_free`; the explainer passes it. No row without it.
+  final VoidCallback? onRemoveAds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +106,24 @@ class AdsSection extends ConsumerWidget {
             ),
           ),
         ),
+        // FEAT-026 FR-17 (design.md section 2): the only way to the purchase, below Ad choices, while not ad-free.
+        if (onRemoveAds case final open? when !adFree)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: InkWell(
+              onTap: open,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(children: [
+                  ExcludeSemantics(child: Icon(Icons.shopping_bag_outlined, color: textColor)),
+                  const SizedBox(width: 16),
+                  Expanded(child: Text(l.adFreeRow, style: body)),
+                  ExcludeSemantics(child: Icon(Icons.chevron_right, color: textColor)),
+                ]),
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,

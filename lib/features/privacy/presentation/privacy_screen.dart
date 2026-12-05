@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../ui/booth.dart';
+import '../../ad_free/presentation/remove_ads_screen.dart';
 import '../../ads/presentation/ads_section.dart';
 
 /// FEAT-016 explainer (FR-2, FR-3, FR-4; G1 design, t13/explainer_design.md): the notice on the
@@ -55,7 +56,8 @@ class PrivacyScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(body, style: text.bodyLarge?.copyWith(color: Booth.text, height: 1.4)),
                       ],
-                      const AdsSection(textColor: Booth.text), // FEAT-025 FR-7, F7: after part (f)
+                      // FEAT-025 FR-7, F7: after part (f). FEAT-026 FR-18: the only navigation to Remove ads.
+                      AdsSection(textColor: Booth.text, onRemoveAds: () => RemoveAdsScreen.open(context)),
                     ],
                   ),
                 ),
