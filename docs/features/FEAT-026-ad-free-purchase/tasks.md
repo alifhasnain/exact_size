@@ -214,7 +214,7 @@ Module paths follow tech section 2.1: new `lib/features/ad_free/{domain,data,pre
 - **Files:** `docs/features/FEAT-016-on-device-privacy/claims.md` through its section 4 procedure: C16 reworded (PRD OQ-6 default) with check types (code tests T04, T07; device S5 from T17); new C17 (source scan: no WebView, no card input in the folder; manual: the sheet is Play's, from V9); data inventory row "local yes/no purchase flag, never leaves the phone through ExactSize"; permission table row for BILLING equal to T06's `aapt2` output; offline matrix rows (B7): cold start offline with an `adFree` cache (no consent, no SDK call, no slot); Buy and Restore offline (unavailable message ≤ 10 s); Change log line.
 - **Done when:** every `adFree*` key's claim ID exists in the register; every C-ID has a check type; the permission table equals `aapt2 dump permissions`; the register-ID check in `privacy_copy_test.dart` passes; only `[PLACEHOLDER]` for IDs and accounts.
 
-### - [ ] FEAT-026-T19 — Privacy policy section 5 (and sections 2 and 7)
+### - [x] FEAT-026-T19 — Privacy policy section 5 (and sections 2 and 7)
 - **Goal:** the policy says what the purchase does, without placeholders in section 5.
 - **Implements:** FR-29 · **ADRs:** —
 - **Depends on:** T18
@@ -366,6 +366,7 @@ _Filled in by T01, T05, T08, T09, T10, T13, T15, T16, T17 and T21 (one row per c
 | 2026-12-05 | T15 | G2 | Product Owner | **Accepted**: all 9 screenshots, no fixes |
 | 2026-12-05 | — | E1 to E7 deferred | Product Owner | Play Console set-up (developer account, payments profile, upload key, internal test track, `remove_ads` product, licence testers, refunds) deferred; step-by-step guide in `docs/release/play-console-setup.md`. T09, T17 and T21 wait for it; T16, T18, T19 and T20 go on |
 | 2026-12-05 | T18 | Claims register | `claims.md` 0.7; `flutter test test/privacy` | **Pass.** C16 reworded (OQ-6) with FEAT-026 code tests, the S5 device check (pending T17) and the 10 s first-start limit; C17 checks named (V9 pending); inventory rows for the purchase flag and the Billing Library diagnostic logger [Hypothesis]; BILLING row, the permission table equals the T06 `aapt2` output; offline rows (B7) pending T17. Every `adFree*` claim ID (C16, C17) has a register row with a check type; register-ID test passes; no real IDs |
+| 2026-12-05 | T19 | Privacy policy | `docs/legal/privacy-policy.md` 0.2 | **Pass.** Section 5 "Removing ads (one-time purchase)" active, no placeholder: C16 sentence word for word with the first-start limit, C17 (Google Play handles the payment; ExactSize never sees payment details), the yes/no flag as in the inventory row, Restore and refunds through Google Play, the Billing Library's diagnostics. Short version, section 2 and section 7 each name the purchase or flag. Section 3 ("ExactSize's own code does not use the internet") still true. Entity, email, address and date placeholders outside section 5 unchanged |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-009, ADR-001 and ADR-008 before starting a task.

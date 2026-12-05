@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T19: privacy policy draft 0.2 describes the one-time Remove ads purchase (section 5) and the on-phone flag (sections 2 and 7)
 - FEAT-026-T18: claims register 0.7 (C16 reworded, C17 checks, purchase-flag and billing-diagnostics inventory rows, BILLING permission, offline rows)
 - FEAT-026-T15: G2 accepted (9 phone screenshots from the demo target)
 - FEAT-026-T14: "Remove ads" row in the explainer's Ads section (below Ad choices, hidden when ad-free) opening the Remove-ads screen; one-entry-point source test

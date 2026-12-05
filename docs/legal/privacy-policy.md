@@ -2,7 +2,7 @@
 id: PRIVACY-POLICY
 title: ExactSize privacy policy (website text)
 status: Proposed
-version: 0.1
+version: 0.2
 updated: 2026-12-05
 links: [FEAT-016-CLAIMS, FEAT-025, FEAT-026]
 ---
@@ -38,6 +38,7 @@ This policy explains what happens to your information when you use ExactSize. We
 - You do not need an account. We do not run servers that store your data.
 - ExactSize shows ads from Google. Google's ad software can collect some device data, such as your phone's advertising ID. The ads are not personalised.
 - Where the law requires it, you are asked for consent before ads are shown, and you can change your choice at any time.
+- You can pay once to remove ads. Google Play handles the payment; ExactSize never sees your payment details.
 
 ## 1. Your photos and files
 
@@ -52,6 +53,7 @@ This policy explains what happens to your information when you use ExactSize. We
 - **No account.** ExactSize has no sign-in and no user profile.
 - **Settings and form choices** (for example the size you entered) stay on your phone.
 - **Logs.** ExactSize's own logs hold only short status codes (for example "save failed"), never your photo, file names or the values you typed. They stay on your phone. We do not receive them.
+- **Ad-free purchase.** If you remove ads, a yes/no flag on your phone records it (section 5).
 - **Backup.** ExactSize turns off cloud backup and device transfer for its app data.
 
 We do not sell your information, and we do not receive personal information about you from ExactSize.
@@ -88,11 +90,16 @@ For how Google uses this data, see:
 - **Change your choice at any time.** Open **How your photos are handled** on the first screen, then tap **Ad choices**. Where no consent choice is needed in your region, the row says so.
 - **Advertising ID.** You can reset or delete your advertising ID in your phone's settings (on most phones: Settings > Google > Ads, or Settings > Privacy > Ads).
 
-## 5. Ad-free option
+## 5. Removing ads (one-time purchase)
 
-[PLACEHOLDER: keep this section only once the one-time ad-free purchase is available in the app.]
+You can pay once to remove ads: open **How your photos are handled**, then tap **Remove ads**.
 
-If you buy the one-time ad-free option, ExactSize stops showing ads and does not start the ad software. The purchase is handled by Google Play. We do not see your payment details. Google Play's own terms and privacy policy apply to the purchase.
+- **What it does.** Once your purchase is confirmed on this phone, ads and the ad software stay off. The purchase removes ads and nothing else. On the very first start after installing, ads can appear for a few seconds until Google Play confirms the purchase; they disappear as soon as it does.
+- **Who handles the payment.** Google Play handles the purchase and the payment. ExactSize never sees your payment details, and it does not receive your name, email address or order number.
+- **What ExactSize keeps.** Only a yes/no flag on your phone saying whether ads are removed, the time ExactSize last checked it with Google Play, and a format number. It contains no account, payment or device identifier, and it is excluded from cloud backup and device transfer.
+- **Your purchase and your Google account.** The purchase belongs to your Google account. On another phone, or after reinstalling, tap **Restore purchase**. Refunds are handled by Google Play; after a refund, ads come back.
+- **Google's billing software.** The purchase uses Google's billing software (the Google Play Billing Library) inside the app, which declares the billing permission. It may send diagnostic information about its own operation to Google. ExactSize does not give it your photos or anything you type.
+- Google Play's own terms and privacy policy apply to the purchase: https://policies.google.com/privacy
 
 ## 6. Children
 
@@ -102,6 +109,7 @@ ExactSize is a general-audience app. It is not directed at children under 13, an
 
 - ExactSize's temporary copies: until you finish, or the next app start at the latest.
 - ExactSize's settings and logs: on your phone until you clear the app's data or uninstall it.
+- The ad-free flag: on your phone until you clear the app's data or uninstall it; your purchase itself stays with your Google account and can be restored.
 - Your consent choice: stored on your phone by Google's consent software until you change it, clear the app's data, uninstall the app, or it expires.
 - Data collected by Google's ad software: kept by Google under its own retention rules (see Google's Privacy Policy).
 
