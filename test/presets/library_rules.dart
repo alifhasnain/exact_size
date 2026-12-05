@@ -2,6 +2,7 @@ import 'package:exact_size/features/compression/domain/target_validator.dart';
 import 'package:exact_size/features/crop/domain/crop_types.dart';
 import 'package:exact_size/features/crop/domain/target_check.dart';
 import 'package:exact_size/features/presets/domain/source_note.dart';
+import 'package:exact_size/features/target/domain/target_spec.dart' show minDpi, maxDpi;
 
 /// FEAT-011 FR-19 CI rules (tech section 5), stricter than the runtime parser and never
 /// shipped. Messages are the PRD section 8 texts with id and kind filled in.
@@ -97,7 +98,7 @@ void _spec(List<String> p, String id, Map s) {
   var bad = notes is! List;
   for (final n in notes is List ? notes : const []) {
     final ok = switch (n) {
-      {'code': 'dpi', 'dpi': final int dpi} when n.length == 2 => dpi >= 1 && dpi <= 1200,
+      {'code': 'dpi', 'dpi': final int dpi} when n.length == 2 => dpi >= minDpi && dpi <= maxDpi,
       {'code': 'background' || 'content'} when n.length == 1 => true,
       _ => false,
     };

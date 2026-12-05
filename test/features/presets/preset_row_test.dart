@@ -8,6 +8,8 @@ import 'package:exact_size/features/presets/data/preset_asset_source.dart';
 import 'package:exact_size/features/presets/presentation/preset_list_screen.dart';
 import 'package:exact_size/features/presets/presentation/preset_providers.dart';
 import 'package:exact_size/features/target/domain/target_spec.dart';
+import 'package:exact_size/features/target/presentation/target_form_controller.dart';
+import 'package:exact_size/features/target/domain/target_input.dart';
 import 'package:exact_size/features/target/presentation/target_screen.dart';
 import 'package:exact_size/ui/booth.dart';
 import 'package:flutter/services.dart';
@@ -200,7 +202,26 @@ void main() {
     await pump(tester);
     await pick(tester, 'Photo');
     await tapContinue(tester);
-    expect(specs.single, const TargetSpec(width: 200, height: 230, minKb: 20, maxKb: 50, format: OutputFormat.jpeg));
+    // FEAT-010 FR-7: the form's DPI 200 comes along.
+    expect(specs.single, const TargetSpec(width: 200, height: 230, minKb: 20, maxKb: 50, format: OutputFormat.jpeg, dpi: 200));
+  });
+
+  testWidgets('FEAT-010 FR-8: clearing or editing the DPI hides only the DPI note; the row and other notes stay', (tester) async {
+    await pump(tester);
+    await pick(tester, 'Photo');
+    final form = ProviderScope.containerOf(tester.element(find.byType(TargetScreen))).read(targetFormProvider.notifier);
+    List<String> texts() => tester.widgetList<BoothNotice>(find.byType(BoothNotice)).map((n) => n.text).toList();
+    expect(texts().join(), contains('DPI'));
+    for (final dpi in ['', '300']) {
+      form.setText(TargetField.dpi, dpi);
+      await tester.pumpAndSettle();
+      expect(texts().join(), isNot(contains('DPI')), reason: 'dpi "$dpi"');
+      expect(texts().join(), contains('backgrounds'));
+      expect(applied, findsOneWidget);
+    }
+    form.setText(TargetField.dpi, '٢٠٠');
+    await tester.pumpAndSettle();
+    expect(texts().join(), contains('DPI'));
   });
 
   testWidgets('the upscale notice shows as for manual entry (AC-4.6)', (tester) async {

@@ -18,11 +18,13 @@ enum FormCategory {
   final String json;
 }
 
-/// A form rule the app does not change, shown as a note (FR-14).
+/// A form rule shown as a note (FR-14). The app changes none of them except [DpiNote], which
+/// FEAT-010 reads as the form's DPI and writes into the file (OQ-6 option A).
 sealed class NotCovered {
   const NotCovered();
 }
 
+/// The form's DPI: fills the target's DPI field (FEAT-010 FR-7), noted while the field holds it (FR-8).
 final class DpiNote extends NotCovered {
   const DpiNote(this.dpi);
   final int dpi;
@@ -77,13 +79,24 @@ final class PresetSpec {
   /// The form states a KB range and format but no pixel size (FR-3, 2.0).
   bool get kbOnly => width == null;
 
+  /// The form's DPI (FEAT-010 OQ-6 option A): the first [DpiNote], or null.
+  int? get dpi => notCovered.whereType<DpiNote>().firstOrNull?.dpi;
+
   /// What `TargetFormController.fill` gets on a pick (FR-11). A full spec replaces all five values
   /// (no minimum gives ''); a KB-only spec keeps [current] width and height exactly as they are.
+  /// Both set the DPI to the form's, or empty it (FEAT-010 FR-7).
   TargetInput applyTo(TargetInput current) {
     final min = minKb == null ? '' : '$minKb';
-    if (kbOnly) return current.copyWith(minKb: min, maxKb: '$maxKb', format: format);
-    return TargetInput(width: '$width', height: '$height', minKb: min, maxKb: '$maxKb', format: format);
+    final d = dpi == null ? '' : '$dpi';
+    if (kbOnly) return current.copyWith(minKb: min, maxKb: '$maxKb', format: format, dpi: d);
+    return TargetInput(width: '$width', height: '$height', minKb: min, maxKb: '$maxKb', format: format, dpi: d);
   }
+
+  /// The notes to show on the target step for [current]: the DPI note only while the DPI field still
+  /// holds the form's DPI (FEAT-010 FR-8). [matches] stays on the five values, so clearing the DPI
+  /// keeps the applied row and its other notes.
+  Iterable<NotCovered> notesFor(TargetInput current) => notCovered.where(
+      (n) => n is! DpiNote || readNumber(cleanNumberText(current.dpi)) == Whole(n.dpi));
 
   /// Whether [current] still holds this spec (FR-13): each field read with FEAT-005's own cleaning,
   /// so leading zeros and native digits match. A KB-only spec ignores width and height.
