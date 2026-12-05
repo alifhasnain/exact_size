@@ -225,3 +225,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-026 G2 | Accepted | tasks 1.1 | All 9 Remove-ads and Ads-section screenshots accepted, no fixes. |
 | 2026-12-05 | FEAT-026 E1–E7 | Deferred | tasks 1.1 | Product Owner defers the Play Console set-up; guide `docs/release/play-console-setup.md` 0.1. T09, T17, T21 wait; other tasks continue. |
 | 2026-12-05 | FEAT-010 | Approved | 1.0 | Approved with OQ-1 open as a risk: build as cheap parity, last in Phase B, first to cut, no portal claims (no source shows a portal reads DPI). OQ-2 no check row, OQ-3 preset and field, OQ-4 folded under more options, OQ-5 1–1,200. |
+| 2026-12-05 | FEAT-010-TECH | Approved | 1.0 | No ADR; OQ-6 option A (preset notCovered dpi entry read as the form DPI); OQ-T1 accepted (fifth key is the More options toggle, screen readers reuse the visible label); OQ-T2 to the design pass. No shipped preset has a DPI today. |

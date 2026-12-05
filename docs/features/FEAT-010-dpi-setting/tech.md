@@ -1,8 +1,8 @@
 ---
 id: FEAT-010-TECH
 title: DPI metadata setting — Technical Plan
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-05
 links: [FEAT-010, FEAT-004, FEAT-005, FEAT-011, FEAT-015, FEAT-016, FEAT-016-CLAIMS, FEAT-018, FEAT-019, ADR-001, ADR-002]
 ---
@@ -104,10 +104,11 @@ PCI-DSS, money and credentials: N/A. DPI is not personal data, but a preset's DP
 DPI row on the check screen (OQ-2); EXIF/XMP resolution; reading the source photo's DPI; cm/mm conversion; saving DPI in custom presets (FEAT-012, OQ-7); a separate screen-reader-only string; an automated "no portal claim" text scan (manual checklist instead); schema change for presets (option B).
 
 ## 12. Open questions
-- **OQ-T1** Confirm the fifth new key is the "More options" toggle label and the screen-reader label reuses "DPI (optional)" (PRD section 8 allowed merging).
+- **OQ-T1** (Accepted with the plan, 2026-12-05.) Confirm the fifth new key is the "More options" toggle label and the screen-reader label reuses "DPI (optional)" (PRD section 8 allowed merging).
 - **OQ-T2** Placement of the toggle and whether DPI keeps the Next/Done chain after Max: decided in the design pass.
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft; OQ-6 decided as option A (keep `notCovered` dpi entry) |
+| 1.0 | 2026-12-05 | Approved; OQ-T1 accepted, OQ-T2 left to the design pass |
