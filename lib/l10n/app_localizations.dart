@@ -743,6 +743,36 @@ abstract class AppLocalizations {
   /// **'Maximum size'**
   String get targetLabelMax;
 
+  /// FEAT-010 target step: label of the folded section that holds the optional DPI field (OQ-4).
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get targetMoreOptions;
+
+  /// FEAT-010 FR-1: label of the optional DPI field; also its screen-reader label (tech OQ-T1). Keep DPI as is.
+  ///
+  /// In en, this message translates to:
+  /// **'DPI (optional)'**
+  String get targetLabelDpi;
+
+  /// FEAT-010 FR-9: helper line under the DPI field. Must not suggest sharper, bigger or accepted files (FR-12).
+  ///
+  /// In en, this message translates to:
+  /// **'A label stored in the file. It does not change the pixels.'**
+  String get targetDpiHelper;
+
+  /// FEAT-010 FR-2: error when the DPI is outside 1 to 1,200. min and max are already formatted whole numbers in bidi isolates. Keep DPI as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a DPI between {min} and {max}.'**
+  String targetDpiOutOfRange(String min, String max);
+
+  /// FEAT-010 FR-2: error when the DPI has a decimal or group separator. Keep DPI as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a whole number for DPI.'**
+  String get targetDpiNotWhole;
+
   /// FEAT-005 target step: helper text under the minimum size field; empty means no minimum.
   ///
   /// In en, this message translates to:
@@ -1222,10 +1252,10 @@ abstract class AppLocalizations {
   /// **'Enter sizes yourself'**
   String get presetEnterYourself;
 
-  /// FEAT-011 FR-14: note on a spec whose form also states a DPI. dpi is an already formatted whole number in a bidi isolate. Keep DPI as is.
+  /// FEAT-011 FR-14, FEAT-010 FR-8: note on a spec whose form states a DPI; shown on the target step only while the DPI field holds it. ExactSize writes that DPI into the file as a label. dpi is an already formatted whole number in a bidi isolate. Keep DPI as is.
   ///
   /// In en, this message translates to:
-  /// **'This form also asks for {dpi} DPI. ExactSize does not set DPI.'**
+  /// **'This form also asks for {dpi} DPI. ExactSize adds it to the file.'**
   String presetNoteDpi(String dpi);
 
   /// FEAT-011 FR-14: note on a spec whose form also states a background rule. Never name a colour.

@@ -59,7 +59,7 @@ void main() {
   });
 
   test('DPI note with 200, fixed notes', () {
-    expect(s.note(const DpiNote(200)), 'This form also asks for ${lri}200$pdi DPI. ExactSize does not set DPI.');
+    expect(s.note(const DpiNote(200)), 'This form also asks for ${lri}200$pdi DPI. ExactSize adds it to the file.');
     expect(s.note(const BackgroundNote()), contains('does not change backgrounds'));
     expect(s.note(const ContentNote()), contains('does not check them'));
   });

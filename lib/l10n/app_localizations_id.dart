@@ -445,6 +445,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get targetLabelMax => 'Ukuran maksimum';
 
   @override
+  String get targetMoreOptions => 'More options';
+
+  @override
+  String get targetLabelDpi => 'DPI (optional)';
+
+  @override
+  String get targetDpiHelper =>
+      'A label stored in the file. It does not change the pixels.';
+
+  @override
+  String targetDpiOutOfRange(String min, String max) {
+    return 'Enter a DPI between $min and $max.';
+  }
+
+  @override
+  String get targetDpiNotWhole => 'Use a whole number for DPI.';
+
+  @override
   String get targetOptional => 'Opsional';
 
   @override

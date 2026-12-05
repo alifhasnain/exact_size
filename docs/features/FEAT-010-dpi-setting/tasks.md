@@ -43,7 +43,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** `preset_types.dart` (`PresetSpec.dpi`, `applyTo` sets `'$dpi'` or `''` for full and KB-only specs, `notesFor(TargetInput)`, `matches` unchanged, doc comments on `NotCovered`/`DpiNote`); `preset_row.dart` iterates `notesFor`; `test/presets/library_rules.dart` uses `minDpi`/`maxDpi`; `preset_types_test`, `preset_row_test`. Fixture library only.
 - **Done when:** applying the fixture spec with DPI sets the field to its value; a spec without DPI empties it (also after one with DPI); a KB-only spec with DPI sets it; `notesFor` keeps the DPI note only while the field reads `Whole(dpi)` and drops it after edit or clear; clearing DPI keeps the applied row "form · kind" and the FEAT-008 background note (`matches` on five values); library rules still reject 0 and 1201; `assets/presets/presets.json` unchanged in `git diff`.
 
-### - [ ] FEAT-010-T03 — English strings in `app_en.arb`
+### - [x] FEAT-010-T03 — English strings in `app_en.arb`
 - **Implements:** FR-8, FR-9, NFR-4 (English) · **ADRs:** —
 - **Depends on:** —
 - **Size:** XS
