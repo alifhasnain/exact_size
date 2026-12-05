@@ -689,7 +689,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adsChoicesUnavailable =>
-      'Las opciones de anuncios no se pueden abrir ahora. Inténtalo de nuevo más tarde.';
+      'No se puede abrir ahora. Inténtalo de nuevo más tarde.';
 
   @override
   String get adsPolicyLink => 'Política de privacidad';

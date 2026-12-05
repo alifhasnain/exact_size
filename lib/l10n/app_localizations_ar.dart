@@ -687,7 +687,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adsChoicesUnavailable =>
-      'تعذّر فتح خيارات الإعلانات الآن. حاول مرة أخرى لاحقًا.';
+      'تعذّر فتح هذا الآن. حاول مرة أخرى لاحقًا.';
 
   @override
   String get adsPolicyLink => 'سياسة الخصوصية';

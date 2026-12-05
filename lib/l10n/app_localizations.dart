@@ -1135,7 +1135,7 @@ abstract class AppLocalizations {
   /// FEAT-025 CR-4: shown under the Ad choices label when the user's region needs no consent choice. Register: C14.
   ///
   /// In en, this message translates to:
-  /// **'No ad choice is needed where you are. Ads here are not personalised.'**
+  /// **'No ad choice is needed where you are. Ads are not personalised.'**
   String get adsChoicesNotNeeded;
 
   /// FEAT-025 FR-27: replaces the Ad choices label after the one-time ad-free purchase. Register: C16.
@@ -1144,10 +1144,10 @@ abstract class AppLocalizations {
   /// **'Ads are removed on this phone.'**
   String get adsRemoved;
 
-  /// FEAT-025 FR-9, CR-3, FEAT-016 F8: short message when the options form or the policy link cannot open. Do not mention the internet, a connection or the network.
+  /// FEAT-025 FR-9, CR-3, FEAT-016 F8: short message when the options form or the policy link cannot open (PRD 1.2: it names neither, so it fits both). Do not mention the internet, a connection or the network.
   ///
   /// In en, this message translates to:
-  /// **'Ad choices can\'t open right now. Try again later.'**
+  /// **'This can\'t open right now. Try again later.'**
   String get adsChoicesUnavailable;
 
   /// FEAT-025 FR-10: link that opens the privacy policy in the browser.

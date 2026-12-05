@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_ads_platform.dart';
 
 /// FEAT-025-T19 (FR-7 to FR-10, FR-27, FR-32, CR-3; design.md section 3): the explainer's Ads section.
-const _unavailable = "Ad choices can't open right now. Try again later.";
+const _unavailable = "This can't open right now. Try again later.";
 
 class _Harness {
   _Harness({FakeAdsPlatform? platform, this.entitlement = const AlwaysNotAdFree(), this.opener}) : platform = platform ?? FakeAdsPlatform();
@@ -90,7 +90,7 @@ void main() {
 
   testWidgets('no choice needed where consent is not required: row is static with the note (FR-9)', (t) async {
     await _Harness().pump(t);
-    expect(find.text('No ad choice is needed where you are. Ads here are not personalised.'), findsOneWidget);
+    expect(find.text('No ad choice is needed where you are. Ads are not personalised.'), findsOneWidget);
     expect(t.widget<InkWell>(_row()).onTap, isNull);
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });

@@ -680,14 +680,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adsChoicesNotNeeded =>
-      'No ad choice is needed where you are. Ads here are not personalised.';
+      'No ad choice is needed where you are. Ads are not personalised.';
 
   @override
   String get adsRemoved => 'Ads are removed on this phone.';
 
   @override
   String get adsChoicesUnavailable =>
-      'Ad choices can\'t open right now. Try again later.';
+      'This can\'t open right now. Try again later.';
 
   @override
   String get adsPolicyLink => 'Privacy policy';

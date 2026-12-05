@@ -137,7 +137,7 @@
   "adsChoices": "Opciones de anuncios",
   "adsChoicesNotNeeded": "En tu región no tienes que elegir opciones de anuncios. Los anuncios no son personalizados.",
   "adsRemoved": "Se quitaron los anuncios de este celular.",
-  "adsChoicesUnavailable": "Las opciones de anuncios no se pueden abrir ahora. Inténtalo de nuevo más tarde.",
+  "adsChoicesUnavailable": "No se puede abrir ahora. Inténtalo de nuevo más tarde.",
   "adsPolicyLink": "Política de privacidad",
   "adsSlotLabel": "Anuncio",
   "presetChooseForm": "Elegir un formulario",

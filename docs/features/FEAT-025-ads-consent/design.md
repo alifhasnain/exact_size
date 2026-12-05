@@ -1,7 +1,7 @@
 ---
 id: FEAT-025-DESIGN
 title: Ads with consent flow (pick layout, ad slot, explainer Ads section) — lean design (impeccable, gate G1)
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [FEAT-025, FEAT-025-TECH, FEAT-025-TASKS, FEAT-001, FEAT-016, PRODUCT.md]
@@ -91,4 +91,4 @@ Added after part (f), same rhythm as the six parts above it:
 |---|---|---|
 | 0.1 | 2026-12-05 | Lean G1 design pass |
 | 1.0 | 2026-12-05 | Accepted by the Product Owner at G1 |
-| 1.1 | 2026-12-05 | Copy table follows PRD 1.2: `adsChoicesUnavailable` and `adsChoicesNotNeeded` wording (T21 review, Product Owner chose to fix the English first). Under Discussion until the Product Owner accepts it |
+| 1.1 | 2026-12-05 | Copy table follows PRD 1.2: `adsChoicesUnavailable` and `adsChoicesNotNeeded` wording (T21 review, Product Owner chose to fix the English first). Accepted by the Product Owner 2026-12-05 |

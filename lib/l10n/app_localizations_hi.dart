@@ -695,7 +695,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get adsChoicesUnavailable =>
-      'विज्ञापन विकल्प अभी नहीं खुल पा रहे हैं। बाद में फिर से कोशिश करें।';
+      'यह अभी नहीं खुल पा रहा है। बाद में फिर से कोशिश करें।';
 
   @override
   String get adsPolicyLink => 'निजता नीति';

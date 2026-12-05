@@ -692,7 +692,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adsChoicesUnavailable =>
-      'Pilihan iklan tidak dapat dibuka saat ini. Coba lagi nanti.';
+      'Tidak dapat dibuka saat ini. Coba lagi nanti.';
 
   @override
   String get adsPolicyLink => 'Kebijakan privasi';
