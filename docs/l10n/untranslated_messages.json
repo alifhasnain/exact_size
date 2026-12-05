@@ -1,1 +1,97 @@
-{}
+{
+  "ar": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ],
+
+  "es": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ],
+
+  "hi": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ],
+
+  "id": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ],
+
+  "pt": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ],
+
+  "pt_BR": [
+    "adFreeRow",
+    "adFreeTitle",
+    "adFreeBenefit",
+    "adFreeBuy",
+    "adFreeRestore",
+    "adFreePayNote",
+    "adFreeAccountNote",
+    "adFreeChecking",
+    "adFreePending",
+    "adFreeDone",
+    "adFreeRestoreNone",
+    "adFreeUnavailable",
+    "adFreeError"
+  ]
+}

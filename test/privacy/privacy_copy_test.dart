@@ -23,7 +23,15 @@ const connectivityKeys = {'pickSourceUnavailable', 'privacyOffline', 'privacyOff
 final connectivityWords = RegExp(r'internet|connect|network|offline|online', caseSensitive: false);
 
 bool isPrivacyKey(String key) =>
-    key.startsWith('privacy') || key.startsWith('ads') || key == 'pickPrivacyNote' || key == 'exportPrivacy';
+    key.startsWith('privacy') || key.startsWith('ads') || key.startsWith('adFree') || key == 'pickPrivacyNote' || key == 'exportPrivacy';
+
+/// FEAT-026 FR-25, FR-30: the Remove-ads keys; the claim-bearing ones and their register IDs.
+bool isAdFreeKey(String key) => key.startsWith('adFree');
+const adFreeClaims = {'adFreeBenefit': 'C16', 'adFreeDone': 'C16', 'adFreePayNote': 'C17'};
+
+/// FR-30: the purchase unlocks ad removal only; FR-18: no urgency, scarcity or guilt.
+final adFreeOverpromise = RegExp(r'premium|pro|unlock|feature|bonus|forever|lifetime|limited|today only|hurry|last chance|support us|'
+    r'secure|safe', caseSensitive: false);
 
 /// FEAT-025 (FEAT-016 2.0 F6): the Ads section of the explainer has its own 50-word cap.
 bool isAdsKey(String key) => key.startsWith('ads') || key.startsWith('privacyAds');
@@ -131,7 +139,7 @@ void main() {
         if (key.startsWith('@') && value is Map && value['description'] is String)
           for (final m in RegExp(r'\bC\d+\b').allMatches(value['description'] as String)) m.group(0),
     };
-    expect(cited, containsAll(['C12', 'C14', 'C15', 'C16']));
+    expect(cited, containsAll(['C12', 'C14', 'C15', 'C16', 'C17']));
     expect(cited.difference(rows), isEmpty);
   });
 
@@ -169,6 +177,24 @@ void main() {
     for (final s in bodies.expand(sentences)) {
       expect(words(s), lessThanOrEqualTo(20), reason: s);
     }
+  });
+
+  test('Remove-ads strings: short sentences, claim IDs, ad removal only (FEAT-026 FR-18, FR-25, FR-30)', () {
+    final keys = english.keys.where(isAdFreeKey).toList();
+    expect(keys, hasLength(13));
+    expect(bannedClaims({for (final k in keys) k: english[k]!}), isEmpty);
+    for (final k in keys) {
+      for (final s in sentences(english[k]!)) {
+        expect(words(s), lessThanOrEqualTo(20), reason: '$k: $s');
+      }
+      expect(adFreeOverpromise.hasMatch(english[k]!), isFalse, reason: '$k promises more than ad removal');
+    }
+    for (final MapEntry(key: k, value: id) in adFreeClaims.entries) {
+      expect(((en['@$k'] as Map)['description'] as String), contains(id), reason: k);
+    }
+    expect(english['adFreeBuy'], contains('{price}'));
+    expect(keys.where((k) => k != 'adFreeBuy' && english[k]!.contains('{')), isEmpty);
+    expect(connectivityTalk({for (final k in keys) k: english[k]!}), isEmpty);
   });
 
   test('Ads section: at most 50 words, no sentence over 20 words, every ads key present (FEAT-025 FR-32, F6)', () {
@@ -218,6 +244,12 @@ void main() {
           'privacyFileDetails: Privacy copy contains a banned claim: $phrase. Scope it to ExactSize or remove it (FEAT-016 FR-5).',
         ]);
       }
+    });
+
+    test('FEAT-026: an overpromise or a long sentence in a Remove-ads key fails', () {
+      expect(adFreeOverpromise.hasMatch('Unlock premium features.'), isTrue);
+      expect(adFreeOverpromise.hasMatch('Pay once. ExactSize shows no more ads.'), isFalse);
+      expect(bannedClaims({...english, 'adFreePayNote': 'Your payment is encrypted.'}), hasLength(1));
     });
 
     test('network talk in a key outside the allow-list fails', () {

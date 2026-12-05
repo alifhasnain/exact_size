@@ -1305,6 +1305,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These sizes were last checked more than {days} days ago. Check your form\'s notice or instructions before you upload.'**
   String presetCheckNoticeOld(String days);
+
+  /// FEAT-026 FR-17: the one row in the explainer's Ads section, below Ad choices, that opens the Remove-ads screen. A verb phrase, like a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads'**
+  String get adFreeRow;
+
+  /// FEAT-026 FR-20: title of the Remove-ads screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads'**
+  String get adFreeTitle;
+
+  /// FEAT-026 FR-20, FR-30: the one benefit sentence. Promise ad removal only, nothing else. No urgency or guilt wording. Register: C16.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once. ExactSize shows no more ads.'**
+  String get adFreeBenefit;
+
+  /// FEAT-026 FR-7, FR-20: the buy button. price is Google Play's formatted price with its currency, already in a bidi isolate; keep it exactly as given.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads for {price}'**
+  String adFreeBuy(String price);
+
+  /// FEAT-026 FR-10: button that checks Google Play for an earlier purchase on this Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get adFreeRestore;
+
+  /// FEAT-026 FR-20: payment sentence. Payment may be a card, carrier billing or a mobile wallet, so keep 'payment details' general. Do not add 'secure' or similar. Register: C17.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play handles your payment. ExactSize never sees your payment details.'**
+  String get adFreePayNote;
+
+  /// FEAT-026 FR-11, FR-20: account sentence. 'Restore purchase' is the button label above; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase belongs to your Google account. On another phone, tap Restore purchase.'**
+  String get adFreeAccountNote;
+
+  /// FEAT-026 tech 2.5: status while Google Play is asked (at most 10 seconds).
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your purchase…'**
+  String get adFreeChecking;
+
+  /// FEAT-026 FR-13: status for a pending payment (for example a slow payment method). Ads stay until it completes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is pending. Ads are removed when it completes.'**
+  String get adFreePending;
+
+  /// FEAT-026 FR-22: status after a completed purchase or restore. Register: C16.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Ads are removed.'**
+  String get adFreeDone;
+
+  /// FEAT-026 FR-10: status after Restore when Google Play reports no purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase found for this Google account.'**
+  String get adFreeRestoreNone;
+
+  /// FEAT-026 FR-16: status when Google Play cannot be reached or has no price. Do not mention the internet, a connection or the network.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying is not available right now. Try again later.'**
+  String get adFreeUnavailable;
+
+  /// FEAT-026 FR-15: status after a failed purchase. 'Restore purchase' is the button label; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. If you paid, tap Restore purchase.'**
+  String get adFreeError;
 }
 
 class _AppLocalizationsDelegate

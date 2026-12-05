@@ -2,7 +2,7 @@
 id: FEAT-016-CLAIMS
 title: ExactSize privacy claims register, data inventory and release checklist
 status: Proposed
-version: 0.5
+version: 0.6
 updated: 2026-12-05
 links: [FEAT-016, FEAT-016-TECH, FEAT-016-TASKS, FEAT-018, FEAT-007, FEAT-011, FEAT-013, FEAT-014, FEAT-025, FEAT-027]
 ---
@@ -37,6 +37,7 @@ Check types:
 | C14 | The ads are not personalised (Google's term: non-personalised ads) | FEAT-025 FR-11, FR-22, CR-8: `test/ads/ad_units_test.dart` (every request is `AdRequest(nonPersonalizedAds: true)`, sent as `npa=1`; rating cap G); vendor console set to non-personalised only (section 6); Topics and Attribution permissions removed (section 3) | n/a | True under OQ-1 option A | True | code test + manual checklist (vendor console) | privacyAdsTitle, privacyAds, adsChoicesNotNeeded |
 | C15 | You can change or withdraw your ad choice at any time | FEAT-025 FR-7, FR-8: `test/ads/ads_section_test.dart` (the Ad choices row opens the vendor's options form; a failure shows the neutral message), `test/ads/ad_slot_test.dart` (withdrawal removes the banner within 1 s); vendor form per region (section 6) | n/a | True | True | code test + manual checklist | adsChoices |
 | C16 | After the one-time purchase, ads and the ad SDK stay off | FEAT-025 FR-25, FR-27, CR-11: `test/ads/ad_gate_test.dart`, `test/ads/ads_controller_test.dart` (`adFree` and `unknown` make zero platform calls); release-candidate capture (section 6) | n/a | True once FEAT-026 ships | True once FEAT-026 ships | code test + manual checklist (capture pending) | adsRemoved |
+| C17 | Google Play handles the payment; ExactSize never sees payment details | FEAT-026 FR-20, FR-23: `test/ad_free/ad_free_isolation_test.dart` (no token, order ID or receipt outside the gateway; no text field in the ad-free folder), `test/ad_free/play_billing_gateway_test.dart` (no account or profile ID sent); the purchase sheet is Google Play's own (FEAT-026 T09 V9, manual) | n/a | True once FEAT-026 ships | True once FEAT-026 ships | code test + manual checklist (V9 pending) | adFreePayNote |
 
 Every `privacy*` explainer key and every ads key that makes a claim names its claim IDs in its `@description` in `lib/l10n/app_en.arb`. `test/privacy/privacy_copy_test.dart` checks this, and checks that each cited ID has a row above.
 
@@ -169,3 +170,4 @@ These are copied verbatim from the FEAT-016 PRD. Each owner copies its part into
 | 0.3 | 2026-11-28 | Offline row "Pick a preset: source note" (FEAT-014-T10, NFR-3); no new claim, permission or data item |
 | 0.4 | 2026-11-29 | Claim C11 (saved file carries no location, camera model or time taken; FEAT-018-T10, FR-11, AC-6.1), Location inventory note, FR-12 release-checklist line. Explainer key privacyFileDetails translated via `/l10n-translate`; FEAT-016 PRD 1.2 approved 2026-11-29; decision logged. No new permission, SDK, network call or data item |
 | 0.5 | 2026-12-05 | FEAT-025-T22 (F10, F11), through the FR-12 procedure: claims C12 to C16 with check types (C1, C5, C6, C7 already carry their ads-build columns); data inventory gains a draft ads column from the vendor disclosure ([Hypothesis] rows, page [PLACEHOLDER]); permission table now lists the ads build (aapt2 on the release APK, application ID renamed); offline rows for the ads build; release checklist rows for FEAT-025 FR-13 and FR-34, the policy URL, vendor console and Android vitals. Explainer Ads part translated (T21); FEAT-016 PRD 2.0 approved 2026-12-05; decision logged |
+| 0.6 | 2026-12-05 | FEAT-026-T11 (FEAT-016 3.0 B6, approved at D1): claim C17 (Google Play handles the payment; ExactSize never sees payment details) with its check, cited by `adFreePayNote`. The other B6 items (C16 wording, inventory and permission rows, checklist) follow in FEAT-026-T18 and T20 |

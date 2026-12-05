@@ -814,6 +814,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String presetCheckNoticeOld(String days) {
     return 'Estas especificações foram revisadas pela última vez há mais de $days dias. Confira-as no edital ou nas instruções do formulário antes de enviar a imagem.';
   }
+
+  @override
+  String get adFreeRow => 'Remove ads';
+
+  @override
+  String get adFreeTitle => 'Remove ads';
+
+  @override
+  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+
+  @override
+  String adFreeBuy(String price) {
+    return 'Remove ads for $price';
+  }
+
+  @override
+  String get adFreeRestore => 'Restore purchase';
+
+  @override
+  String get adFreePayNote =>
+      'Google Play handles your payment. ExactSize never sees your payment details.';
+
+  @override
+  String get adFreeAccountNote =>
+      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+
+  @override
+  String get adFreeChecking => 'Checking your purchase…';
+
+  @override
+  String get adFreePending =>
+      'Your payment is pending. Ads are removed when it completes.';
+
+  @override
+  String get adFreeDone => 'Thank you. Ads are removed.';
+
+  @override
+  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+
+  @override
+  String get adFreeUnavailable =>
+      'Buying is not available right now. Try again later.';
+
+  @override
+  String get adFreeError =>
+      'Something went wrong. If you paid, tap Restore purchase.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
