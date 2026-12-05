@@ -31,20 +31,26 @@ class TargetScreen extends ConsumerStatefulWidget {
   /// Number fields in focus (and Next) order: W, H, Min, Max (FR-3, FR-8).
   static const fields = [TargetField.width, TargetField.height, TargetField.minKb, TargetField.maxKb];
 
+  /// Every text field: [fields], then FEAT-010's optional DPI, outside the Next chain (OQ-T2).
+  static const textFields = [...fields, TargetField.dpi];
+
   @override
   ConsumerState<TargetScreen> createState() => _TargetScreenState();
 }
 
 class _TargetScreenState extends ConsumerState<TargetScreen> {
   late final Map<TargetField, TextEditingController> _text;
-  final _focus = {for (final f in TargetScreen.fields) f: FocusNode()};
+  final _focus = {for (final f in TargetScreen.textFields) f: FocusNode()};
+
+  /// FEAT-010 design note: the user opened "More options".
+  bool _moreOpen = false;
 
   @override
   void initState() {
     super.initState();
     final input = ref.read(targetFormProvider).input;
-    _text = {for (final f in TargetScreen.fields) f: TextEditingController(text: input.text(f))};
-    for (final f in TargetScreen.fields) {
+    _text = {for (final f in TargetScreen.textFields) f: TextEditingController(text: input.text(f))};
+    for (final f in TargetScreen.textFields) {
       _focus[f]!.addListener(() {
         if (!_focus[f]!.hasFocus) _leave(f);
       });
@@ -99,7 +105,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
   /// A preset filled every field (FEAT-011 FR-11): show the values in the text fields.
   void _copyFromForm() {
     final input = ref.read(targetFormProvider).input;
-    for (final f in TargetScreen.fields) {
+    for (final f in TargetScreen.textFields) {
       _text[f]!.text = input.text(f);
     }
   }
@@ -112,13 +118,20 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
   }
 
   void _continue() {
-    TargetScreen.fields.forEach(_clean);
+    TargetScreen.textFields.forEach(_clean);
     switch (ref.read(targetFormProvider).result) {
       case TargetInputValid(:final spec):
         widget.onContinue(spec);
       case TargetInputInvalid(:final firstField, :final errors):
         _form.revealAll();
-        _focus[firstField]?.requestFocus();
+        // The DPI section opens in the next frame (its error is now visible); focus it after that.
+        if (firstField == TargetField.dpi) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _focus[TargetField.dpi]!.requestFocus();
+          });
+        } else {
+          _focus[firstField]?.requestFocus();
+        }
         // Only the first message is announced (NFR-2); the others are read with their fields.
         final text = TargetMessages(AppLocalizations.of(context)).error(errors[firstField]!);
         unawaited(SemanticsService.sendAnnouncement(View.of(context), text, Directionality.of(context)));
@@ -136,6 +149,11 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       _ => null,
     };
     final w = whole(state.input.width), h = whole(state.input.height);
+    // FEAT-010 design note: a value or an error that changes the file is never folded away.
+    final dpiHeld = state.input.dpi.isNotEmpty || errors.containsKey(TargetField.dpi);
+    // Once opened by a value it stays open, so clearing the field never folds it under the cursor.
+    if (dpiHeld) _moreOpen = true;
+    final moreOpen = _moreOpen;
     final hints = targetHints(widget.info, width: w, height: h);
     final booth = Booth.theme(Theme.of(context));
     // The base text theme is the light app's; on the booth every text is light (WCAG AA pairs).
@@ -143,11 +161,11 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       textTheme: booth.textTheme.apply(bodyColor: Booth.text, displayColor: Booth.text),
     );
 
-    Widget textField(TargetField f, String label, String unit, {String? helper}) => TextField(
+    Widget textField(TargetField f, String label, String? unit, {String? helper}) => TextField(
       controller: _text[f],
       focusNode: _focus[f],
       keyboardType: TextInputType.number,
-      textInputAction: f == TargetField.maxKb ? TextInputAction.done : TextInputAction.next,
+      textInputAction: f == TargetField.maxKb || f == TargetField.dpi ? TextInputAction.done : TextInputAction.next,
       autocorrect: false,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
@@ -167,6 +185,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
         labelText: label,
         suffixText: unit,
         helperText: helper,
+        helperMaxLines: 3,
         filled: true,
         border: const OutlineInputBorder(),
       ),
@@ -177,9 +196,9 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
 
     // One TalkBack node per field: label, unit, optional (helper) or required, value and error (AC-6.2).
     // The visible error line is excluded from semantics so it is not read twice.
-    Widget field(TargetField f, String label, String unit, {String? helper}) => MergeSemantics(
+    Widget field(TargetField f, String label, String? unit, {String? helper}) => MergeSemantics(
       child: Semantics(
-        isRequired: f != TargetField.minKb,
+        isRequired: f != TargetField.minKb && f != TargetField.dpi,
         hint: switch (errors[f]) {
           null => null,
           final e => m.error(e),
@@ -262,6 +281,15 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
                         onSelectionChanged: (s) => _form.setFormat(s.single),
                       ),
                       error(TargetField.format),
+                      _MoreOptions(
+                        label: l.targetMoreOptions,
+                        open: moreOpen,
+                        onToggle: dpiHeld ? null : () => setState(() => _moreOpen = !_moreOpen),
+                      ),
+                      if (moreOpen) ...[
+                        field(TargetField.dpi, l.targetLabelDpi, null, helper: l.targetDpiHelper),
+                        error(TargetField.dpi),
+                      ],
                     ],
                   ),
                 ),
@@ -281,6 +309,55 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
                 FilledButton(onPressed: _continue, child: Text(l.cropButtonContinue)),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// FEAT-010 "More options" row: a toggle with its expanded state, or a plain header while the DPI
+/// field holds a value or an error ([onToggle] null), so that value is never folded away.
+class _MoreOptions extends StatelessWidget {
+  const _MoreOptions({required this.label, required this.open, required this.onToggle});
+  final String label;
+  final bool open;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Booth.text));
+    if (onToggle == null) {
+      return Semantics(
+        header: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: text),
+        ),
+      );
+    }
+    final still = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: 12,
+            children: [
+              Expanded(child: text),
+              ExcludeSemantics(
+                child: AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: still ? Duration.zero : const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: const Icon(Icons.expand_more, color: Booth.text),
+                ),
+              ),
+            ],
           ),
         ),
       ),

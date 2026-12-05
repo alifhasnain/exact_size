@@ -778,7 +778,10 @@ void main() {
       // A new share arrives on the failure screen; the next customer goes through target and crop.
       decoder.previews.add(await image(tester));
       await deliver(tester, const Picked(uri: _uri, origin: PickOrigin.share));
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue')); // target step, typed values reused
+      // target step, typed values reused; FEAT-010's More options row can push Continue below the fold
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
       if (find.byType(CropScreen).evaluate().isEmpty) {
         openCropStep(tester.element(find.byType(TargetScreen)), c.read(pickControllerProvider).current!, png);

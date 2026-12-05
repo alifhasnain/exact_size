@@ -212,6 +212,8 @@ void main() {
     final form = ProviderScope.containerOf(tester.element(find.byType(TargetScreen))).read(targetFormProvider.notifier);
     List<String> texts() => tester.widgetList<BoothNotice>(find.byType(BoothNotice)).map((n) => n.text).toList();
     expect(texts().join(), contains('DPI'));
+    // FEAT-010-T05: the pick opens More options with the form's DPI in the field.
+    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'DPI (optional)')).controller!.text, '200');
     for (final dpi in ['', '300']) {
       form.setText(TargetField.dpi, dpi);
       await tester.pumpAndSettle();

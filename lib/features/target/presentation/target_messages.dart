@@ -1,9 +1,12 @@
+import 'package:intl/intl.dart';
+
 import '../../../l10n/app_localizations.dart';
 import '../../compression/presentation/outcome_messages.dart';
 import '../../crop/domain/crop_types.dart';
 import '../../crop/presentation/crop_messages.dart';
 import '../domain/target_hints.dart';
 import '../domain/target_input.dart';
+import '../domain/target_spec.dart';
 
 /// Localised text for the target step (FR-15, NFR-4). Pixel and KB messages
 /// are FEAT-002's and FEAT-004's own mappings, so their limits, number format
@@ -12,18 +15,21 @@ import '../domain/target_input.dart';
 class TargetMessages {
   TargetMessages(this._l10n)
       : _crop = CropMessages(_l10n),
-        _outcome = OutcomeMessages(_l10n);
+        _outcome = OutcomeMessages(_l10n),
+        _number = NumberFormat.decimalPattern(_l10n.localeName);
 
   final AppLocalizations _l10n;
   final CropMessages _crop;
   final OutcomeMessages _outcome;
+  final NumberFormat _number;
 
   String error(TargetError e) => switch (e) {
         PixelRangeError(:final message) => _crop.target(message),
         PixelsNotWhole() => _l10n.targetPixelsNotWhole,
         KbError(:final message) => _outcome.target(message),
-        // shortcut: no DPI field exists before FEAT-010-T05, so this is unreachable; T05 maps DpiMessage to the targetDpi* strings.
-        DpiError() => _l10n.targetPixelsNotWhole,
+        // FEAT-010 FR-2; limits formatted by locale and isolated, as FEAT-004's own messages.
+        DpiError(message: DpiMessage.outOfRange) => _l10n.targetDpiOutOfRange(_iso(_number.format(minDpi)), _iso(_number.format(maxDpi))),
+        DpiError(message: DpiMessage.notWhole) => _l10n.targetDpiNotWhole,
       };
 
   /// "Your photo: 4000×3000 px" (FR-12), size isolated.
@@ -34,4 +40,6 @@ class TargetMessages {
 
   /// FR-13 notice.
   String get verySmall => _l10n.targetHintVerySmall;
+
+  static String _iso(String s) => '\u2068$s\u2069';
 }

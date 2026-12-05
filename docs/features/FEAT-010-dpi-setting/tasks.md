@@ -57,7 +57,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** Stop and tell the Product Owner that real UI on the target step starts next (CLAUDE.md). After the go: one short impeccable pass on Material 3 with the booth theme; no image comps, no reviewer subagents, no multi-round critique. Decide toggle placement, open/close rules (opens when non-empty or errored, before `requestFocus`), and whether DPI joins the Next/Done chain after Max (OQ-T2). Record the result in the Design notes section below. No code.
 - **Done when:** the Product Owner's go is noted with its date; Design notes hold placement, open rules, focus chain and the three states to screenshot; nothing under `lib/` changed.
 
-### - [ ] FEAT-010-T05 — UI: DPI field in "More options" on the target step
+### - [x] FEAT-010-T05 — UI: DPI field in "More options" on the target step
 - **Implements:** FR-1, FR-2, FR-7, FR-8, FR-9, NFR-2, NFR-6 · **ADRs:** ADR-001
 - **Depends on:** T01, T02, T03, T04 (G1)
 - **Size:** M (≈ 0.4 d)
