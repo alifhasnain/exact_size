@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T04: `AdFreeService` state machine (events E1–E14): cache first, Play after the first frame, 10 s bound, single-flight checks, 60/120/240 s retries, resume after 24 h, purchase updates emit before the write; not registered in DI yet (T08)
 - FEAT-026-T03: `AdFreeCache` (app-private `ad_free.json`, temp file then rename, 1 s read cap, every I/O error is no cache) and the enum-only `AdFreeLog`
 - FEAT-026-T02: ad-free domain seam (`BillingGateway`, results), `AdFreeRecord` cache record with staleness, fake gateway; FEAT-025 isolation test allows `ad_free` to import only the entitlement interface
 - FEAT-025-T26: P2 CI green (run 47502977838, 11 min 54 s); G-final accepted with 12 open items (release-checklist rows before store submission)

@@ -89,7 +89,7 @@ Module paths follow tech section 2.1: new `lib/features/ad_free/{domain,data,pre
 - **Files:** `lib/features/ad_free/data/ad_free_cache.dart` (`dart:io` + `path_provider`, temp file then `rename`, 1 s read cap, every I/O error → no cache), `lib/features/ad_free/data/ad_free_log.dart` (enum names only, `AdsOutcomeLog` pattern), `test/ad_free/ad_free_cache_test.dart`.
 - **Done when:** cache tests pass with a temp dir: round trip; corrupt and truncated file → no cache, no throw; a write interrupted before `rename` leaves the old record; a slow read past 1 s → no cache; log output for each enum is the enum name and nothing else.
 
-### - [ ] FEAT-026-T04 — `AdFreeService` state machine (may run before G0)
+### - [x] FEAT-026-T04 — `AdFreeService` state machine (may run before G0)
 - **Goal:** `AdFreeEntitlement` implementation with the N-s bound, triggers, single flight, refund and pending rules, all against the fake.
 - **Implements:** FR-2, FR-3, FR-4, FR-6, FR-8 (grant and retry rule), FR-9, FR-10 (service side), FR-12, FR-13, FR-15 (restore path), FR-21 (errors caught), FR-22, FR-27, NFR-2, NFR-3, NFR-9 · **ADRs:** ADR-009, ADR-001
 - **Depends on:** T02, T03
@@ -347,6 +347,7 @@ _Filled in by T01, T05, T08, T09, T10, T13, T15, T16, T17 and T21 (one row per c
 | 2026-12-05 | T01 | V9 partial (Play answers on a Play phone) | Real phone, debug spike test (no app on Play yet), uninstalled after | Connect plus `queryPurchases` 534 ms, answer `ok`, 0 purchases; `queryProductDetails` for a placeholder ID `ok`, 0 products; no reconnect in 60 s idle. Full V9 in T09 |
 | 2026-12-05 | T02 | Domain seam and record | `flutter test test/ad_free test/ads test/privacy` | **Pass.** 87 tests; `ad_free_record_test` 4 tests (valid, 10 invalid forms, exact keys, staleness 23 h / 25 h / future). `test/ads/ads_isolation_test.dart` gained the PRD section 11 rule: `lib/features/ad_free/` may import only `ads/domain/ad_free.dart` (2 new self-tests). `flutter analyze` clean |
 | 2026-12-05 | T03 | Cache file and log | `flutter test test/ad_free` (temp dir) | **Pass.** 5 cache and log tests: round trip with only `ad_free.json` left; corrupt, truncated, empty and non-UTF-8 files are no cache; a leftover `.tmp` from an interrupted write leaves the old record; a 1.2 s directory read and a directory error are no cache, a write error returns false; every `AdFreeOutcome` line is `exactsize.adfree outcome=<CODE>` only |
+| 2026-12-05 | T04 | State machine | `flutter test test/ad_free/ad_free_service_test.dart` (fake gateway, fake cache, fake time); full `flutter test` | **Pass.** 19 service tests cover E1–E14: cache gives a state before any billing call; OK owned, OK none, error, throw and 10 s silence with no cache; no failure kind returns to `unknown`; revoke updates the file; pending-only is `notAdFree` unverified with no write; PURCHASED emits before the write; one query for concurrent triggers; retries 60/120/240 s then stop; `billingUnavailable` drops the gateway; resume at 23 h no query, 25 h and future one query, wired through `AppLifecycleListener`; no periodic timer. Mutation check: swapping emit and write, removing the retry cap or the FR-3b fallback each fails a test. Full suite 1160 passed; `flutter analyze` clean |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-009, ADR-001 and ADR-008 before starting a task.
