@@ -228,3 +228,5 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-010-TECH | Approved | 1.0 | No ADR; OQ-6 option A (preset notCovered dpi entry read as the form DPI); OQ-T1 accepted (fifth key is the More options toggle, screen readers reuse the visible label); OQ-T2 to the design pass. No shipped preset has a DPI today. |
 | 2026-12-05 | FEAT-010-TASKS | Approved | 1.0 | 9 tasks, gates G1 design go, G2 screenshots, G3 FEAT-005/FEAT-011 PRD re-approval, G-final. Preset path tested with the fixture only (no shipped preset has DPI). |
 | 2026-12-05 | FEAT-010 G2 | Accepted | tasks 1.0 | Four DPI screenshots (folded, preset note, preset field, error) accepted, no fixes. |
+| 2026-12-05 | FEAT-005 | Approved | 1.2 | FEAT-010 clarification (DPI field and validation rows); gate G3 for FEAT-010. Code already built; mark Implemented again when FEAT-010 is done. |
+| 2026-12-05 | FEAT-011 | Approved | 2.1 | FEAT-010: a spec DPI fills the field, note now "ExactSize adds it to the file"; gate G3 for FEAT-010. Code already built; mark Implemented again when FEAT-010 is done. |
