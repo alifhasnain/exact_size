@@ -1,7 +1,7 @@
 ---
 id: FEAT-025-TASKS
 title: Ads with consent flow — Implementation Tasks
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [FEAT-025, FEAT-025-TECH, ADR-008, ADR-001, ADR-006, ADR-007, FEAT-016, FEAT-016-TECH, FEAT-001, FEAT-019, FEAT-026, FEAT-027]
@@ -406,4 +406,4 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved by the Product Owner |
-| 1.1 | 2026-12-05 | T23 (network capture) cut by the Product Owner; T25 no longer depends on it and its vendor-unreachable row becomes a known limit; T22's real-phone capture is the only device evidence for S1, S2 and S5. T24 (memory, start-up, size) also cut: NFR-1 and NFR-2 unmeasured; T26 no longer depends on it; effort 16.0 → 14.25 d |
+| 1.1 | 2026-12-05 | T23 (network capture) cut by the Product Owner; T25 no longer depends on it and its vendor-unreachable row becomes a known limit; T22's real-phone capture is the only device evidence for S1, S2 and S5. T24 (memory, start-up, size) also cut: NFR-1 and NFR-2 unmeasured; T26 no longer depends on it; effort 16.0 → 14.25 d. Approved by the Product Owner the same day |
