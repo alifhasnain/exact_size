@@ -677,31 +677,31 @@ class AppLocalizationsHi extends AppLocalizations {
       'ExactSize सिर्फ़ वही फ़ोटो खोलता है, जो आप चुनते हैं। यह आपकी गैलरी या बाकी फ़ाइलें नहीं देखता।';
 
   @override
-  String get privacyAdsTitle => 'Ads';
+  String get privacyAdsTitle => 'विज्ञापन';
 
   @override
   String get privacyAds =>
-      'ExactSize shows ads from Google. Ads may use your phone\'s advertising ID. The ads are not personalised. ExactSize never gives ads your photos.';
+      'ExactSize Google के विज्ञापन दिखाता है। विज्ञापन आपके फ़ोन की विज्ञापन आईडी का इस्तेमाल कर सकते हैं। ये विज्ञापन आपके लिए पर्सनलाइज़ नहीं किए जाते। ExactSize आपकी फ़ोटो कभी विज्ञापनों को नहीं भेजता।';
 
   @override
-  String get adsChoices => 'Ad choices';
+  String get adsChoices => 'विज्ञापन विकल्प';
 
   @override
   String get adsChoicesNotNeeded =>
-      'No ad choice is needed where you are. Ads here are not personalised.';
+      'आपके देश या क्षेत्र में विज्ञापन से जुड़ा कोई विकल्प चुनना ज़रूरी नहीं है। विज्ञापन पर्सनलाइज़ नहीं किए जाते।';
 
   @override
-  String get adsRemoved => 'Ads are removed on this phone.';
+  String get adsRemoved => 'इस फ़ोन पर विज्ञापन हटा दिए गए हैं।';
 
   @override
   String get adsChoicesUnavailable =>
-      'Ad choices can\'t open right now. Try again later.';
+      'विज्ञापन विकल्प अभी नहीं खुल पा रहे हैं। बाद में फिर से कोशिश करें।';
 
   @override
-  String get adsPolicyLink => 'Privacy policy';
+  String get adsPolicyLink => 'निजता नीति';
 
   @override
-  String get adsSlotLabel => 'Advertisement';
+  String get adsSlotLabel => 'विज्ञापन';
 
   @override
   String get presetChooseForm => 'फ़ॉर्म चुनें';

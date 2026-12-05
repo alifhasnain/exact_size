@@ -123,12 +123,10 @@ void main() {
     expect(keyRuleProblems(en), isEmpty);
   });
 
-  test('every locale has every privacy key, translated (FR-6, FEAT-016-T16)', () {
-    // FEAT-025: the Ads keys join this check in FEAT-025-T21 (translations); until then the
-    // ads build is not released (tasks.md T15).
-    final keys = [for (final k in english.keys) if ((k.startsWith('privacy') || k == 'pickPrivacyNote') && !isAdsKey(k)) k];
-    expect(keys, hasLength(16));
-    expect([for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote') k], hasLength(18));
+  test('every locale has every privacy and ads key, translated (FR-6, FEAT-016-T16, FEAT-025-T21)', () {
+    final keys = [for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote' || isAdsKey(k)) k];
+    expect(keys.where((k) => !isAdsKey(k)), hasLength(16));
+    expect(keys.where(isAdsKey), hasLength(8));
     for (final locale in locales.where((l) => l != 'en')) {
       final strings = values(arb(locale));
       for (final k in keys) {

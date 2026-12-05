@@ -151,4 +151,16 @@ void main() {
     expect(t.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
     await expectLater(t, meetsGuideline(androidTapTargetGuideline));
   });
+
+  // FEAT-025-T21: the translated section fits every locale at 200% on the smallest screen.
+  for (final locale in const ['es', 'pt', 'hi', 'id', 'ar']) {
+    testWidgets('$locale at 200% on 360x640: translated, nothing clipped, targets at least 48 dp (T21)', (t) async {
+      await _Harness(platform: FakeAdsPlatform(status: CmpStatus.notRequired)).pump(t, locale: Locale(locale), scale: 2, size: const Size(360, 640));
+      expect(t.takeException(), isNull);
+      expect(find.text('Ad choices'), findsNothing, reason: 'still English');
+      expect(find.text('Privacy policy'), findsNothing, reason: 'still English');
+      expect(t.getSize(_row()).height, greaterThanOrEqualTo(48));
+      expect(t.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
+    });
+  }
 }

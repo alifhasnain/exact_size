@@ -674,31 +674,31 @@ class AppLocalizationsId extends AppLocalizations {
       'ExactSize hanya membuka foto yang Anda pilih. ExactSize tidak menelusuri galeri atau file Anda.';
 
   @override
-  String get privacyAdsTitle => 'Ads';
+  String get privacyAdsTitle => 'Iklan';
 
   @override
   String get privacyAds =>
-      'ExactSize shows ads from Google. Ads may use your phone\'s advertising ID. The ads are not personalised. ExactSize never gives ads your photos.';
+      'ExactSize menampilkan iklan dari Google. Iklan dapat menggunakan ID iklan ponsel Anda. Iklan ini tidak dipersonalisasi. ExactSize tidak pernah mengirim foto Anda ke iklan.';
 
   @override
-  String get adsChoices => 'Ad choices';
+  String get adsChoices => 'Pilihan iklan';
 
   @override
   String get adsChoicesNotNeeded =>
-      'No ad choice is needed where you are. Ads here are not personalised.';
+      'Di wilayah Anda, Anda tidak perlu menentukan pilihan iklan. Iklan tidak dipersonalisasi.';
 
   @override
-  String get adsRemoved => 'Ads are removed on this phone.';
+  String get adsRemoved => 'Iklan telah dihapus di ponsel ini.';
 
   @override
   String get adsChoicesUnavailable =>
-      'Ad choices can\'t open right now. Try again later.';
+      'Pilihan iklan tidak dapat dibuka saat ini. Coba lagi nanti.';
 
   @override
-  String get adsPolicyLink => 'Privacy policy';
+  String get adsPolicyLink => 'Kebijakan privasi';
 
   @override
-  String get adsSlotLabel => 'Advertisement';
+  String get adsSlotLabel => 'Iklan';
 
   @override
   String get presetChooseForm => 'Pilih formulir';
