@@ -116,6 +116,9 @@ void main() {
     expect(plant(ads, "import 'package:exact_size/features/crop/domain/crop_types.dart';"), contains('FR-22'));
     expect(plant(ads, "import 'package:google_mobile_ads/google_mobile_ads.dart';"), contains('FR-24'));
     expect(plant(ads, "import 'dart:io';"), contains('FR-22'));
+    // FEAT-026-T07: the ads folder imports nothing from ad_free (the store entitlement arrives by DI name).
+    expect(plant(ads, "import 'package:exact_size/features/ad_free/data/ad_free_service.dart';"), contains('FR-22'));
+    expect(plant('${adsDir}presentation/ads_section.dart', "import '../../ad_free/presentation/remove_ads_screen.dart';"), contains('FR-22'));
     expect(plant(ads, 'final x = InterstitialAd;'), contains('FR-19'));
     expect(plant(ads, 'final l = Locale("en");'), contains('FR-22'));
     expect(plant(ads, "debugPrint('x');"), contains('FR-30'));

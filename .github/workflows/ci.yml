@@ -163,6 +163,7 @@ jobs:
           # then AC-6.2 with networking off (FEAT-004-T25), the decode matrix
           # (FEAT-002-T04), the crop data matrix (FEAT-002-T12 probe, T15 preview) and
           # the pick data matrix (FEAT-001-T15, gate G2), the share drive (FEAT-001-T25)
+          # FEAT-026-T07: the Play gateway on this image without Google Play (no false answer, no reconnect loop);
           # the target flow (FEAT-005-T17), and the export bridge granted, then with the
           # storage permission not granted (flutter drive reinstalls the app, so it starts without it): the driver denies the real dialog, then with "Don't ask again" (FEAT-007-T11), and the export reliability run: 20 kills, low space, timing (FEAT-007-T22).
           # Per-command time limits: a hang fails the step and keeps its log
@@ -170,6 +171,7 @@ jobs:
           script: |
             timeout 1500 flutter test integration_test/bundle.dart --dart-define=EXPECTED_SDK_INT=28
             timeout 600 flutter test integration_test/memory_profile_test.dart
+            timeout 400 flutter test -r expanded integration_test/billing_no_play_test.dart --dart-define=NO_PLAY=true
             timeout 600 bash tool/run_offline_test.sh
             DEVICE=emulator-5554 LARGE_DIR=/tmp/large timeout 900 flutter drive --driver test_driver/push_fixtures_driver.dart --target integration_test/decode_matrix.dart -d emulator-5554
             DEVICE=emulator-5554 LARGE_DIR=/tmp/large timeout 900 flutter drive --driver test_driver/push_fixtures_driver.dart --target integration_test/crop_data_matrix.dart -d emulator-5554

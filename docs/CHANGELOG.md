@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T07: `PlayBillingGateway` (the only plugin user; never trusts a client that is not connected, no automatic retries, acknowledges, product-filtered updates), mapping and isolation tests, no-Play integration test in the API 28 CI job
 - FEAT-026-T06: `in_app_purchase_android` 0.5.5 pinned; FEAT-016 3.0 B1–B4 in the manifest gate (BILLING, two billing queries, data-transport services and receiver, 2 new self-tests) and the reviewed Dart and Gradle lists
 - FEAT-026-T05: D1 passed: FEAT-016 3.0 approved (B1–B7), FEAT-025 change-log note, FEAT-026 tech and tasks 1.1 re-approved
 - FEAT-026-T01: spike build side recorded (V1, V2, V3, V7, V11, V12, V14); G0: option B with a gateway fix for phones without Play, pin 0.5.5
