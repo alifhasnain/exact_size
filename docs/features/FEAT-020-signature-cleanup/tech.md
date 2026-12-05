@@ -2,7 +2,7 @@
 id: FEAT-020-TECH
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021) — Technical Plan
 status: Proposed
-version: 0.1
+version: 0.2
 updated: 2026-12-06
 links: [FEAT-020, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-015, FEAT-016, FEAT-019, ADR-001, ADR-003, ADR-004, ADR-005, ADR-010]
 ---
@@ -43,7 +43,7 @@ flowchart LR
 
 **Auto frame (FR-5, FR-6).** Box mapped through `CropMath.orientation(info, turns)`; add 10% of its longer side per side; widen one axis to W:H about the box centre → `CropState(cx, cy, cw)`; `CropMath.clamp` shifts it inside, limits to [minWidth, cover]; `toCropRect` gives the FR-8 integer rect. `cutOff` = the rounded rect does not contain the box → "may be cut off" notice. Analysis stays in raw coordinates, so rotation and a new target ratio only re-run this pure step.
 
-**Controller rules (FR-6, FR-8, AC-1.3).** Edits = drag, pinch, handle, move, zoom, centre; they set `edited = true`. `offerAutoFrame` applies only if the session is the same image (`identical(info)`), Fill mode and `!edited`; a late result never moves an edited frame. Rotation while unedited → auto frame for the new turns; edited → FEAT-002 rule. New target ratio: FEAT-002 already restarts the crop, so the auto frame for the new ratio is used. Reset → auto frame and `edited = false` (default frame if none). Fit hides the auto-frame controls; `savedFill` keeps the auto frame and its `edited` state; Fit→Fill with changed turns starts from the auto frame. "Centre" semantics: see OQ-A.
+**Controller rules (FR-6, FR-8, AC-1.3).** Edits = drag, pinch, handle, move, zoom, centre; they set `edited = true`. `offerAutoFrame` applies only if the session is the same image (`identical(info)`), Fill mode and `!edited`; a late result never moves an edited frame. Rotation while unedited → auto frame for the new turns; edited → FEAT-002 rule. New target ratio: FEAT-002 already restarts the crop, so the auto frame for the new ratio is used. Reset → auto frame and `edited = false` (default frame if none). Fit hides the auto-frame controls; `savedFill` keeps the auto frame and its `edited` state; Fit→Fill with changed turns starts from the auto frame. Centre keeps FEAT-002's meaning (OQ-A decided); the default frame is reached by turning "Auto frame" off.
 
 **Cleanup mapping (FR-9 to FR-14, FR-17, FR-19).** Per output pixel: P = field at its raw source coordinate (16.16 fixed point). (1) Normalise: n_c = min(255, c·255/max(P_c, 64)) — paper → 255, tint and shadow divided out, black stays neutral; the floor 64 is the first gain cap. (2) t = Y(n)/255 → L' via a 1,024-entry LUT: `L' = 255` for t ≥ t_w, `255·(t/t_w)^γ` below (continuous, monotone, no threshold, FR-11). t_w = clamp(1 − 3σ_paper, 0.85, 0.99) from paper noise measured in the analysis; γ = clamp(ln(60/255)/ln(t₁/t_w), 1, 2.2), t₁ = darkest 1% of kept ink, so already dark ink is not darkened again (FR-11, FR-17) and γ ≤ 2.2 caps the slope (FR-14). (3) Hue-preserving scaling: darkening scales toward black (`n·L'/Y`), lightening toward white (`255 − (255−n)·(255−L')/(255−Y)`); both keep HSV hue and never clip (FR-12). No neighbourhood operation touches output pixels (FR-13). LUT and parameters are computed once per image from the analysis (frame-independent), so preview and export use identical maths. In Fit, `ContentMap` covers the content rect only; white borders are skipped (FR-19).
 
@@ -142,11 +142,12 @@ None new. Existing jnigraphics/JNIgen decode path (ADR-004) and `dart:ffi` memor
 "Make ink black" (OQ-2, Could); ruled-line, stamp, text removal (OQ-9); per-frame cleanup statistics (curve is per image); deskew or perspective; C/NEON or GPU paths; persisting any switch; iOS.
 
 ## 12. Open questions
-- **OQ-A** AC-1.3 says "Centre frame" returns FEAT-002's default, but FEAT-002's Centre keeps zoom and Reset gives the default. Recommended: Centre unchanged, Reset → auto frame, default frame reached by turning "Auto frame" off. Alternative: Centre → default frame when an auto frame exists.
-- **OQ-B** FR-17 (≤ 3 levels on a clean scan) conflicts with FR-10 (paper → white) when paper is 246–250 (tier-2 scans). Recommended: measure FR-17 on scans with paper ≥ 252, or count paper moving to 255 as allowed.
+- **OQ-A** Decided 2026-12-06 (Product Owner): the recommended option. AC-1.3 says "Centre frame" returns FEAT-002's default, but FEAT-002's Centre keeps zoom and Reset gives the default. Recommended: Centre unchanged, Reset → auto frame, default frame reached by turning "Auto frame" off. Alternative: Centre → default frame when an auto frame exists.
+- **OQ-B** Decided 2026-12-06 (Product Owner): the recommended option, FR-17 is measured on scans with paper ≥ 252. FR-17 (≤ 3 levels on a clean scan) conflicts with FR-10 (paper → white) when paper is 246–250 (tier-2 scans). Recommended: measure FR-17 on scans with paper ≥ 252, or count paper moving to 255 as allowed.
 - **OQ-2** keep hue (implemented). **OQ-3** build analysis + FEAT-021 first; effort ≈ 3.4 pw (analysis + frame 0.8, cleanup 1.0, sigbench + tuning 0.8, UI 0.6, strings 0.2) vs 2.0 on the roadmap [Assumption]. **OQ-4** see section 10. **OQ-7** cleanup default on for signature presets and after "This is a signature" (assumed). **OQ-8** all thresholds in `CleanupParams`, tuned on the quick 60, confirmed on 315 + 50. **OQ-9** out. **OQ-10** proposed line when cleanup is on: "Some forms need an unedited signature. Check the form's rules."
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft |
+| 0.2 | 2026-12-06 | OQ-A and OQ-B decided (recommended options); PRD FEAT-020 1.1 records the AC-1.3 and FR-17 wording |

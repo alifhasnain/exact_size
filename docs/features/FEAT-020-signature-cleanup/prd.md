@@ -1,8 +1,8 @@
 ---
 id: FEAT-020
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021)
-status: Approved
-version: 1.0
+status: Under Discussion
+version: 1.1
 updated: 2026-12-06
 links: [ROADMAP, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-019]
 ---
@@ -35,7 +35,7 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 - **US-1 (021)** As an applicant with a photo of my signature, I want the crop frame to start around my ink at the target shape, so that I do not frame it from scratch.
   - **AC-1.1** Given a photo with a signature off-centre and target 300×80, when the crop step opens with auto frame on, then the frame is 3.75:1, holds all ink plus margin and lies inside the image.
   - **AC-1.2** Given the auto frame, when I drag, zoom, rotate or nudge, then FEAT-002 behaviour applies and my edit is never overwritten.
-  - **AC-1.3** Given I moved the frame, when I tap Reset, then the auto frame returns; when I tap "Centre frame", then FEAT-002's default frame returns.
+  - **AC-1.3** Given I moved the frame, when I tap Reset, then the auto frame returns; when I tap Centre, then the frame is centred and keeps its size, as in FEAT-002; when I turn "Auto frame" off, then FEAT-002's default frame returns.
 - **US-2 (021)** As an applicant, I want specks, a table edge and printed text ignored, so that the frame hugs my signature.
   - **AC-2.1** Given a photo with dust specks far from the signature, then the frame ignores them; given an i-dot close to the signature, then it stays inside the frame.
   - **AC-2.2** Given a dark table edge along one side of the photo, then the frame ignores it.
@@ -77,7 +77,7 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | FR-3 | 021 | Ink groups that touch the image border and are thicker than a pen stroke, or cover over 15% of the image [Assumption], shall be ignored (table edge, shadow, hand). Thin ink touching the border shall be kept. | US-2 | Must |
 | FR-4 | 021 | Where ink forms several clusters (signature plus printed name or date), the frame shall fit the cluster with the most ink. | US-2 | Should |
 | FR-5 | 021 | The auto frame shall be the ink box plus a margin of 10% of its longer side per side [Assumption], widened on one axis to ratio W:H around the ink centre, shifted to stay inside the image, as an integer `cropRect` obeying FEAT-002 FR-8. If the largest frame of that ratio cannot hold the ink box, use it centred on the ink and show the "may be cut off" notice. | US-1, US-3 | Must |
-| FR-6 | 021 | The auto frame shall be only the initial `cropRect` on the existing crop step; FEAT-002 controls, rotation and TalkBack actions are unchanged. It shall be recomputed on entry, rotation or target-ratio change only while the frame is unedited; a user edit is never overwritten. Reset returns to the auto frame; "Centre frame" returns to FEAT-002's default. An unedited auto frame carries the text label "Auto frame". | US-1 | Must |
+| FR-6 | 021 | The auto frame shall be only the initial `cropRect` on the existing crop step; FEAT-002 controls, rotation and TalkBack actions are unchanged. It shall be recomputed on entry, rotation or target-ratio change only while the frame is unedited; a user edit is never overwritten. Reset returns to the auto frame; Centre keeps FEAT-002's meaning; turning "Auto frame" off returns FEAT-002's default frame. An unedited auto frame carries the text label "Auto frame". | US-1 | Must |
 | FR-7 | 021 | If no ink is found (ink box under 16 px on the analysis image [Assumption]), the system shall use FEAT-002's default frame and show a non-blocking message. Continue is never blocked. | US-3 | Must |
 | FR-8 | 021 | In FEAT-008 Fit mode the auto-frame controls shall be hidden; the Fill auto frame is kept and restored on return to Fill [Fact](docs/features/FEAT-008-fill-fit-modes/prd.md, FR-4). | US-1 | Must |
 | FR-9 | 020 | Cleanup shall run after FEAT-002's render and before FEAT-004 (OQ-6) on the W×H buffer. Output: exactly W×H, 8-bit sRGB; the FEAT-002 FR-16 assertion shall run again after cleanup; failure hands off nothing and returns `CLEANUP_FAILED`. | US-4 | Must |
@@ -88,7 +88,7 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | FR-14 | 020 | A gain cap shall stop faint pen, paper texture or noise becoming strokes: on a blank-paper photo ≥ 99.9% of pixels stay ≥ 235 [Hypothesis]. When mean paper luminance is under 60 or ink-to-paper contrast under 25 levels [Assumption], show a non-blocking notice; the result is still allowed. | US-6 | Must |
 | FR-15 | 020 | The crop step shall offer a switch "Clean up signature" and a "Compare with original" control (hold, plus a toggle for non-gesture use). The preview applies the same function to the preview-resolution region. The exported file shall be what the switch shows. The state lives in memory for the current image only. | US-5 | Must |
 | FR-16 | 020 | With the switch off, the buffer handed to FEAT-004 shall be pixel-identical to FEAT-002's. | US-5 | Must |
-| FR-17 | 020 | On an already clean scan, cleanup shall change ≥ 99% of pixels by ≤ 3 levels [Hypothesis]; a second pass changes them by ≤ 2. | US-4 | Should |
+| FR-17 | 020 | On an already clean scan whose paper is at least 252, cleanup shall change ≥ 99% of pixels by ≤ 3 levels [Hypothesis]; a second pass changes them by ≤ 2. Paper below 252 is moved to white by FR-10, which is allowed. | US-4 | Should |
 | FR-18 | 020 | For a source with transparency, the switch shall be disabled with a short note, and alpha shall never be altered. | US-4 | Must |
 | FR-19 | 020 | In Fit mode cleanup shall touch the content rect only; borders stay opaque white [Fact](docs/features/FEAT-008-fill-fit-modes/prd.md, FR-9). | US-4 | Must |
 | FR-20 | 020, 021 | Detection and cleanup shall run off the UI thread, show progress over 500 ms [Assumption], be cancellable, and remove all temp data [Fact](docs/features/FEAT-002-crop-resize/prd.md, FR-18). | US-8 | Must |
@@ -182,3 +182,4 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | 0.5 | 2026-12-06 | Real photo set 50 (all few-signature photos kept); Augraphy tier optional, dropped if it costs too much (Product Owner) |
 | 0.6 | 2026-12-06 | OQ-1 decided (recommended option); OQ-5 decided: proceed with the collected samples, FEAT-016 NFR-8 exception granted, auto-frame check on few-signature photos and one-signature regions cut from sheets |
 | 1.0 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020); covers FEAT-021 too. Non-blocking OQ-2, OQ-3, OQ-4, OQ-6 to OQ-10 stay open with their recommended defaults for the tech plan and tuning |
+| 1.1 | 2026-12-06 | Clarification from the tech plan (OQ-A, OQ-B, Product Owner): AC-1.3 and FR-6 keep FEAT-002's Centre, the default frame comes from turning Auto frame off; FR-17 measured on paper ≥ 252. Under Discussion until re-approved |
