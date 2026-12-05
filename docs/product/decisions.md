@@ -220,3 +220,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-016 | Approved | 3.0 | D1 for FEAT-026: B1 to B7 accepted (BILLING permission, two billing `queries`, the Billing Library's data-transport services and receiver, 2 Dart packages and 10 Gradle modules on the reviewed lists, B5 not needed, claims and offline rows in T18). Roadmap cell stays Approved. |
 | 2026-12-05 | FEAT-026-TECH | Approved | 1.1 | Re-approved after G0: pin 0.5.5, gateway rule for clients without a Play connection (V7), B-items as found. |
 | 2026-12-05 | FEAT-026-TASKS | Approved | 1.1 | Re-approved after G0: T01 ticked; T07 adds the no-Play CI integration test. |
+| 2026-12-05 | FEAT-026 D1 | Accepted | tasks 1.1 | FEAT-025 gets a change-log note only (stays 1.2 Implemented); FR-24 reading confirmed (gates and lists in T06, claims and translations before G-final). |
