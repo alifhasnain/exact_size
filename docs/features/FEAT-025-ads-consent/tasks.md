@@ -1,9 +1,9 @@
 ---
 id: FEAT-025-TASKS
 title: Ads with consent flow — Implementation Tasks
-status: Approved
-version: 1.0
-updated: 2026-12-04
+status: Under Discussion
+version: 1.1
+updated: 2026-12-05
 links: [FEAT-025, FEAT-025-TECH, ADR-008, ADR-001, ADR-006, ADR-007, FEAT-016, FEAT-016-TECH, FEAT-001, FEAT-019, FEAT-026, FEAT-027]
 ---
 
@@ -223,10 +223,11 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 - **Implements:** FR-13, FR-31, FR-34, FR-11 (C14), FR-18 and FR-21 (console rows), NFR-8 · **ADRs:** ADR-008
 - **Depends on:** T07, T21
 - **Size:** 0.5 d
-- **Scope:** `docs/features/FEAT-016-on-device-privacy/claims.md` through the FEAT-016 FR-12 procedure: C6 and C7 false for the ads build; C1 and C5 qualified; C12–C16 with check types (C16 per CR-11 if triggered); inventory ads column and a Data safety draft from the pinned vendor disclosure (unconfirmed rows `[PLACEHOLDER]`); permission table equal to T07's `aapt2` output. Release checklist rows: FR-13 (target audience without an under-13 group, "contains ads", AD_ID declaration matched to the merged manifest, OQ-1 = A, 2026-12-04); FR-34 (Data safety from the disclosure, policy URL `[PLACEHOLDER]`, capture S1–S7 on the release candidate, six form languages, OQ-15 result or waiver); vendor console (non-personalised only, rating cap, OQ-6 blocked categories, banner refresh off, UMP message for EEA, UK, Switzerland); Android vitals after launch; T05 manual row if the F2 cut was taken. F11 offline matrix rows.
+- **Scope:** `docs/features/FEAT-016-on-device-privacy/claims.md` through the FEAT-016 FR-12 procedure: C6 and C7 false for the ads build; C1 and C5 qualified; C12–C16 with check types (C16 per CR-11 if triggered; with T23 cut, a device check type points to the release-checklist capture and stays pending until it runs); inventory ads column and a Data safety draft from the pinned vendor disclosure (unconfirmed rows `[PLACEHOLDER]`); permission table equal to T07's `aapt2` output. Release checklist rows: FR-13 (target audience without an under-13 group, "contains ads", AD_ID declaration matched to the merged manifest, OQ-1 = A, 2026-12-04); FR-34 (Data safety from the disclosure, policy URL `[PLACEHOLDER]`, capture S1–S7 on the release candidate, six form languages, OQ-15 result or waiver); vendor console (non-personalised only, rating cap, OQ-6 blocked categories, banner refresh off, UMP message for EEA, UK, Switzerland); Android vitals after launch; T05 manual row if the F2 cut was taken. F11 offline matrix rows.
 - **Done when:** every `ads*` key's register IDs exist; every C-ID has a check type; no row says "no data collected"; the permission table equals T07's output; the register-ID check in `privacy_copy_test.dart` passes; `[PLACEHOLDER]` only.
 
-### - [ ] FEAT-025-T23 — Network capture script and S1–S7 on the emulator
+### - [ ] FEAT-025-T23 — Network capture script and S1–S7 on the emulator — **Cut** (Product Owner, 2026-12-05)
+- **Cut:** the Product Owner cut this task on 2026-12-05 after being told the Effort section marks it "no cut" because it carries the privacy promise. Nothing below is built or run. What still covers its checks: the ad-gate host tests (T11: `unknown` and `adFree` make zero platform calls; `required` and refused consent never initialise the SDK) and the release-checklist real-phone capture on the release build (T22, needs E1), which now carries the only device evidence for S1, S2 and S5. [Hypothesis] Until that release check runs, a vendor SDK that sends traffic on its own (outside our calls) would go unseen.
 - **Implements:** FR-25, FR-2, FR-4, FR-34, AC-8.4, NFR-3, NFR-6, NFR-12 · **ADRs:** ADR-008
 - **Depends on:** T19
 - **Size:** 1.0 d (cut candidate on the release-candidate run, see Effort)
@@ -242,9 +243,9 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 
 ### - [ ] FEAT-025-T25 — Core-flow regression, share-in, TalkBack and form languages
 - **Implements:** FR-3, FR-29, NFR-3, NFR-4, NFR-5, NFR-9, AC-6.1, AC-6.2, AC-6.3, AC-9.3 · **ADRs:** ADR-008
-- **Depends on:** T21, T23
+- **Depends on:** T21 (T23 cut, 1.1)
 - **Size:** 0.75 d
-- **Scope:** local emulator, debug build, sample IDs. Airplane mode cold start (offline checked with `ping` first) through pick, target, crop, compress, check, Save and Share: no ad- or consent-related wait, error or message; `offline_test.dart` unchanged with the ads build; vendor unreachable (`capture.sh` refuse mode): no form, no message, no ad; SDK failure covered by T11 tests and the API 28 run in T26; `pick_share_test` with EEA debug geography, cold and warm (CR-7 limit recorded); TalkBack on the slot and the vendor form if the image has TalkBack, else semantics tests plus a recorded gap; consent form language in each of the six locales (vendor text or English fallback) recorded for OQ-11.
+- **Scope:** local emulator, debug build, sample IDs. Airplane mode cold start (offline checked with `ping` first) through pick, target, crop, compress, check, Save and Share: no ad- or consent-related wait, error or message; `offline_test.dart` unchanged with the ads build; vendor unreachable: covered by T11's timeout and failure tests only (T23 and its refuse mode cut, 1.1), recorded as a known limit; SDK failure covered by T11 tests and the API 28 run in T26; `pick_share_test` with EEA debug geography, cold and warm (CR-7 limit recorded); TalkBack on the slot and the vendor form if the image has TalkBack, else semantics tests plus a recorded gap; consent form language in each of the six locales (vendor text or English fallback) recorded for OQ-11.
 - **Done when:** every row passes or is recorded as an accepted known limit; settings restored; build uninstalled.
 
 ### - [ ] FEAT-025-T26 — CI push P2 and run record — gate G-final
@@ -269,18 +270,20 @@ Sizes are in person-days (each task is one PR, at most about 1.5 d; T01 is the o
 | English strings and copy tests F6–F9 | 0.5 | T15 | 0.5 |
 | Translations | 0.5 | T21 | 0.5 |
 | `claims.md`, Data safety draft, checklist | 0.5 | T22 | 0.5 |
-| Network capture | 1.0 | T23 | 1.0 |
+| Network capture | 1.0 | T23 (cut in 1.1) | 0 |
 | Memory, start-up, size | 0.75 | T24 | 0.75 |
 | Core-flow regression, TalkBack, form languages | 0.75 | T25 | 0.75 |
 | CI round trips and buffer | 0.5 | T13 (P1 inside), T26 | 0.5 |
 | Not in tech | — | T03 (D1 documents) | 0.25 |
-| **Total** | **15.5 d ≈ 3.1 pw** | **26 tasks** | **16.0 d ≈ 3.2 pw** |
+| **Total** | **15.5 d ≈ 3.1 pw** | **26 tasks (T23 cut)** | **15.0 d ≈ 3.0 pw** |
 
 The 0.5 d above tech is T03 and the split of the seam work into four PRs. Not counted: the Product Owner's review time at G0, D1, G1, G2 and G-final, and a CR-9 re-approval if L-A is chosen.
 
-**Cut candidates** (each needs the Product Owner's agreement, from tech section 12.4): the prompt counter (T12, CR-2 alternative, −0.25 d); the F2 receiver, service and `queries` allow-lists replaced by a manual checklist row (T05, −0.25 to −0.5 d); the release-candidate real-phone capture limited to S1, S2 and S5 (release checklist, −0.25 d). No cut in T01, T09–T13, T18 or T23: they carry the privacy promise.
+**Cut candidates** (each needs the Product Owner's agreement, from tech section 12.4): the prompt counter (T12, CR-2 alternative, −0.25 d); the F2 receiver, service and `queries` allow-lists replaced by a manual checklist row (T05, −0.25 to −0.5 d); the release-candidate real-phone capture limited to S1, S2 and S5 (release checklist, −0.25 d). No cut in T01, T09–T13, T18 or T23: they carry the privacy promise. (1.1: the Product Owner cut T23 anyway on 2026-12-05; see its task entry.)
 
 ## Traceability
+T23 is cut (1.1): rows that list it rely on the other tasks named and on the release-checklist real-phone capture (T22).
+
 | Requirement | Tasks | Notes |
 |---|---|---|
 | FR-1 | T01, T02, T09, T11 | V1 certified CMP; gate table |
@@ -402,3 +405,4 @@ _Filled in by T01, T03, T09, T13, T14, T20, T21, T23, T24, T25 and T26 (one row 
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved by the Product Owner |
+| 1.1 | 2026-12-05 | T23 (network capture) cut by the Product Owner; T25 no longer depends on it and its vendor-unreachable row becomes a known limit; T22's real-phone capture is the only device evidence for S1, S2 and S5; effort 16.0 → 15.0 d |
