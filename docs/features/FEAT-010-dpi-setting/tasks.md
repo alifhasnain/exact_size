@@ -50,7 +50,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** `lib/l10n/app_en.arb`: new `targetLabelDpi`, `targetDpiHelper`, `targetDpiOutOfRange(min, max)`, `targetDpiNotWhole`, `targetMoreOptions`; changed `presetNoteDpi(dpi)` (same key and placeholder, PRD section 8 text, `@description` citing FEAT-010 FR-8); gen-l10n output; `preset_strings_test` English expectation. Other languages untouched here (T07).
 - **Done when:** gen-l10n runs clean; English returns the PRD section 8 texts exactly; placeholders carry no bidi marks or formatting in the ARB; `preset_strings_test` passes for English; `flutter analyze` clean.
 
-### - [ ] FEAT-010-T04 — Design gate (G1): tell the Product Owner, one lean impeccable pass
+### - [x] FEAT-010-T04 — Design gate (G1): tell the Product Owner, one lean impeccable pass
 - **Implements:** NFR-2 (design input), tech OQ-T2 · **ADRs:** —
 - **Depends on:** T03
 - **Size:** XS (≈ 0.1 d)
@@ -93,7 +93,17 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Done when:** analyze clean and all tests green, incl. FEAT-006 check tests (three rows, FR-10); scans clean; `check_output` passes both exports; `pubspec.yaml`, `pubspec.lock` and Android/iOS manifests unchanged across the feature; CI green; Test record filled.
 
 ## Design notes
-_Filled by T04 and T06._
+**G1, 2026-12-05.** The Product Owner said go ("yes start"). One lean impeccable pass (mode Operate: precision and restraint, the FEAT-005 booth "order slip" kept as it is). Per the Product Owner's budget rule there was no interview, no comps and no reviewer; the screenshots in T06 are the check.
+
+- **Placement:** inside the plate, last, after Format and its error line. DPI is part of the spec the user is filling in, so it belongs on the slip, not under the hints or near Continue. Nothing above it moves.
+- **Toggle:** one full-width row, at least 48 dp: "More options" in `labelLarge`, `expand_more` icon at the end, turning 180° when open (no animation beyond the icon turn; reduced motion skips it). It uses the preset row's InkWell pattern on the plate, not `ExpansionTile` (its dividers and theme fight the booth). Semantics: one button node with its expanded state.
+- **Open rules:** the section is open when the user opened it, or the DPI text is not empty (a preset filled it, or the user came back), or the DPI error is visible. While the field holds a value or an error the section cannot fold: the row stays as a plain header with no icon and is not a button, so a value that changes the file is never hidden. Clearing the field makes the row a toggle again (still open). Open state lasts for the screen's life; a fresh screen with an empty field starts folded.
+- **Field:** the same number field as Min and Max (Barlow Condensed 24, tabular figures, LTR digits, filled, outlined), label "DPI (optional)", no unit suffix (the label names it), helper "A label stored in the file. It does not change the pixels." (wraps, up to 3 lines), not required. Error line below it with the same icon-and-text `_ErrorLine`.
+- **Keyboard chain (OQ-T2):** Max keeps "Done"; DPI does not join the Next chain, so the common path is unchanged. The DPI field has its own "Done".
+- **Continue with a bad DPI:** errors are revealed, the section is forced open in the same frame, then focus moves to the DPI field after that frame, and its message is announced like the other fields.
+- **Preset note:** stays where FEAT-011 shows it, in the preset block above the plate; the field below shows the value.
+- **200% and RTL:** the toggle label wraps and the icon stays at the end; the field already handles RTL digits.
+- **Screenshots for T06:** (1) folded: fresh step with width, height and Max filled; (2) opened with preset value 200 and its note visible; (3) error: DPI 1201 after Continue, section open, "Enter a DPI between 1 and 1,200." under the field.
 
 ## Test record
 _Filled by T09: date, commit, CI run ID, result._
