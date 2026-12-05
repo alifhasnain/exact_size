@@ -81,7 +81,7 @@ Module paths follow tech section 2.1: new `lib/features/ad_free/{domain,data,pre
 - **Files:** `lib/features/ad_free/domain/billing_gateway.dart` (section 4 enums, sealed results, interface), `lib/features/ad_free/domain/ad_free_record.dart` (parse, encode, validity, 24 h staleness, future time), `test/ad_free/fake_billing_gateway.dart` (scriptable answers, hang, throw, update stream, call counter), `test/ad_free/ad_free_record_test.dart`. No plugin, no DI, no `pubspec.yaml` change.
 - **Done when:** `ad_free_record_test.dart` passes: valid `v: 1` records; missing, bad JSON, unknown version, unknown state → no cache; extra fields ignored; encode writes exactly the keys `v`, `state`, `verifiedAt`; future `verifiedAt` valid but stale; 23 h fresh, 25 h stale; `flutter analyze` clean; the whole-tree scan passes unchanged.
 
-### - [ ] FEAT-026-T03 — `AdFreeCache` and `AdFreeLog` (may run before G0)
+### - [x] FEAT-026-T03 — `AdFreeCache` and `AdFreeLog` (may run before G0)
 - **Goal:** atomic, app-private cache file and an enum-only log.
 - **Implements:** FR-5, FR-6 (write API only), FR-23, NFR-3 · **ADRs:** ADR-001
 - **Depends on:** T02
@@ -346,6 +346,7 @@ _Filled in by T01, T05, T08, T09, T10, T13, T15, T16, T17 and T21 (one row per c
 | 2026-12-05 | T01 | V14 injectable named parameter | Throwaway module, `build_runner` | **Pass.** A `@module` method with a `@Named('store')` parameter generates `module.chosen(gh<StoreThing>(instanceName: 'store'))`; no fallback needed |
 | 2026-12-05 | T01 | V9 partial (Play answers on a Play phone) | Real phone, debug spike test (no app on Play yet), uninstalled after | Connect plus `queryPurchases` 534 ms, answer `ok`, 0 purchases; `queryProductDetails` for a placeholder ID `ok`, 0 products; no reconnect in 60 s idle. Full V9 in T09 |
 | 2026-12-05 | T02 | Domain seam and record | `flutter test test/ad_free test/ads test/privacy` | **Pass.** 87 tests; `ad_free_record_test` 4 tests (valid, 10 invalid forms, exact keys, staleness 23 h / 25 h / future). `test/ads/ads_isolation_test.dart` gained the PRD section 11 rule: `lib/features/ad_free/` may import only `ads/domain/ad_free.dart` (2 new self-tests). `flutter analyze` clean |
+| 2026-12-05 | T03 | Cache file and log | `flutter test test/ad_free` (temp dir) | **Pass.** 5 cache and log tests: round trip with only `ad_free.json` left; corrupt, truncated, empty and non-UTF-8 files are no cache; a leftover `.tmp` from an interrupted write leaves the old record; a 1.2 s directory read and a directory error are no cache, a write error returns false; every `AdFreeOutcome` line is `exactsize.adfree outcome=<CODE>` only |
 
 ## Instructions for Claude Code
 - Read `prd.md`, `tech.md`, ADR-009, ADR-001 and ADR-008 before starting a task.
