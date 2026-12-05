@@ -14,6 +14,10 @@ const allowedImporters = {
   'lib/features/privacy/presentation/privacy_screen.dart',
 };
 
+/// FEAT-026 (PRD section 11): the ad-free folder may import the entitlement interface and nothing else from ads.
+const adFreeDir = 'lib/features/ad_free/';
+const adFreeAllowed = {'package:exact_size/features/ads/domain/ad_free.dart', 'lib/features/ads/domain/ad_free.dart'};
+
 /// Package imports allowed in the ads folder, and where. `null`: any ads file.
 const allowedPackages = <String, Set<String>?>{
   'flutter': null,
@@ -46,7 +50,8 @@ List<String> isolationProblems(Map<String, String> files) {
         final target = m.group(1)!;
         if (!inAds) {
           final resolved = target.startsWith('package:') || target.startsWith('dart:') ? target : Uri.parse(path).resolve(target).path;
-          if (resolved.contains('features/ads/') && !allowedImporters.contains(path)) {
+          final adFreeOk = path.startsWith(adFreeDir) && adFreeAllowed.contains(resolved);
+          if (resolved.contains('features/ads/') && !allowedImporters.contains(path) && !adFreeOk) {
             out.add('$at imports ad code from outside the reviewed importers (FEAT-025 FR-24).');
           }
           continue;
@@ -116,6 +121,10 @@ void main() {
     expect(plant(ads, "debugPrint('x');"), contains('FR-30'));
     expect(plant(ads, 'final r = AdRequest(keywords: []);'), contains('FR-22'));
     expect(plant('lib/features/crop/presentation/x.dart', "import '../../ads/presentation/ads_controller.dart';"), contains('FR-24'));
+    const adFree = '${adFreeDir}data/x.dart';
+    expect(isolationProblems({adFree: "import 'package:exact_size/features/ads/domain/ad_free.dart';"}), isEmpty);
+    expect(plant(adFree, "import 'package:exact_size/features/ads/presentation/ads_section.dart';"), contains('FR-24'));
+    expect(plant(adFree, "import '../../ads/data/ads_module.dart';"), contains('FR-24'));
     expect(plant('${adsDir}data/x.dart', "const g = String.fromEnvironment('EXACTSIZE_UMP_GEO');"), contains('OQ-T4'));
   });
 }
