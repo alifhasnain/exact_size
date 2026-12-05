@@ -1,7 +1,7 @@
 ---
 id: FEAT-020
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021)
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-06
 links: [ROADMAP, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-019]
@@ -183,3 +183,4 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | 0.6 | 2026-12-06 | OQ-1 decided (recommended option); OQ-5 decided: proceed with the collected samples, FEAT-016 NFR-8 exception granted, auto-frame check on few-signature photos and one-signature regions cut from sheets |
 | 1.0 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020); covers FEAT-021 too. Non-blocking OQ-2, OQ-3, OQ-4, OQ-6 to OQ-10 stay open with their recommended defaults for the tech plan and tuning |
 | 1.1 | 2026-12-06 | Clarification from the tech plan (OQ-A, OQ-B, Product Owner): AC-1.3 and FR-6 keep FEAT-002's Centre, the default frame comes from turning Auto frame off; FR-17 measured on paper ≥ 252. Under Discussion until re-approved |
+| 1.1 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020) |

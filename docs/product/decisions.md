@@ -238,3 +238,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-06 | FEAT-020 | Approved | 1.0 | One PRD for FEAT-020 and FEAT-021 (both roadmap rows set Approved). Non-blocking OQs keep their recommended defaults for the tech plan and tuning. |
 | 2026-12-06 | ADR-010 | Approved | 1.0 | Pure Dart fixed-point signature engine in worker isolates; paper-field division and capped tone curve; fallback: move only the cleanup loop to C. |
 | 2026-12-06 | FEAT-020-TECH OQ-A, OQ-B | Decided | tech 0.2, PRD 1.1 | Recommended options: Centre keeps FEAT-002 meaning, Reset goes to the auto frame, default frame by turning Auto frame off; FR-17 measured on paper >= 252. PRD 1.1 Under Discussion until re-approved. |
+| 2026-12-06 | FEAT-020 | Approved | 1.1 | Re-approved after the OQ-A and OQ-B clarification (AC-1.3, FR-6, FR-17); covers FEAT-021. |
