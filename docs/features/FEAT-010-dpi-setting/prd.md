@@ -1,8 +1,8 @@
 ---
 id: FEAT-010
 title: DPI metadata setting
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-004, FEAT-005, FEAT-006, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019]
 ---
@@ -135,11 +135,11 @@ The fifth new string is the screen-reader label for the field, "DPI, optional" [
 - Edits to the Approved or Implemented PRDs above need a version bump and a change-log line when this PRD is approved.
 
 ## 12. Open questions
-- [ ] **OQ-1 (blocking) Do real portals check the DPI label?** Only evidence: Imresizer offers DPI; no portal is known to reject on it [Hypothesis]. At Confidence 50% instead of 80%, RICE would be 3333, not 5333. Options: (a) build as cheap parity, last in Phase B, first to cut, with no claims (recommended); (b) hold until closed-test applicants or the circulars behind FEAT-011 show one such portal; (c) reject. While sourcing FEAT-011 specs, record which circulars name a DPI.
-- [ ] **OQ-2 DPI row on the check screen.** (a) None, keep three rows (recommended: the row would only confirm a label we wrote, and costs strings in 6 languages and RTL); (b) a fourth row only when DPI is set, read back from the final bytes (FEAT-006 changes).
-- [ ] **OQ-3 Source of DPI.** (A) Preset only: no new field, but manual-target users cannot set it. (B) Manual field only: presets keep the note and the user types it. (C) Both: one optional field the preset fills (recommended; one model, one validation path).
-- [ ] **OQ-4 Field layout.** Always visible, or collapsed under "more options" and opened when a preset fills it or an error shows (recommended, keeps the common screen unchanged). Decided in the design pass.
-- [ ] **OQ-5 Range.** 1–1,200 as FEAT-011 uses; the engine allows up to 65,535. Is any form known above 1,200 [Assumption: none]?
+- [x] **OQ-1 Do real portals check the DPI label?** Decided 2026-12-05 (Product Owner): (a), build as cheap parity, last in Phase B, first to cut, no claims. Still unverified [Hypothesis]; record circulars that name a DPI while sourcing specs. Only evidence: Imresizer offers DPI; no portal is known to reject on it [Hypothesis]. At Confidence 50% instead of 80%, RICE would be 3333, not 5333. Options: (a) build as cheap parity, last in Phase B, first to cut, with no claims (recommended); (b) hold until closed-test applicants or the circulars behind FEAT-011 show one such portal; (c) reject. While sourcing FEAT-011 specs, record which circulars name a DPI.
+- [x] **OQ-2 DPI row on the check screen.** Decided 2026-12-05: (a), no row. (a) None, keep three rows (recommended: the row would only confirm a label we wrote, and costs strings in 6 languages and RTL); (b) a fourth row only when DPI is set, read back from the final bytes (FEAT-006 changes).
+- [x] **OQ-3 Source of DPI.** Decided 2026-12-05: (C), both. (A) Preset only: no new field, but manual-target users cannot set it. (B) Manual field only: presets keep the note and the user types it. (C) Both: one optional field the preset fills (recommended; one model, one validation path).
+- [x] **OQ-4 Field layout.** Decided 2026-12-05: collapsed under "more options", opened when a preset fills it or an error shows; details in the design pass. Always visible, or collapsed under "more options" and opened when a preset fills it or an error shows (recommended, keeps the common screen unchanged). Decided in the design pass.
+- [x] **OQ-5 Range.** Decided 2026-12-05: 1–1,200. 1–1,200 as FEAT-011 uses; the engine allows up to 65,535. Is any form known above 1,200 [Assumption: none]?
 - [ ] **OQ-6 Preset data (tech plan).** Keep the `notCovered.dpi` entries and read them as the form's DPI (no data edit; name is now misleading), or add a `dpi` field and migrate the specs.
 - [ ] **OQ-7 Saved custom presets (FEAT-012).** Does a custom preset store DPI? Decide in FEAT-012's PRD.
 
@@ -147,3 +147,4 @@ The fifth new string is the screen-reader label for the field, "DPI, optional" [
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft |
+| 1.0 | 2026-12-05 | Approved. OQ-1 to OQ-5 decided (Product Owner took the recommended options); OQ-6 left to the tech plan, OQ-7 to FEAT-012. |
