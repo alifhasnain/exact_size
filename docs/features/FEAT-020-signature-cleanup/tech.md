@@ -1,8 +1,8 @@
 ---
 id: FEAT-020-TECH
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021) — Technical Plan
-status: Proposed
-version: 0.2
+status: Approved
+version: 1.0
 updated: 2026-12-06
 links: [FEAT-020, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-015, FEAT-016, FEAT-019, ADR-001, ADR-003, ADR-004, ADR-005, ADR-010]
 ---
@@ -151,3 +151,4 @@ None new. Existing jnigraphics/JNIgen decode path (ADR-004) and `dart:ffi` memor
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft |
 | 0.2 | 2026-12-06 | OQ-A and OQ-B decided (recommended options); PRD FEAT-020 1.1 records the AC-1.3 and FR-17 wording |
+| 1.0 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020-TECH); non-blocking OQ-2, OQ-3, OQ-4, OQ-7 to OQ-10 keep their recommended handling |
