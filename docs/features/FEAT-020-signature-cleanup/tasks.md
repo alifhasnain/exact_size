@@ -1,8 +1,8 @@
 ---
 id: FEAT-020-TASKS
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021) — Implementation Tasks
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-06
 links: [FEAT-020, FEAT-021, FEAT-020-TECH, ADR-010, ADR-003, ADR-004, ADR-005, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-019, ROADMAP]
 ---
@@ -201,3 +201,4 @@ Clear and same: — / —. Frame holds ink: — / —. Silent cut-offs: —. Out
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft |
+| 1.0 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020-TASKS); T09 measures on the Product Owner's phone |
