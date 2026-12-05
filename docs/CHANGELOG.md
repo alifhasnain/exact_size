@@ -5,7 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
-- FEAT-026-T08: `AdFreeModule` registers `AdFreeService` and the named store entitlement; `AdsModule` uses it in release (debug override kept, OQ-T3); `main()` starts the service; `app_start_test` waits for a definitive ad-free state
+- FEAT-026-T08: `AdFreeModule` registers `AdFreeService` and the named store entitlement; `AdsModule` uses it in release (debug override kept, OQ-T3); `main()` starts the service; `app_start_test` waits for a definitive ad-free state; P1 CI green (run 47518861781), no-Play gateway answers in 234 ms with 1 connection in 60 s
 - FEAT-026-T07: `PlayBillingGateway` (the only plugin user; never trusts a client that is not connected, no automatic retries, acknowledges, product-filtered updates), mapping and isolation tests, no-Play integration test in the API 28 CI job
 - FEAT-026-T06: `in_app_purchase_android` 0.5.5 pinned; FEAT-016 3.0 B1–B4 in the manifest gate (BILLING, two billing queries, data-transport services and receiver, 2 new self-tests) and the reviewed Dart and Gradle lists
 - FEAT-026-T05: D1 passed: FEAT-016 3.0 approved (B1–B7), FEAT-025 change-log note, FEAT-026 tech and tasks 1.1 re-approved
