@@ -17,6 +17,7 @@ const photoScreenDirs = [
   'lib/features/export/',
   'lib/features/presets/',
   'lib/features/privacy/',
+  'lib/features/ad_free/', // FEAT-026 FR-19: the Remove-ads screen never shows an ad
 ];
 
 final _slot = RegExp(r'\bAdSlot\(');
@@ -58,5 +59,12 @@ void main() {
     final found = placementProblems({...tree, crop: '${tree[crop]}\nfinal x = AdSlot(placement: AdPlacement.pick, active: true);'});
     expect(found, contains('Ad placement pick or screen $crop is not on the reviewed list (FEAT-025 FR-14).'));
     expect(found, contains('Screen $crop shows user pixels and must have no ad (FEAT-025 FR-15).'));
+  });
+
+  test('self-test: an AdSlot planted in the Remove-ads screen fails (FEAT-026 FR-19)', () {
+    final tree = _tree();
+    const screen = 'lib/features/ad_free/presentation/remove_ads_screen.dart';
+    final found = placementProblems({...tree, screen: '${tree[screen]}\nfinal x = AdSlot(placement: AdPlacement.pick, active: true);'});
+    expect(found, contains('Screen $screen shows user pixels and must have no ad (FEAT-025 FR-15).'));
   });
 }

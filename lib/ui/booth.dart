@@ -124,7 +124,7 @@ class BoothDialog extends StatelessWidget {
   );
 
   /// The outlined key: the other choice, same size and reach.
-  static Widget quiet({required String label, required VoidCallback onPressed}) => OutlinedButton(
+  static Widget quiet({required String label, required VoidCallback? onPressed}) => OutlinedButton(
     onPressed: onPressed,
     style: OutlinedButton.styleFrom(
       foregroundColor: Booth.text,
