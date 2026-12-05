@@ -2,7 +2,7 @@
 id: FEAT-016-CLAIMS
 title: ExactSize privacy claims register, data inventory and release checklist
 status: Proposed
-version: 0.7
+version: 0.8
 updated: 2026-12-05
 links: [FEAT-016, FEAT-016-TECH, FEAT-016-TASKS, FEAT-018, FEAT-007, FEAT-011, FEAT-013, FEAT-014, FEAT-025, FEAT-027]
 ---
@@ -40,6 +40,8 @@ Check types:
 | C17 | Google Play handles the payment; ExactSize never sees payment details | FEAT-026 FR-20, FR-23: `test/ad_free/ad_free_isolation_test.dart` (no token, order ID, receipt or signature outside the gateway file; no WebView, text field or public key in the ad-free folder), `test/ad_free/play_billing_gateway_test.dart` (no account or profile ID sent); manual: the purchase sheet is Google Play's own UI (FEAT-026-T09 V9) | n/a | True once FEAT-026 ships | True once FEAT-026 ships | code test + manual checklist (V9 pending) | adFreePayNote |
 
 Every `privacy*` explainer key and every ads key that makes a claim names its claim IDs in its `@description` in `lib/l10n/app_en.arb`. `test/privacy/privacy_copy_test.dart` checks this, and checks that each cited ID has a row above.
+
+**Wording rule (FEAT-010 FR-12):** no in-app, store or doc text may say the DPI label makes a portal accept the file, or that DPI makes a picture sharper or bigger. The DPI is a label only; no claim ID is cited for it.
 
 ## 2. Data inventory (Google Play Data safety input)
 
@@ -156,6 +158,7 @@ Build with ads (FEAT-025 FR-13, FR-34, F10):
 - [ ] Vendor console: non-personalised ads only (C14); maximum content rating G; OQ-6 blocked categories set; banner refresh off; the UMP consent message is published for the EEA, the UK and Switzerland.
 - [ ] Release ad IDs: `checkAdIdsRelease` passes with the real app ID and banner ID from the git-ignored local files or CI variables; nobody taps a live ad (FEAT-025 FR-37).
 - [ ] After launch: Android vitals (ANR and crash rate) checked against the last ad-free baseline in the first week.
+- [ ] DPI wording (FEAT-010 FR-12): in-app strings in all six languages, the store listing and the privacy policy say nothing that suggests the DPI label gets a file accepted or improves the picture.
 
 ## 7. Carried requirements (FR-19)
 
@@ -177,3 +180,4 @@ These are copied verbatim from the FEAT-016 PRD. Each owner copies its part into
 | 0.5 | 2026-12-05 | FEAT-025-T22 (F10, F11), through the FR-12 procedure: claims C12 to C16 with check types (C1, C5, C6, C7 already carry their ads-build columns); data inventory gains a draft ads column from the vendor disclosure ([Hypothesis] rows, page [PLACEHOLDER]); permission table now lists the ads build (aapt2 on the release APK, application ID renamed); offline rows for the ads build; release checklist rows for FEAT-025 FR-13 and FR-34, the policy URL, vendor console and Android vitals. Explainer Ads part translated (T21); FEAT-016 PRD 2.0 approved 2026-12-05; decision logged |
 | 0.6 | 2026-12-05 | FEAT-026-T11 (FEAT-016 3.0 B6, approved at D1): claim C17 (Google Play handles the payment; ExactSize never sees payment details) with its check, cited by `adFreePayNote`. The other B6 items (C16 wording, inventory and permission rows, checklist) follow in FEAT-026-T18 and T20 |
 | 0.7 | 2026-12-05 | FEAT-026-T18 (FEAT-016 3.0 B6, B7, approved at D1): C16 reworded ("Once your purchase is confirmed on this phone...", PRD OQ-6) with FEAT-026 code tests, the S5 device check and the 10 s first-start limit; C17 checks named; data inventory rows for the purchase flag and the Billing Library's diagnostic logger [Hypothesis]; permission table row for BILLING (equal to the FEAT-026-T06 `aapt2` output); offline rows for a cold start with an ad-free cache and for Buy and Restore offline |
+| 0.8 | 2026-12-05 | FEAT-010-T08: wording rule for the DPI label (FR-12) under section 1 and a release-checklist line; no new claim, permission, data item or offline row |

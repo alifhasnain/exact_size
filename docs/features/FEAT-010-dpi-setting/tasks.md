@@ -78,7 +78,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** The Product Owner runs `/l10n-translate` for es, pt, hi, id, ar (one language at a time) on the 5 new keys and changed `presetNoteDpi`; log in `docs/l10n/ai-review-log.md`; status `AI-reviewed only`. Add a locale test pinning the six old "does not set DPI" sentences; extend the digits test in `preset_strings_test` to the DPI strings.
 - **Done when:** all six ARB files hold the same keys, placeholders and ICU as `app_en.arb`; "DPI" untranslated; Arabic uses digits 0-9; the locale test passes and fails if any language still returns its old sentence; the log has one entry per language; no doc or UI text says "native".
 
-### - [ ] FEAT-010-T08 — Doc changes: FEAT-005, FEAT-011, FEAT-016 claims (G3)
+### - [x] FEAT-010-T08 — Doc changes: FEAT-005, FEAT-011, FEAT-016 claims (G3)
 - **Implements:** FR-12, FR-7/FR-8 (doc side) · **ADRs:** —
 - **Depends on:** T05
 - **Size:** XS (≈ 0.1 d)

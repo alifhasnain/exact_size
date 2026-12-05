@@ -1,9 +1,9 @@
 ---
 id: FEAT-005
 title: Manual target entry (W×H, KB min/max, format)
-status: Implemented
-version: 1.1
-updated: 2026-11-24
+status: Under Discussion
+version: 1.2
+updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-001, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-010, FEAT-011, FEAT-012, FEAT-014, FEAT-015, FEAT-016, FEAT-019, FEAT-027]
 ---
 
@@ -161,6 +161,8 @@ Existing messages are reused unchanged. One new string is proposed (marked NEW);
 | Format | JPEG or PNG | "Choose JPEG or PNG." (defensive; the control always has a value) |
 | Hint, non-blocking | Photo smaller than target (FR-11) | "Your photo is smaller than this size. It will be enlarged and may look soft." |
 | Hint, non-blocking | Width or Height below 16 px (FR-13) | "Very small image. Check the size on your form." |
+| DPI (FEAT-010) | Optional, under "More options"; empty writes no DPI. Whole, 1–1,200; 0, 1,201, a sign, letters or over 9 digits fail | "Enter a DPI between 1 and 1,200." |
+| DPI (FEAT-010) | Not whole (any separator) | "Use a whole number for DPI." |
 
 ## 9. Edge cases & error states
 | Case | Expected behaviour |
@@ -236,3 +238,4 @@ No question blocks approval. OQ-1, OQ-3, OQ-7, OQ-10 should be answered before t
 | 0.1 | 2026-11-23 | First draft |
 | 1.0 | 2026-11-23 | Approved by Product Owner |
 | 1.1 | 2026-11-24 | Gate G1 answers recorded for OQ-1, OQ-3, OQ-7 and OQ-10 (all defaults; clarification, scope unchanged). Implemented (Product Owner /approve) |
+| 1.2 | 2026-12-05 | Clarification for FEAT-010: optional DPI field (collapsed under More options) and its validation rows; TargetSpec carries dpi. Scope of FEAT-005 unchanged. |

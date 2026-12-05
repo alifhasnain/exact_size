@@ -1,9 +1,9 @@
 ---
 id: FEAT-011
 title: Built-in preset library
-status: Implemented
-version: 2.0
-updated: 2026-11-27
+status: Under Discussion
+version: 2.1
+updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-005, FEAT-006, FEAT-009, FEAT-010, FEAT-012, FEAT-013, FEAT-014, FEAT-016, FEAT-019, FEAT-027]
 ---
 
@@ -107,7 +107,7 @@ Test data in acceptance criteria uses synthetic forms ("Test Form A") with made-
   - **AC-4.8** Given a KB-only spec was picked, when I change Width or Height, then the row still reads "Test Form C · Photo"; when I change Minimum, Maximum or the format, then the row goes back to "Choose a form".
   - **AC-4.9** Given a KB-only spec was picked with Width and Height empty, when I tap Continue, then FEAT-005 shows its width and height errors exactly as for manual entry and nothing is filled in for me.
 - **US-5** As an applicant whose form has rules ExactSize cannot meet, I want to be told plainly, so that I do not assume the file is form-ready.
-  - **AC-5.1** Given a spec lists DPI 200 as not covered, when its row shows in the list and again while it is applied on the target step, then a short line says the form also asks for 200 DPI and ExactSize does not set it.
+  - **AC-5.1** Given a spec lists DPI 200 as not covered, when its row shows in the list and again while it is applied on the target step, then a short line says the form also asks for 200 DPI and ExactSize adds it to the file; on the target step the line shows only while the DPI field holds 200 (FEAT-010).
   - **AC-5.2** Given a spec lists a background rule or a content rule, then a short fixed line says ExactSize does not change or check it.
   - **AC-5.3** Given any note is shown, when I tap Continue, then nothing is blocked and no value changes.
   - **AC-5.4** Given a note, then it uses text plus an icon (not colour alone) and is read by TalkBack with the spec row.
@@ -163,10 +163,10 @@ Test data in acceptance criteria uses synthetic forms ("Test Form A") with made-
 | FR-8 | The list shall have a search field that matches name, issuer, aliases, localized country name and localized category label, ignoring case, diacritics, whitespace, bidi marks and Arabic-Indic, Extended Arabic-Indic and Devanagari digits (reusing the FEAT-005 FR-4 cleaning). No network. | US-2 | Should |
 | FR-9 | The search field shall turn autocorrect, suggestions and personalised keyboard learning off, and its text shall not be stored beyond the open list. | US-2, US-8 | Must |
 | FR-10 | When nothing matches, the system shall show an empty state with an action that returns to the target step with values unchanged. | US-2, US-6 | Should |
-| FR-11 | Picking a spec shall set width, height, minKb (empty when null), maxKb and format on the FEAT-005 fields, replacing every current value without a confirmation step (OQ-8); picking a KB-only spec shall set minKb, maxKb and format only and leave width and height exactly as they were (typed values or empty); close the keyboard, and return to the target step. | US-4 | Must |
+| FR-11 | Picking a spec shall set width, height, minKb (empty when null), maxKb and format on the FEAT-005 fields, replacing every current value without a confirmation step (OQ-8); picking a KB-only spec shall set minKb, maxKb and format only and leave width and height exactly as they were (typed values or empty); either kind also sets the FEAT-010 DPI field to the spec's `dpi` entry or empties it; close the keyboard, and return to the target step. | US-4 | Must |
 | FR-12 | All picked values shall remain editable and go through FEAT-005 validation on Continue unchanged. `TargetSpec` shall not gain preset-specific fields; the applied-preset reference shall be kept beside it in session state (OQ-11). | US-4 | Must |
 | FR-13 | The preset row shall show "<form name> · <kind>" only while the five values equal the picked spec (for a KB-only spec: while minKb, maxKb and format equal it, whatever width and height hold), and "Choose a form" otherwise (derived from current values). | US-4 | Must |
-| FR-14 | Specs with `notCovered` entries shall show one fixed line per entry on their list row and on the target step while applied, as plain text with an icon, non-blocking, with no automatic fix. Strings are keyed by code (`dpi` takes a number placeholder); data never carries free-form note text. | US-5 | Must |
+| FR-14 | Specs with `notCovered` entries shall show one fixed line per entry on their list row and on the target step while applied, as plain text with an icon, non-blocking, with no automatic fix, except that the `dpi` entry fills the FEAT-010 DPI field and its line shows on the target step only while that field holds the spec's DPI. Strings are keyed by code (`dpi` takes a number placeholder); data never carries free-form note text. | US-5 | Must |
 | FR-15 | The list shall end with one fixed line stating that ExactSize is not affiliated with the organisations listed. The list shall not use logos, official-looking styling or the words "official", "approved" or "guaranteed" in any preset string. A string test shall enforce the banned words (added to the FEAT-016 banned-claim check or run on its own, Stage 6). | US-5 | Should |
 | FR-16 | If the library fails to load, the system shall replace the row with a short non-tappable message (section 8, "Load failure"), keep FEAT-005 fully working, never crash, never retry over a network, and log one enum code only. A spec that fails runtime validation shall be skipped. | US-6 | Must |
 | FR-17 | The system shall write preset selections and search text nowhere: not to disk, logs, crash reports, analytics, counters (FEAT-027) or clipboard; and shall keep no recents, favourites or last-used list. | US-8 | Must |
@@ -228,7 +228,7 @@ Test data in acceptance criteria uses synthetic forms ("Test Form A") with made-
 | Note while a KB-only spec is applied | "This form sets no pixel size. Enter a width and height, or use your photo's size." |
 | Search hint | "Search forms" |
 | Empty state and action | "No form matches." and "Enter sizes yourself" |
-| Note `dpi` | "This form also asks for {dpi} DPI. ExactSize does not set DPI." |
+| Note `dpi` | "This form also asks for {dpi} DPI. ExactSize adds it to the file." |
 | Note `background` | "This form also has a background rule. ExactSize does not change backgrounds." |
 | Note `content` | "This form also has other rules for this image. ExactSize does not check them." (wording after the G1 copy review) |
 | Footer | "ExactSize is not affiliated with the organisations listed." |
@@ -237,7 +237,7 @@ Test data in acceptance criteria uses synthetic forms ("Test Form A") with made-
 ## 9. Edge cases & error states
 | Case | Expected behaviour |
 |---|---|
-| Spec has a DPI rule | Picks normally; DPI note shown (FR-14). DPI is not part of the target and not written. If FEAT-010 ships, its PRD must say how a spec's DPI feeds it and change this note; until then the note stays. Portals may rarely read DPI metadata [Hypothesis, no research source]. |
+| Spec has a DPI rule | Picks normally; the DPI fills the FEAT-010 field and is written as a label (FEAT-010 FR-7); the note shows while the field holds it (FR-14). The user may edit or clear it. Portals may rarely read DPI metadata [Hypothesis, no research source]. |
 | Spec has a background-colour rule | Picks normally; note says ExactSize does not change backgrounds. No colour is named in app text (colour comes from the user's notice). Background change is FEAT-028 (Later). |
 | Spec has face-position or photo-age rules | Same fixed `content` note. FEAT-029 is Later. |
 | FEAT-006 shows "meets spec" for a preset with a note | It means size, KB and format only. Wording risk on the preview is flagged in OQ-9; this PRD does not change FEAT-006. |
@@ -318,3 +318,4 @@ Each has a recommended default; the default applies if the Product Owner does no
 | 2.0 | 2026-11-27 | Scope change: KB-only specs allowed (OQ-3 decided; FR-3, FR-6, FR-11, FR-13, FR-19, FR-20 changed; FR-26, AC-4.7 to AC-4.9, two strings, two edge cases added); FR-1 and OQ-1 record the draft-then-confirm sourcing decision; section 8 strings updated to the wording now in the app |
 | 2.0 | 2026-11-27 | Approved by the Product Owner (/approve FEAT-011) |
 | 2.0 | 2026-11-27 | Implemented (/approve FEAT-011 implemented): all tasks T01–T21 done; release still needs FEAT-014 and the OQ-5 legal check |
+| 2.1 | 2026-12-05 | FEAT-010: a spec's DPI fills the DPI field (OQ-6: notCovered dpi entry kept as the form's DPI); DPI note now "ExactSize adds it to the file", shown on the target step only while the field holds that DPI (FR-11, FR-14, AC-5.1, sections 8, 9). |
