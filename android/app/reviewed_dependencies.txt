@@ -2,7 +2,8 @@
 # One entry per line: group:module  # network: ...; data: ...; permissions: ...; purpose
 # Notes come from each library's documented purpose (reviewed 2026-11-27, FEAT-016-T04; FEAT-025-T07
 # added the ad SDK closure). Only entries marked "network: yes" can reach the network, through the
-# ad SDK in the FEAT-025 ads build (FEAT-016 2.0 F1, F5); every other entry stays network: none.
+# ad SDK in the FEAT-025 ads build (FEAT-016 2.0 F1, F5) or Google's diagnostic logger brought by the Play
+# Billing Library (FEAT-016 3.0 B4, FEAT-026-T06); every other entry stays network: none.
 # A new module fails the release build until it is reviewed and added here (FEAT-016 FR-12).
 
 androidx.activity:activity                         # network: none; data: none; permissions: none; Activity Result API for the picker and camera contracts (FEAT-001, ADR-006)
@@ -65,20 +66,29 @@ androidx.window.extensions.core:core               # network: none; data: none; 
 androidx.window:window                             # network: none; data: none; permissions: none; window metrics (foldables)
 androidx.window:window-java                        # network: none; data: none; permissions: none; window metrics (foldables)
 androidx.work:work-runtime                         # network: none itself; schedules the ad SDK background work; data: local job database; permissions: WAKE_LOCK, FOREGROUND_SERVICE; FEAT-025 ad SDK closure
+com.android.billingclient:billing                   # network: none itself (IPC to the Play Store app); data: purchase state in memory; permissions: BILLING; Google Play Billing Library 9.1.0 (FEAT-026, ADR-009)
 com.getkeepsafe.relinker:relinker                  # network: none; data: none; permissions: none; loads bundled native libraries (Flutter engine)
+com.google.android.datatransport:transport-api      # network: yes (Google's diagnostic logging for the Play Billing Library, over the INTERNET permission the ads build declares); data: billing-library usage and error events [Hypothesis], no app data; permissions: none of its own; FEAT-026 Billing Library closure
+com.google.android.datatransport:transport-backend-cct # network: yes (Google's diagnostic logging for the Play Billing Library, over the INTERNET permission the ads build declares); data: billing-library usage and error events [Hypothesis], no app data; permissions: none of its own; the upload backend; FEAT-026 Billing Library closure
+com.google.android.datatransport:transport-runtime  # network: yes (Google's diagnostic logging for the Play Billing Library, over the INTERNET permission the ads build declares); data: billing-library usage and error events [Hypothesis], no app data; permissions: none of its own; scheduler service and alarm receiver (FEAT-016 3.0 B3); FEAT-026 Billing Library closure
 com.google.android.gms:play-services-ads           # network: yes (ad requests); data: device IDs, IP, app info, ad interactions per the vendor disclosure; permissions: through play-services-ads-api; Google Mobile Ads SDK (FEAT-025, ADR-008)
 com.google.android.gms:play-services-ads-api       # network: yes (ad requests); data: as play-services-ads; permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID, ACCESS_ADSERVICES_*; Google Mobile Ads SDK (FEAT-025)
 com.google.android.gms:play-services-ads-identifier # network: none itself; data: reads the advertising ID for the ad SDK; permissions: AD_ID; FEAT-025 ad SDK closure
 com.google.android.gms:play-services-appset        # network: none itself; data: app set ID for the ad SDK (fraud prevention); permissions: none; FEAT-025 ad SDK closure
 com.google.android.gms:play-services-base          # network: none; data: none; permissions: none; Google Play services client base (FEAT-025 ad SDK closure)
 com.google.android.gms:play-services-basement      # network: none; data: none; permissions: none; Google Play services client base (FEAT-025 ad SDK closure)
+com.google.android.gms:play-services-location       # network: none called by ExactSize; data: none, no location permission in the merged manifest (T01 V2); permissions: none; FEAT-026 Billing Library closure
 com.google.android.gms:play-services-measurement-base # network: through Google Play services only when the ad SDK runs; data: ad measurement per the vendor disclosure; permissions: none; FEAT-025 ad SDK closure
 com.google.android.gms:play-services-measurement-sdk-api # network: through Google Play services only when the ad SDK runs; data: ad measurement per the vendor disclosure; permissions: WAKE_LOCK; FEAT-025 ad SDK closure
+com.google.android.gms:play-services-places-placereport # network: none called by ExactSize; data: none; permissions: none; play-services-location closure (FEAT-026)
 com.google.android.gms:play-services-tasks         # network: none; data: none; permissions: none; Play services task API (FEAT-025 ad SDK closure)
 com.google.android.play:hsdp                       # network: none itself; data: none; permissions: none; queries the Play Store package for ad landing (FEAT-025 ad SDK closure)
 com.google.android.ump:user-messaging-platform     # network: yes (consent form and status from Google); data: TCF consent string and flags on the phone, consent record ID per the vendor; permissions: none of its own; Google UMP consent platform (FEAT-025, ADR-008)
 com.google.code.findbugs:jsr305                    # network: none; data: none; permissions: none; compile-time annotations
 com.google.errorprone:error_prone_annotations      # network: none; data: none; permissions: none; compile-time annotations
+com.google.firebase:firebase-encoders               # network: none; data: none; permissions: none; event encoding for the data-transport logger (FEAT-026 Billing Library closure)
+com.google.firebase:firebase-encoders-json          # network: none; data: none; permissions: none; JSON encoding for the data-transport logger (FEAT-026)
+com.google.firebase:firebase-encoders-proto         # network: none; data: none; permissions: none; protobuf encoding for the data-transport logger (FEAT-026)
 com.google.guava:failureaccess                     # network: none; data: none; permissions: none; Guava support (FEAT-025 ad SDK closure)
 com.google.guava:guava                             # network: none; data: none; permissions: none; collections and utilities (FEAT-025 ad SDK closure)
 com.google.guava:listenablefuture                  # network: none; data: none; permissions: none; empty compatibility artifact
@@ -87,6 +97,7 @@ io.flutter:arm64_v8a_release                       # network: none; data: none; 
 io.flutter:armeabi_v7a_release                     # network: none; data: none; permissions: none; Flutter engine (release: no VM service, no network use by the engine)
 io.flutter:flutter_embedding_release               # network: none; data: none; permissions: none; Flutter Android embedding
 io.flutter:x86_64_release                          # network: none; data: none; permissions: none; Flutter engine (release: no VM service, no network use by the engine)
+javax.inject:javax.inject                           # network: none; data: none; permissions: none; annotations for the data-transport runtime (FEAT-026)
 org.checkerframework:checker-qual                  # network: none; data: none; permissions: none; compile-time annotations
 org.jetbrains.kotlin:kotlin-stdlib                 # network: none; data: none; permissions: none; Kotlin standard library
 org.jetbrains.kotlin:kotlin-stdlib-common          # network: none; data: none; permissions: none; Kotlin standard library

@@ -26,6 +26,7 @@ dependencies:
   jni: 1.2.1 # JNIgen runtime for the crop data layer (FEAT-002-T12); same version as es_codec
   jni_flutter: 1.1.0 # Android application Context for JNIgen calls (moved out of jni in 1.0)
   google_mobile_ads: 9.2.0 # FEAT-025 ads and UMP consent (ADR-008, T01 V1); imported only in lib/features/ads/
+  in_app_purchase_android: 0.5.5 # FEAT-026 one-time ad-free purchase, Billing Library 9.1.0 (ADR-009, G0); imported only in lib/features/ad_free/data/play_billing_gateway.dart
   url_launcher: 6.3.3 # FEAT-025 FR-10 privacy policy link in the system browser (T01 V14)
 
 dev_dependencies:

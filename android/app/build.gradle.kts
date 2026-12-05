@@ -113,6 +113,9 @@ abstract class CheckMergedManifest : DefaultTask() {
         "androidx.work.impl.background.systemjob.SystemJobService" to "WorkManager (ad SDK), exported only to the system job scheduler",
         "androidx.work.impl.foreground.SystemForegroundService" to "WorkManager (ad SDK), not exported",
         "androidx.room.MultiInstanceInvalidationService" to "Room (WorkManager database), not exported",
+        // FEAT-016 3.0 B3 (FEAT-026-T06): Google's diagnostic logger, brought by the Play Billing Library (T01 V2).
+        "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" to "FEAT-026: Billing Library diagnostic logger (Google data transport), not exported",
+        "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" to "FEAT-026: Billing Library diagnostic logger upload job, system job scheduler only, not exported",
     )
     private val reviewedReceivers = mapOf(
         "androidx.profileinstaller.ProfileInstallReceiver" to "AndroidX profile installer, exported with the DUMP permission",
@@ -124,6 +127,7 @@ abstract class CheckMergedManifest : DefaultTask() {
         "androidx.work.impl.background.systemalarm.RescheduleReceiver" to "WorkManager (ad SDK), disabled",
         "androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver" to "WorkManager (ad SDK)",
         "androidx.work.impl.diagnostics.DiagnosticsReceiver" to "WorkManager (ad SDK), exported with the DUMP permission",
+        "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" to "FEAT-026: Billing Library diagnostic logger retry alarm, not exported (FEAT-016 3.0 B3)",
     )
     private val exportedOk = setOf("androidx.profileinstaller.ProfileInstallReceiver", "androidx.work.impl.diagnostics.DiagnosticsReceiver",
         "androidx.work.impl.background.systemjob.SystemJobService")
@@ -136,6 +140,9 @@ abstract class CheckMergedManifest : DefaultTask() {
         "action:android.intent.action.VIEW data.scheme:sms" to "FEAT-025: ad SDK (click-to-message ad), only on an ad tap",
         "action:android.intent.action.DIAL data.path:tel:" to "FEAT-025: ad SDK (click-to-call ad), only on an ad tap",
         "package:com.android.vending" to "FEAT-025: ad SDK (Play Store ad landing)",
+        // FEAT-016 3.0 B2 (FEAT-026-T06): declared by the Play Billing Library (T01 V2).
+        "action:com.android.vending.billing.InAppBillingService.BIND" to "FEAT-026: bind to Google Play's billing service (IPC to the Play Store app)",
+        "action:com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" to "FEAT-026: Google's billing test companion app, if installed (testing only)",
     )
     // FEAT-016 2.0 F3: the only entries the app manifest may strip with tools:node="remove" (G0, OQ-T3).
     private val namedRemovals = mapOf(
@@ -174,6 +181,8 @@ abstract class CheckMergedManifest : DefaultTask() {
             "android.permission.ACCESS_ADSERVICES_AD_ID" to "FEAT-025: ad SDK, Privacy Sandbox ad ID (declared in Data safety)",
             "android.permission.WAKE_LOCK" to "FEAT-025: ad SDK measurement module and WorkManager",
             "android.permission.FOREGROUND_SERVICE" to "FEAT-025: WorkManager (pulled in by the ad SDK)",
+            // FEAT-016 3.0 B1 (FEAT-026-T06, T01 V2).
+            "com.android.vending.BILLING" to "FEAT-026: Google Play Billing for the one-time ad-free purchase; IPC to the Play Store app",
         )
         val network = mapOf("android.permission.ACCESS_WIFI_STATE" to "reads the Wi-Fi state")
         val banned = setOf("android.permission.CAMERA", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_MEDIA_LOCATION",
@@ -286,6 +295,8 @@ abstract class CheckMergedManifest : DefaultTask() {
             "unknown permission added" to "[PLACEHOLDER].permission.UNREVIEWED",
             "unknown provider added" to "[PLACEHOLDER].UnreviewedProvider",
             "unknown queries intent added" to "[PLACEHOLDER].action.UNREVIEWED",
+            "unknown billing-like permission added" to "com.android.vending.[PLACEHOLDER]",
+            "unknown billing queries intent added" to "com.android.vending.billing.[PLACEHOLDER].BIND",
             "listed receiver exported" to "androidx.work.impl.utils.ForceStopRunnable\$BroadcastReceiver",
             "unlisted tools:node remove" to "[PLACEHOLDER].permission.STRIPPED",
         )
@@ -320,6 +331,11 @@ abstract class CheckMergedManifest : DefaultTask() {
             "unknown queries intent added" to { r, _, _, _ ->
                 val intent = r.all("queries").first().appendChild(r.ownerDocument.createElement("intent")) as Element
                 add(intent, "action", "[PLACEHOLDER].action.UNREVIEWED")
+            },
+            "unknown billing-like permission added" to { r, _, _, _ -> ask(r, "uses-permission", "com.android.vending.[PLACEHOLDER]") },
+            "unknown billing queries intent added" to { r, _, _, _ ->
+                val intent = r.all("queries").first().appendChild(r.ownerDocument.createElement("intent")) as Element
+                add(intent, "action", "com.android.vending.billing.[PLACEHOLDER].BIND")
             },
             "listed receiver exported" to { r, _, _, _ -> add(r.all("application").first(), "receiver", "androidx.work.impl.utils.ForceStopRunnable\$BroadcastReceiver", "true") },
             "unlisted tools:node remove" to { _, _, _, m ->

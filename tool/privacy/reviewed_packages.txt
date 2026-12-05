@@ -30,6 +30,8 @@ glob                              # network: none; data: none; permissions: none
 google_mobile_ads                 # network: yes (ad and consent requests by the Google Mobile Ads SDK and UMP); data: device IDs, IP, app info per the vendor disclosure; permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID (FEAT-025, ADR-008); imported only in lib/features/ads/
 hooks                             # network: none; data: none; permissions: none; build hook tooling (es_codec native build); runs on the build machine, not in the APK
 image                             # network: none; data: none; permissions: none; image decode/encode in memory (FEAT-004)
+in_app_purchase_android           # network: none itself (IPC to the Play Store app through the Play Billing Library, whose diagnostic logger may send events to Google); data: purchase state in memory, no token logged; permissions: BILLING (FEAT-026, ADR-009); imported only in lib/features/ad_free/data/play_billing_gateway.dart
+in_app_purchase_platform_interface # network: none; data: none; permissions: none; types for in_app_purchase_android (FEAT-026)
 injectable                        # network: none; data: none; permissions: none; dependency injection annotations
 intl                              # network: none; data: none; permissions: none; number and message formatting
 jni                               # network: none; data: none; permissions: none; Java interop (export and picker bridges)
