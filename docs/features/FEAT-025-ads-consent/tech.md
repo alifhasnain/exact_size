@@ -1,7 +1,7 @@
 ---
 id: FEAT-025-TECH
 title: Ads with consent flow — Technical Plan
-status: Under Discussion
+status: Approved
 version: 1.1
 updated: 2026-12-05
 links: [FEAT-025, ADR-008, ADR-001, ADR-006, ADR-007, FEAT-016, FEAT-016-TECH, FEAT-001, FEAT-019, FEAT-026, FEAT-027]
@@ -521,4 +521,4 @@ Also noted for the roadmap (not edited): FEAT-025 at 2.0 pw needs updating (sect
 |---|---|---|
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved by the Product Owner; plan open questions OQ-T1 to OQ-T4 keep their defaults; PRD CR-1 to CR-11 and FEAT-016 F1 to F11 still need separate approval |
-| 1.1 | 2026-12-05 | Copy table follows PRD 1.2: `adsChoicesUnavailable` and `adsChoicesNotNeeded` wording (T21 review, Product Owner chose to fix the English first). Under Discussion until re-approved |
+| 1.1 | 2026-12-05 | Copy table follows PRD 1.2: `adsChoicesUnavailable` and `adsChoicesNotNeeded` wording (T21 review, Product Owner chose to fix the English first). Re-approved by the Product Owner 2026-12-05 |

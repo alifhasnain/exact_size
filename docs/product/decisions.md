@@ -205,3 +205,5 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-025-TASKS | Changed | 1.1 | Product Owner also cut T24 (memory, start-up and size records). NFR-1 (start-up delta at most 300 ms) and NFR-2 (memory) stay unmeasured; spike V12 and V10 are the only evidence. Still Under Discussion until `/approve FEAT-025-TASKS`. |
 | 2026-12-05 | FEAT-025-TASKS | Approved | 1.1 | Re-approved with T23 and T24 cut. |
 | 2026-12-05 | FEAT-025 T21 open list | Fix English first | PRD 1.2, TECH 1.1, DESIGN 1.1 | Product Owner chose to fix the English before accepting the translations: (1) `adsChoicesUnavailable` becomes "This can't open right now. Try again later." (covers the policy link too); (2) `adsChoicesNotNeeded` drops "here"; (3) "never gives ads your photos" kept (scoped, true by FR-15, not on the FR-5 list); (4) "on this phone" left to FEAT-026. Docs Under Discussion until re-approved; strings change after that. |
+| 2026-12-05 | FEAT-025 | Approved | 1.2 | Copy clarification from the T21 review (FR-9 neutral message, `adsChoicesNotNeeded`). |
+| 2026-12-05 | FEAT-025-TECH | Approved | 1.1 | Copy table follows PRD 1.2. |
