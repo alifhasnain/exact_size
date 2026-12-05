@@ -23,18 +23,22 @@ void main() {
     expect(AdsOutcome.values.map((o) => o.code).toSet(), hasLength(AdsOutcome.values.length));
   });
 
-  test('default entitlement is AlwaysNotAdFree; the override applies only outside release (FR-26, OQ-T4)', () {
-    expect(entitlementFor(release: false, override: '').current, AdFreeState.notAdFree);
-    expect(entitlementFor(release: false, override: 'adFree').current, AdFreeState.adFree);
-    expect(entitlementFor(release: false, override: 'unknown').current, AdFreeState.unknown);
-    expect(entitlementFor(release: false, override: 'nonsense'), isA<AlwaysNotAdFree>());
-    expect(entitlementFor(release: true, override: 'adFree'), isA<AlwaysNotAdFree>());
-    expect(entitlementFor(release: true, override: 'unknown'), isA<AlwaysNotAdFree>());
+  test('release uses the store entitlement; a debug override applies only outside release (FR-26, OQ-T4; FEAT-026-T08)', () {
+    const store = FixedAdFree(AdFreeState.adFree);
+    expect(entitlementFor(release: true, override: '', store: store), same(store));
+    expect(entitlementFor(release: true, override: 'notAdFree', store: store), same(store));
+    expect(entitlementFor(release: true, override: 'unknown', store: store), same(store));
+    expect(entitlementFor(release: false, override: '', store: store), same(store), reason: 'debug without override: store (OQ-T3)');
+    expect(entitlementFor(release: false, override: 'nonsense', store: store), same(store));
+    expect(entitlementFor(release: false, override: 'notAdFree', store: store).current, AdFreeState.notAdFree);
+    expect(entitlementFor(release: false, override: 'unknown', store: store).current, AdFreeState.unknown);
   });
 
-  test('the DI module gives the default entitlement and is registered as AdFreeEntitlement', () {
-    expect(_Module().adFreeEntitlement, isA<AlwaysNotAdFree>());
+  test('the DI module passes the named store entitlement through and is registered as AdFreeEntitlement', () {
+    const store = FixedAdFree(AdFreeState.adFree);
+    expect(_Module().adFreeEntitlement(store), same(store));
     final config = File('lib/di/injection.config.dart').readAsStringSync();
+    expect(config, contains("instanceName: 'store'"), reason: 'run build_runner after changing the modules');
     expect(config, contains('AdFreeEntitlement>('), reason: 'run build_runner after changing AdsModule');
   });
 

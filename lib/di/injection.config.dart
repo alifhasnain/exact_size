@@ -10,6 +10,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:exact_size/features/ad_free/data/ad_free_module.dart' as _i607;
+import 'package:exact_size/features/ad_free/data/ad_free_service.dart' as _i454;
 import 'package:exact_size/features/ads/data/ads_module.dart' as _i758;
 import 'package:exact_size/features/ads/domain/ad_free.dart' as _i862;
 import 'package:exact_size/features/compression/data/compression_module.dart'
@@ -41,17 +43,16 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final compressionModule = _$CompressionModule();
-    final adsModule = _$AdsModule();
+    final adFreeModule = _$AdFreeModule();
     final exportModule = _$ExportModule();
     final pickModule = _$PickModule();
     final previewModule = _$PreviewModule();
+    final adsModule = _$AdsModule();
     await gh.singletonAsync<_i630.TempFiles>(
       () => compressionModule.tempFiles,
       preResolve: true,
     );
-    gh.lazySingleton<_i862.AdFreeEntitlement>(
-      () => adsModule.adFreeEntitlement,
-    );
+    gh.lazySingleton<_i454.AdFreeService>(() => adFreeModule.adFreeService);
     gh.lazySingleton<_i527.ExportBridge>(() => exportModule.exportBridge);
     gh.lazySingleton<_i396.ExportOutcomeLog>(
       () => exportModule.exportOutcomeLog,
@@ -66,6 +67,10 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'share',
       preResolve: true,
     );
+    gh.lazySingleton<_i862.AdFreeEntitlement>(
+      () => adFreeModule.storeEntitlement(gh<_i454.AdFreeService>()),
+      instanceName: 'store',
+    );
     gh.lazySingleton<_i99.CompressionService>(
       () => compressionModule.compressionService(gh<_i630.TempFiles>()),
     );
@@ -78,16 +83,23 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           exportModule.shareCopies(gh<_i630.TempFiles>(instanceName: 'share')),
     );
+    gh.lazySingleton<_i862.AdFreeEntitlement>(
+      () => adsModule.adFreeEntitlement(
+        gh<_i862.AdFreeEntitlement>(instanceName: 'store'),
+      ),
+    );
     return this;
   }
 }
 
 class _$CompressionModule extends _i1067.CompressionModule {}
 
-class _$AdsModule extends _i758.AdsModule {}
+class _$AdFreeModule extends _i607.AdFreeModule {}
 
 class _$ExportModule extends _i750.ExportModule {}
 
 class _$PickModule extends _i408.PickModule {}
 
 class _$PreviewModule extends _i943.PreviewModule {}
+
+class _$AdsModule extends _i758.AdsModule {}

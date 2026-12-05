@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'di/injection.dart';
+import 'features/ad_free/data/ad_free_service.dart';
 import 'features/compression/data/temp_files.dart';
 import 'features/export/data/export_bridge.dart';
 import 'features/export/data/share_copies.dart';
@@ -18,6 +19,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installUncaughtErrorLog(); // FEAT-016 FR-18: enum line only, never the error text
   await configureDependencies();
+  // FEAT-026 FR-3: ad-free state from the local cache now; Google Play only after the first frame (NFR-1).
+  unawaited(getIt<AdFreeService>().start());
   registerEsCodecLicenses();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Barlow Condensed'], await rootBundle.loadString('assets/fonts/BarlowCondensed-OFL.txt'));
