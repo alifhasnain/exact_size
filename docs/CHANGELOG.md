@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-010-T09: G-final; CI run 47546376570 green on 17b9ffb (includes the on-device metadata matrix with DPI); analyze clean, 1233 tests pass; no dependency or manifest change. All FEAT-010 tasks done.
 - FEAT-010-T07: the 5 DPI keys and the changed presetNoteDpi translated into es (es-419), pt (pt-BR), hi, id and ar; blind review by Claude Sonnet and a second review of the 3 high-risk keys by Claude Haiku per language; 7 fixes (es 1, pt 1, hi 2, id 2, ar 1); new locale test pins the six old "does not set DPI" sentences and checks every DPI key is translated with DPI kept and digits 0-9; status AI-reviewed only; full suite 1233 pass.
 - FEAT-010-T08: FEAT-005 PRD 1.2 (DPI validation rows) and FEAT-011 PRD 2.1 (a spec's DPI fills the field; the note now "ExactSize adds it to the file", shown while the field holds it) set to Under Discussion for re-approval (G3); FEAT-016 claims register 0.8 gains the DPI wording rule (FR-12) and a release-checklist line.
 - FEAT-010-T06: gate G2 passed; the Product Owner accepted the four DPI screenshots (folded, preset note, preset field, error) taken on the phone with the dpi_demo target; no fixes.

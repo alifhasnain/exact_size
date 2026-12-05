@@ -85,7 +85,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** `FEAT-005` PRD 1.1 → 1.2 and `FEAT-011` PRD 2.0 → 2.1 (minor; status `Under Discussion`; sections and change-log lines exactly as tech section 10); `FEAT-016` `claims.md` 0.7 → 0.8 (stays `Proposed`): section 1 wording rule "No text may say the DPI label makes a portal accept the file (FEAT-010 FR-12)" and a section 6 checklist line; `docs/CHANGELOG.md`.
 - **Done when:** `git diff` shows only those files and edits; both PRDs read `Under Discussion` with one new change-log line each; the Product Owner is told `/approve FEAT-005` and `/approve FEAT-011` are needed (G3).
 
-### - [ ] FEAT-010-T09 — Final verification (G-final)
+### - [x] FEAT-010-T09 — Final verification (G-final)
 - **Implements:** FR-10, FR-12 (checklist), NFR-3, all FR/NFR regression · **ADRs:** ADR-001, ADR-002
 - **Depends on:** T01–T08
 - **Size:** XS
@@ -108,7 +108,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 **G2, 2026-12-05.** Four phone screenshots (868ac42e, demo target `integration_test/dpi_demo.dart` with synthetic form data): folded; preset with the DPI note; preset scrolled to the field holding 200 with the row as a plain header; error "Enter a DPI between 1 and 1,200.". The Product Owner accepted them, no fixes. Test build uninstalled.
 
 ## Test record
-_Filled by T09: date, commit, CI run ID, result._
+- **2026-12-05, G-final:** commit `17b9ffb` pushed to main; CI run 47546376570 green (Analyze, test, build; Native tree shaking; Integration tests on API 28 emulator, which include the FEAT-018 metadata matrix with a DPI 300 export through the real pipeline and `checkFile`). Local: `flutter analyze` clean, 1233 host tests pass, privacy tests pass. `pubspec.yaml`, `pubspec.lock`, the Android manifest and Gradle file unchanged since the FEAT-010 tasks were approved (`361c0ab`). FR-12 checklist line added to the claims register for the release candidate.
 
 ## Traceability
 | Requirement | Tasks |
