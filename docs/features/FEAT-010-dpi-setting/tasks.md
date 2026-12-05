@@ -1,8 +1,8 @@
 ---
 id: FEAT-010-TASKS
 title: DPI metadata setting — Implementation Tasks
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-05
 links: [FEAT-010, FEAT-010-TECH, FEAT-005, FEAT-011, FEAT-016, FEAT-016-CLAIMS, FEAT-018, FEAT-019, ADR-001, ADR-002]
 ---
@@ -131,3 +131,4 @@ _Filled by T09: date, commit, CI run ID, result._
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft |
+| 1.0 | 2026-12-05 | Approved; T06 screenshots use a committed demo target with the test fixture |
