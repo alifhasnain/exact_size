@@ -812,48 +812,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get adFreeRow => 'Remove ads';
+  String get adFreeRow => 'Quitar anuncios';
 
   @override
-  String get adFreeTitle => 'Remove ads';
+  String get adFreeTitle => 'Quitar anuncios';
 
   @override
-  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+  String get adFreeBenefit =>
+      'Paga una sola vez. ExactSize ya no muestra anuncios.';
 
   @override
   String adFreeBuy(String price) {
-    return 'Remove ads for $price';
+    return 'Quitar anuncios por $price';
   }
 
   @override
-  String get adFreeRestore => 'Restore purchase';
+  String get adFreeRestore => 'Restaurar compra';
 
   @override
   String get adFreePayNote =>
-      'Google Play handles your payment. ExactSize never sees your payment details.';
+      'Google Play procesa tu pago. ExactSize nunca ve tus datos de pago.';
 
   @override
   String get adFreeAccountNote =>
-      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+      'Tu compra está vinculada a tu cuenta de Google. En otro celular, toca Restaurar compra.';
 
   @override
-  String get adFreeChecking => 'Checking your purchase…';
+  String get adFreeChecking => 'Verificando tu compra…';
 
   @override
   String get adFreePending =>
-      'Your payment is pending. Ads are removed when it completes.';
+      'Tu pago está pendiente. Los anuncios se quitarán cuando se complete.';
 
   @override
-  String get adFreeDone => 'Thank you. Ads are removed.';
+  String get adFreeDone => 'Gracias. Se quitaron los anuncios.';
 
   @override
-  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+  String get adFreeRestoreNone =>
+      'No se encontró ninguna compra para esta cuenta de Google.';
 
   @override
   String get adFreeUnavailable =>
-      'Buying is not available right now. Try again later.';
+      'No se puede comprar en este momento. Inténtalo de nuevo más tarde.';
 
   @override
   String get adFreeError =>
-      'Something went wrong. If you paid, tap Restore purchase.';
+      'Algo salió mal. Si ya pagaste, toca Restaurar compra.';
 }

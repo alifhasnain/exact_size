@@ -198,5 +198,18 @@
   "fitCropAreaLabel": "Seluruh gambar ditampilkan dalam area hasil {width} × {height} piksel, dengan margin putih.",
   "fitModeSelectedFill": "Mode Pangkas Tepi dipilih.",
   "fitModeSelectedFit": "Mode Gambar Utuh dipilih.",
-  "noticeFitBorders": "Margin putih telah ditambahkan agar seluruh gambar Anda tetap utuh."
+  "noticeFitBorders": "Margin putih telah ditambahkan agar seluruh gambar Anda tetap utuh.",
+  "adFreeRow": "Hapus iklan",
+  "adFreeTitle": "Hapus iklan",
+  "adFreeBenefit": "Bayar sekali. ExactSize tidak lagi menampilkan iklan.",
+  "adFreeBuy": "Hapus iklan seharga {price}",
+  "adFreeRestore": "Pulihkan pembelian",
+  "adFreePayNote": "Google Play memproses pembayaran Anda. ExactSize tidak pernah melihat detail pembayaran Anda.",
+  "adFreeAccountNote": "Pembelian Anda tertaut ke Akun Google Anda. Di ponsel lain, ketuk Pulihkan pembelian.",
+  "adFreeChecking": "Memeriksa pembelian Anda…",
+  "adFreePending": "Pembayaran Anda tertunda. Iklan akan dihapus setelah pembayaran selesai.",
+  "adFreeDone": "Terima kasih. Iklan telah dihapus.",
+  "adFreeRestoreNone": "Tidak ditemukan pembelian untuk Akun Google ini.",
+  "adFreeUnavailable": "Pembelian tidak dapat dilakukan saat ini. Coba lagi nanti.",
+  "adFreeError": "Terjadi kesalahan. Jika Anda sudah membayar, ketuk Pulihkan pembelian."
 }

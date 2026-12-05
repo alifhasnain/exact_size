@@ -818,48 +818,50 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get adFreeRow => 'Remove ads';
+  String get adFreeRow => 'विज्ञापन हटाएँ';
 
   @override
-  String get adFreeTitle => 'Remove ads';
+  String get adFreeTitle => 'विज्ञापन हटाएँ';
 
   @override
-  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+  String get adFreeBenefit =>
+      'एक बार भुगतान करें। इसके बाद ExactSize कोई विज्ञापन नहीं दिखाएगा।';
 
   @override
   String adFreeBuy(String price) {
-    return 'Remove ads for $price';
+    return '$price में विज्ञापन हटाएँ';
   }
 
   @override
-  String get adFreeRestore => 'Restore purchase';
+  String get adFreeRestore => 'खरीदारी रीस्टोर करें';
 
   @override
   String get adFreePayNote =>
-      'Google Play handles your payment. ExactSize never sees your payment details.';
+      'आपका भुगतान Google Play द्वारा संभाला जाता है। ExactSize आपके भुगतान की जानकारी कभी नहीं देखता।';
 
   @override
   String get adFreeAccountNote =>
-      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+      'आपकी खरीदारी आपके Google खाते से जुड़ी है। किसी दूसरे फ़ोन पर “खरीदारी रीस्टोर करें” पर टैप करें।';
 
   @override
-  String get adFreeChecking => 'Checking your purchase…';
+  String get adFreeChecking => 'आपकी खरीदारी की जाँच हो रही है…';
 
   @override
   String get adFreePending =>
-      'Your payment is pending. Ads are removed when it completes.';
+      'आपका भुगतान लंबित है। भुगतान पूरा होते ही विज्ञापन हट जाएँगे।';
 
   @override
-  String get adFreeDone => 'Thank you. Ads are removed.';
+  String get adFreeDone => 'धन्यवाद। विज्ञापन हटा दिए गए हैं।';
 
   @override
-  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+  String get adFreeRestoreNone =>
+      'इस Google खाते के लिए कोई खरीदारी नहीं मिली।';
 
   @override
   String get adFreeUnavailable =>
-      'Buying is not available right now. Try again later.';
+      'अभी खरीदारी नहीं हो सकती। बाद में फिर से कोशिश करें।';
 
   @override
   String get adFreeError =>
-      'Something went wrong. If you paid, tap Restore purchase.';
+      'कुछ गड़बड़ हो गई। अगर आपने भुगतान कर दिया है, तो “खरीदारी रीस्टोर करें” पर टैप करें।';
 }

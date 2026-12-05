@@ -198,5 +198,18 @@
   "fitCropAreaLabel": "Imagen completa dentro de un área de {width} × {height} px, con márgenes blancos.",
   "fitModeSelectedFill": "Modo Cubrir seleccionado.",
   "fitModeSelectedFit": "Modo Ajustar seleccionado.",
-  "noticeFitBorders": "Se agregaron márgenes blancos para conservar tu imagen completa."
+  "noticeFitBorders": "Se agregaron márgenes blancos para conservar tu imagen completa.",
+  "adFreeRow": "Quitar anuncios",
+  "adFreeTitle": "Quitar anuncios",
+  "adFreeBenefit": "Paga una sola vez. ExactSize ya no muestra anuncios.",
+  "adFreeBuy": "Quitar anuncios por {price}",
+  "adFreeRestore": "Restaurar compra",
+  "adFreePayNote": "Google Play procesa tu pago. ExactSize nunca ve tus datos de pago.",
+  "adFreeAccountNote": "Tu compra está vinculada a tu cuenta de Google. En otro celular, toca Restaurar compra.",
+  "adFreeChecking": "Verificando tu compra…",
+  "adFreePending": "Tu pago está pendiente. Los anuncios se quitarán cuando se complete.",
+  "adFreeDone": "Gracias. Se quitaron los anuncios.",
+  "adFreeRestoreNone": "No se encontró ninguna compra para esta cuenta de Google.",
+  "adFreeUnavailable": "No se puede comprar en este momento. Inténtalo de nuevo más tarde.",
+  "adFreeError": "Algo salió mal. Si ya pagaste, toca Restaurar compra."
 }

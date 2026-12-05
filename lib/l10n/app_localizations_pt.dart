@@ -816,50 +816,52 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adFreeRow => 'Remove ads';
+  String get adFreeRow => 'Remover anúncios';
 
   @override
-  String get adFreeTitle => 'Remove ads';
+  String get adFreeTitle => 'Remover anúncios';
 
   @override
-  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+  String get adFreeBenefit =>
+      'Pague uma vez. O ExactSize não mostra mais anúncios.';
 
   @override
   String adFreeBuy(String price) {
-    return 'Remove ads for $price';
+    return 'Remover anúncios por $price';
   }
 
   @override
-  String get adFreeRestore => 'Restore purchase';
+  String get adFreeRestore => 'Restaurar compra';
 
   @override
   String get adFreePayNote =>
-      'Google Play handles your payment. ExactSize never sees your payment details.';
+      'O Google Play processa seu pagamento. O ExactSize nunca vê seus dados de pagamento.';
 
   @override
   String get adFreeAccountNote =>
-      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+      'Sua compra fica vinculada à sua conta do Google. Em outro celular, toque em Restaurar compra.';
 
   @override
-  String get adFreeChecking => 'Checking your purchase…';
+  String get adFreeChecking => 'Verificando sua compra…';
 
   @override
   String get adFreePending =>
-      'Your payment is pending. Ads are removed when it completes.';
+      'Seu pagamento está pendente. Os anúncios serão removidos quando ele for concluído.';
 
   @override
-  String get adFreeDone => 'Thank you. Ads are removed.';
+  String get adFreeDone => 'Obrigado. Os anúncios foram removidos.';
 
   @override
-  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+  String get adFreeRestoreNone =>
+      'Nenhuma compra encontrada para esta conta do Google.';
 
   @override
   String get adFreeUnavailable =>
-      'Buying is not available right now. Try again later.';
+      'Não é possível comprar agora. Tente novamente mais tarde.';
 
   @override
   String get adFreeError =>
-      'Something went wrong. If you paid, tap Restore purchase.';
+      'Algo deu errado. Se você já pagou, toque em Restaurar compra.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

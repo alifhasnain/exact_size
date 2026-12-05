@@ -188,7 +188,7 @@ Module paths follow tech section 2.1: new `lib/features/ad_free/{domain,data,pre
 - **Scope:** real phone, profile build; one screenshot per state on the G1 list. States the phone reaches without Play set-up: checking, unavailable, restore-none, the Ads-section row, and ad-free through the debug override. Offer, pending and done: on the test-track build if E1–E4 are ready, else as widget-test renders of T13 shown once (no debug-only switch is added to the app). Foreground app checked before each; settings restored; build uninstalled.
 - **Done when:** the Product Owner has seen the screenshots once and accepted them or named fixes, which are done here; G2 recorded. Until T16 the ar shot shows English `adFree*` text; that is expected.
 
-### - [ ] FEAT-026-T16 — Translate `adFree*` strings (es, pt, hi, id, ar) — Product Owner runs `/l10n-translate`
+### - [x] FEAT-026-T16 — Translate `adFree*` strings (es, pt, hi, id, ar) — Product Owner runs `/l10n-translate`
 - **Goal:** six languages, status `AI-reviewed only`.
 - **Implements:** FR-25, NFR-7 · **ADRs:** —
 - **Depends on:** T15 (G2; strings final)

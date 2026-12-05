@@ -816,48 +816,50 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get adFreeRow => 'Remove ads';
+  String get adFreeRow => 'Hapus iklan';
 
   @override
-  String get adFreeTitle => 'Remove ads';
+  String get adFreeTitle => 'Hapus iklan';
 
   @override
-  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+  String get adFreeBenefit =>
+      'Bayar sekali. ExactSize tidak lagi menampilkan iklan.';
 
   @override
   String adFreeBuy(String price) {
-    return 'Remove ads for $price';
+    return 'Hapus iklan seharga $price';
   }
 
   @override
-  String get adFreeRestore => 'Restore purchase';
+  String get adFreeRestore => 'Pulihkan pembelian';
 
   @override
   String get adFreePayNote =>
-      'Google Play handles your payment. ExactSize never sees your payment details.';
+      'Google Play memproses pembayaran Anda. ExactSize tidak pernah melihat detail pembayaran Anda.';
 
   @override
   String get adFreeAccountNote =>
-      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+      'Pembelian Anda tertaut ke Akun Google Anda. Di ponsel lain, ketuk Pulihkan pembelian.';
 
   @override
-  String get adFreeChecking => 'Checking your purchase…';
+  String get adFreeChecking => 'Memeriksa pembelian Anda…';
 
   @override
   String get adFreePending =>
-      'Your payment is pending. Ads are removed when it completes.';
+      'Pembayaran Anda tertunda. Iklan akan dihapus setelah pembayaran selesai.';
 
   @override
-  String get adFreeDone => 'Thank you. Ads are removed.';
+  String get adFreeDone => 'Terima kasih. Iklan telah dihapus.';
 
   @override
-  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+  String get adFreeRestoreNone =>
+      'Tidak ditemukan pembelian untuk Akun Google ini.';
 
   @override
   String get adFreeUnavailable =>
-      'Buying is not available right now. Try again later.';
+      'Pembelian tidak dapat dilakukan saat ini. Coba lagi nanti.';
 
   @override
   String get adFreeError =>
-      'Something went wrong. If you paid, tap Restore purchase.';
+      'Terjadi kesalahan. Jika Anda sudah membayar, ketuk Pulihkan pembelian.';
 }

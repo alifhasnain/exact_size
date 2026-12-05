@@ -810,48 +810,48 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get adFreeRow => 'Remove ads';
+  String get adFreeRow => 'إزالة الإعلانات';
 
   @override
-  String get adFreeTitle => 'Remove ads';
+  String get adFreeTitle => 'إزالة الإعلانات';
 
   @override
-  String get adFreeBenefit => 'Pay once. ExactSize shows no more ads.';
+  String get adFreeBenefit =>
+      'ادفع مرة واحدة. لن يعرض ExactSize أي إعلانات بعد ذلك.';
 
   @override
   String adFreeBuy(String price) {
-    return 'Remove ads for $price';
+    return 'إزالة الإعلانات مقابل $price';
   }
 
   @override
-  String get adFreeRestore => 'Restore purchase';
+  String get adFreeRestore => 'استعادة عملية الشراء';
 
   @override
   String get adFreePayNote =>
-      'Google Play handles your payment. ExactSize never sees your payment details.';
+      'يتولى Google Play عملية الدفع. لا يطّلع ExactSize أبدًا على تفاصيل الدفع الخاصة بك.';
 
   @override
   String get adFreeAccountNote =>
-      'Your purchase belongs to your Google account. On another phone, tap Restore purchase.';
+      'ترتبط عملية الشراء بحسابك على Google. على هاتف آخر، انقر على «استعادة عملية الشراء».';
 
   @override
-  String get adFreeChecking => 'Checking your purchase…';
+  String get adFreeChecking => 'جارٍ التحقق من عملية الشراء…';
 
   @override
   String get adFreePending =>
-      'Your payment is pending. Ads are removed when it completes.';
+      'عملية الدفع معلّقة. ستُزال الإعلانات عند اكتمالها.';
 
   @override
-  String get adFreeDone => 'Thank you. Ads are removed.';
+  String get adFreeDone => 'شكرًا لك. تمت إزالة الإعلانات.';
 
   @override
-  String get adFreeRestoreNone => 'No purchase found for this Google account.';
+  String get adFreeRestoreNone => 'لم يُعثر على عملية شراء لحساب Google هذا.';
 
   @override
-  String get adFreeUnavailable =>
-      'Buying is not available right now. Try again later.';
+  String get adFreeUnavailable => 'الشراء غير متاح الآن. حاول مرة أخرى لاحقًا.';
 
   @override
   String get adFreeError =>
-      'Something went wrong. If you paid, tap Restore purchase.';
+      'حدث خطأ ما. إذا كنت قد دفعت، فانقر على «استعادة عملية الشراء».';
 }

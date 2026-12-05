@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T16: the 13 adFree* strings translated into es (es-419), pt (pt-BR), hi, id and ar; blind back-translation review by Claude Sonnet and a second review of the 8 high-risk keys by Claude Haiku per language; 11 fixes (id 3, ar 4, hi 4); copy test now requires every adFree* key in every locale with only {price} in adFreeBuy; status AI-reviewed only; two optional English wording changes on the open list
 - FEAT-026-T19: privacy policy draft 0.2 describes the one-time Remove ads purchase (section 5) and the on-phone flag (sections 2 and 7)
 - FEAT-026-T18: claims register 0.7 (C16 reworded, C17 checks, purchase-flag and billing-diagnostics inventory rows, BILLING permission, offline rows)
 - FEAT-026-T15: G2 accepted (9 phone screenshots from the demo target)

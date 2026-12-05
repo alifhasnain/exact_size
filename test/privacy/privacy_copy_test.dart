@@ -143,16 +143,21 @@ void main() {
     expect(cited.difference(rows), isEmpty);
   });
 
-  test('every locale has every privacy and ads key, translated (FR-6, FEAT-016-T16, FEAT-025-T21)', () {
-    final keys = [for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote' || isAdsKey(k)) k];
-    expect(keys.where((k) => !isAdsKey(k)), hasLength(16));
+  test('every locale has every privacy, ads and Remove-ads key, translated (FR-6, FEAT-016-T16, FEAT-025-T21, FEAT-026-T16)', () {
+    final keys = [
+      for (final k in english.keys)
+        if (k.startsWith('privacy') || k == 'pickPrivacyNote' || isAdsKey(k) || isAdFreeKey(k)) k
+    ];
+    expect(keys.where((k) => !isAdsKey(k) && !isAdFreeKey(k)), hasLength(16));
     expect(keys.where(isAdsKey), hasLength(8));
+    expect(keys.where(isAdFreeKey), hasLength(13));
     for (final locale in locales.where((l) => l != 'en')) {
       final strings = values(arb(locale));
       for (final k in keys) {
         expect(strings[k], isNotNull, reason: '$locale $k');
         expect(strings[k], isNot(english[k]), reason: '$locale $k is still English');
-        expect(strings[k]!.contains('{'), isFalse, reason: '$locale $k');
+        final placeholders = RegExp(r'\{\w+\}').allMatches(strings[k]!).map((m) => m[0]).toList();
+        expect(placeholders, k == 'adFreeBuy' ? ['{price}'] : isEmpty, reason: '$locale $k');
       }
     }
   });
