@@ -1,7 +1,7 @@
 ---
 id: FEAT-010
 title: DPI metadata setting
-status: Approved
+status: Implemented
 version: 1.0
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-004, FEAT-005, FEAT-006, FEAT-011, FEAT-015, FEAT-016, FEAT-018, FEAT-019]
@@ -148,3 +148,4 @@ The fifth new string is the screen-reader label for the field, "DPI, optional" [
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft |
 | 1.0 | 2026-12-05 | Approved. OQ-1 to OQ-5 decided (Product Owner took the recommended options); OQ-6 left to the tech plan, OQ-7 to FEAT-012. |
+| 1.0 | 2026-12-05 | Implemented (/approve FEAT-010 implemented): tasks T01–T09 done, CI run 47546376570 green |

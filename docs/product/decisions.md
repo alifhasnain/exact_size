@@ -230,3 +230,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-010 G2 | Accepted | tasks 1.0 | Four DPI screenshots (folded, preset note, preset field, error) accepted, no fixes. |
 | 2026-12-05 | FEAT-005 | Approved | 1.2 | FEAT-010 clarification (DPI field and validation rows); gate G3 for FEAT-010. Code already built; mark Implemented again when FEAT-010 is done. |
 | 2026-12-05 | FEAT-011 | Approved | 2.1 | FEAT-010: a spec DPI fills the field, note now "ExactSize adds it to the file"; gate G3 for FEAT-010. Code already built; mark Implemented again when FEAT-010 is done. |
+| 2026-12-05 | FEAT-010 | Implemented | 1.0 | All 9 tasks done (G1 design, G2 screenshots, G3 FEAT-005/FEAT-011 re-approval, G-final CI 47546376570 green). Translations AI-reviewed only. |
