@@ -1,8 +1,8 @@
 ---
 id: FEAT-025-DESIGN
 title: Ads with consent flow (pick layout, ad slot, explainer Ads section) — lean design (impeccable, gate G1)
-status: Approved
-version: 1.0
+status: Under Discussion
+version: 1.1
 updated: 2026-12-05
 links: [FEAT-025, FEAT-025-TECH, FEAT-025-TASKS, FEAT-001, FEAT-016, PRODUCT.md]
 ---
@@ -61,9 +61,9 @@ Added after part (f), same rhythm as the six parts above it:
 | `privacyAdsTitle` | Ads | 1 |
 | `privacyAds` | ExactSize shows ads from Google. Ads may use your phone's advertising ID. The ads are not personalised. ExactSize never gives ads your photos. | 22 |
 | `adsChoices` | Ad choices | 2 |
-| `adsChoicesNotNeeded` | No ad choice is needed where you are. Ads here are not personalised. | 12 |
+| `adsChoicesNotNeeded` | No ad choice is needed where you are. Ads are not personalised. | 11 |
 | `adsRemoved` | Ads are removed on this phone. | 6 |
-| `adsChoicesUnavailable` | Ad choices can't open right now. Try again later. | 9 |
+| `adsChoicesUnavailable` | This can't open right now. Try again later. | 8 |
 | `adsPolicyLink` | Privacy policy | 2 |
 | `adsSlotLabel` | Advertisement | 1 |
 
@@ -91,3 +91,4 @@ Added after part (f), same rhythm as the six parts above it:
 |---|---|---|
 | 0.1 | 2026-12-05 | Lean G1 design pass |
 | 1.0 | 2026-12-05 | Accepted by the Product Owner at G1 |
+| 1.1 | 2026-12-05 | Copy table follows PRD 1.2: `adsChoicesUnavailable` and `adsChoicesNotNeeded` wording (T21 review, Product Owner chose to fix the English first). Under Discussion until the Product Owner accepts it |

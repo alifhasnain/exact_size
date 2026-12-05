@@ -1,8 +1,8 @@
 ---
 id: FEAT-025
 title: Ads with consent flow
-status: Approved
-version: 1.1
+status: Under Discussion
+version: 1.2
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-001, FEAT-005, FEAT-014, FEAT-016, FEAT-019, FEAT-026, FEAT-027]
 ---
@@ -142,7 +142,7 @@ Requirements that depend on an open question are written for the recommended def
 | FR-6 | The region decision shall be made by the CMP only. ExactSize shall not read location, SIM, locale or IP to decide whether a form is needed, and shall request no location permission. | US-1 | Must |
 | FR-7 | The privacy explainer screen (FEAT-016) shall end with an "Ads" section containing the ads sentences (FR-32) and an "Ad choices" row that opens the CMP options form (or, where the CMP offers none, a short information view). Touch target at least 48 dp. At most 3 taps from app start (OQ-7). | US-4 | Must |
 | FR-8 | When the user changes or withdraws consent, any visible ad view shall be removed within 1 second and no ad request shall be made until the CMP allows ads again. | US-4 | Must |
-| FR-9 | If the options form cannot open (offline, vendor error), the row shall show one short neutral message: "Ad choices can't open right now. Try again later." It shall not say or imply that ExactSize needs a connection (FEAT-016 FR-15, OQ-13). | US-4, US-6 | Must |
+| FR-9 | If the options form cannot open (offline, vendor error), the row shall show one short neutral message: "This can't open right now. Try again later." It shall not say or imply that ExactSize needs a connection (FEAT-016 FR-15, OQ-13). | US-4, US-6 | Must |
 | FR-10 | The Ads section shall contain a privacy policy link [PLACEHOLDER URL, https only] that opens in the system browser on tap. The link is the only external link in the app and is never opened automatically. If no app can open the link, FR-9's message applies; offline, the system browser shows its own page (CR-3, OQ-10). | US-4 | Must |
 | FR-11 | Under OQ-1 default A, every ad shall be requested as non-personalised, in every region. ExactSize shall set no child-directed or under-age-of-consent flag, collect no age or birth date and show no age gate. | US-7 | Must |
 | FR-12 | The audience and personalisation settings shall be set in one function inside the ads folder, so that OQ-1 options B or C are a change of that function and the store declarations, not a redesign. | US-7 | Should |
@@ -202,7 +202,7 @@ There is no free-text input. The rules apply to content, configuration and build
 | Merged manifest | Within the widened allow-list (FR-23) | Existing FEAT-016 message with the permission name |
 | Ads strings | Banned phrases (FEAT-016 FR-5), at most 20 words per sentence, present in six locales, no ICU placeholders | Developer: "Ads copy contains a banned claim or is missing in [LOCALE]." |
 | Privacy policy link | https only; not a placeholder in a release build | Developer: "Privacy policy URL is missing (FEAT-025 FR-10)." |
-| Options form unavailable | Show the neutral message | User: "Ad choices can't open right now. Try again later." |
+| Options form unavailable | Show the neutral message | User: "This can't open right now. Try again later." |
 | Ad-free row text | Fixed string | User: "Ads are removed on this phone." |
 
 ## 9. Edge cases & error states
@@ -324,3 +324,4 @@ Recommended defaults are written into the requirements above. The Product Owner 
 | 0.1 | 2026-12-04 | First draft |
 | 1.0 | 2026-12-04 | Approved; OQ-1 decided: option A (general audience 13+, non-personalised only, no age gate); under-13 risk goes to the OQ-15 review before release |
 | 1.1 | 2026-12-05 | Clarifications from the FEAT-025 Stage 7 spike (G0): CR-1 refusal read from TCF purpose 1 (FR-4); CR-2 re-ask on a later cold start with no stored count (FR-4; replaces the OQ-4 limit of 3); CR-3 policy link when no app can open it (FR-10, AC-4.4); CR-4 key `adsChoicesNotNeeded` (FR-35); CR-6 `adFree` while the form is open (section 9); CR-7 warm share-in under an open form (FR-3, AC-1.5); CR-8 non-personalised flag as `npa` extra (FR-22); CR-11 no initialise call and no traffic (FR-25, AC-5.1, NFR-12); CR-12 Back does not close the form (FR-4, AC-1.2, section 9); CR-13 no ad on an offline cold start (FR-2, flow D). CR-5 goes to the FEAT-026 PRD; CR-9 and CR-10 not triggered. Re-approved by the Product Owner 2026-12-05 |
+| 1.2 | 2026-12-05 | Copy clarification (T21 review, Product Owner chose to fix the English first): FR-9 neutral message is now "This can't open right now. Try again later.", because the same message also covers the policy link (FR-10, CR-3); `adsChoicesNotNeeded` drops "here" (it read as "personalised elsewhere"; every request is non-personalised, CR-8). Under Discussion until re-approved |
