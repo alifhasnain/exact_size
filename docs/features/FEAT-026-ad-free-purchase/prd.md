@@ -1,8 +1,8 @@
 ---
 id: FEAT-026
 title: Paid ad-free upgrade (one-time purchase)
-status: Proposed
-version: 0.1
+status: Approved
+version: 1.0
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-016, FEAT-016-CLAIMS, FEAT-019, FEAT-025, ADR-001, ADR-006, ADR-007, ADR-008, PRIVACY-POLICY]
 ---
@@ -237,7 +237,7 @@ There is no user text input. The rules below cover data from Google Play and the
 - **Roadmap and docs (proposals only, not edited):** FEAT-026 row: "unlock extras" wording (OQ-1) and effort at `/tech-plan`; `decisions.md` row of 2026-11-18 says "decide regional pricing before the FEAT-026 PRD" (OQ-2). `docs/features/FEAT-025-ads-consent/tasks.md` follow-up 3 and Open items 5 and 10 are answered here; no FEAT-025 text needs to change except the Ads-section row.
 
 ## 12. Open questions
-- [ ] **OQ-1 (blocking) "Unlock extras" is undefined.** The roadmap row says "Remove ads and unlock extras" [Fact](docs/roadmap.md, FEAT-026 row), but no feature in the roadmap depends on FEAT-026 except FEAT-025, and the vision says only that a yearly Pro tier may come later, once recurring extras (batch, AI) exist [Fact](docs/product/vision.md, Business model). **Recommended default:** R1 sells ad removal only (FR-30), named "Remove ads"; the row's "extras" wording is dropped; each future extra gets its own PRD, and the Product Owner decides then whether it is included in this one-time purchase (a lifetime promise with a cost), sold separately, or kept for the later yearly Pro tier. Selling "extras" that do not exist would mislead buyers and break store policy [Hypothesis].
+- [x] **OQ-1 "Unlock extras" is undefined. Decided 2026-12-05 by the Product Owner: ad removal only (FR-30); any extras get their own PRDs later.** The roadmap row says "Remove ads and unlock extras" [Fact](docs/roadmap.md, FEAT-026 row), but no feature in the roadmap depends on FEAT-026 except FEAT-025, and the vision says only that a yearly Pro tier may come later, once recurring extras (batch, AI) exist [Fact](docs/product/vision.md, Business model). **Recommended default:** R1 sells ad removal only (FR-30), named "Remove ads"; the row's "extras" wording is dropped; each future extra gets its own PRD, and the Product Owner decides then whether it is included in this one-time purchase (a lifetime promise with a cost), sold separately, or kept for the later yearly Pro tier. Selling "extras" that do not exist would mislead buyers and break store policy [Hypothesis].
 - [ ] **OQ-2 Price and regional price points.** Decided "before the FEAT-026 PRD" on 2026-11-18 [Fact](docs/product/decisions.md, line 20), still open [Fact](docs/product/vision.md, Business model). **Recommended default:** approve the PRD with `[PLACEHOLDER: price]`; the app shows only Google Play's string (FR-7), so price is Play Console configuration with no code change; the Product Owner sets one base price and lower points for low-income regions before release, and moves the decision to the release checklist. Non-blocking for the PRD, blocking for release.
 - [ ] **OQ-3 Where the offer lives, and conversion.** **Recommended default:** one row in the Ads section only (FR-17); no link in the ad slot, no prompt (FR-18). Trade-off: hidden entry points may miss the 1–2% target [Assumption]; adding a passive "Remove ads" text link under the banner (only while an ad shows) would change FEAT-025's pick layout and its "nothing moves" rule. Revisit with Play Console conversion data after launch.
 - [ ] **OQ-4 First start with no cache and no Play answer.** **Recommended default:** `notAdFree` at the earlier of a Play error or N = 10 s, not cached as verified, retry (FR-3). Reason: the case is rare, and ads and consent need the network anyway. Alternative: stay `unknown` (fail closed, the C16 claim stays absolute) at the cost of no ads for first-run offline users and a missing bound that CR-5 asks for. A spike should show how often Play answers offline [Hypothesis: Play answers from its own cache].
@@ -253,4 +253,4 @@ There is no user text input. The rules below cover data from Google Play and the
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft (Proposed). Closes FEAT-025 CR-5; contract from FEAT-025 FR-15, FR-26 to FR-28, NFR-12 and C16; extras left open (OQ-1) |
-
+| 1.0 | 2026-12-05 | Approved by the Product Owner. OQ-1 decided: the purchase unlocks ad removal only (FR-30); extras get their own PRDs. Other open questions keep their recommended defaults; OQ-2 (price) must be decided before release |

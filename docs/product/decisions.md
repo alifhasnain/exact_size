@@ -212,3 +212,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-025-T25 | Marked done | — | Product Owner marked T25 done without the device runs; coverage and gaps in the tasks.md Test record. |
 | 2026-12-05 | FEAT-025 G-final | Accepted | tasks 1.1 | Product Owner accepted the 12 open items in tasks.md; store submission waits for the claims.md release checklist. |
 | 2026-12-05 | FEAT-025 | Implemented | 1.2 | Product Owner confirmed by re-running `/approve FEAT-025 implemented` after being told T23 and T24 are unticked because they were cut (tasks 1.1), not done. Store submission still waits for the claims.md release checklist. |
+| 2026-12-05 | FEAT-026 | Approved | 1.0 | Approved with blocking OQ-1 resolved: the one-time purchase unlocks ad removal only; extras get their own PRDs. Other open questions keep their defaults; price (OQ-2) before release. |
