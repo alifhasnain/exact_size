@@ -150,7 +150,7 @@
   "presetSearchHint": "फ़ॉर्म खोजें",
   "presetNoMatch": "कोई फ़ॉर्म नहीं मिला।",
   "presetEnterYourself": "चौड़ाई, ऊँचाई और फ़ाइल साइज़ ख़ुद डालें",
-  "presetNoteDpi": "यह फ़ॉर्म {dpi} DPI भी माँगता है। ExactSize DPI सेट नहीं करता।",
+  "presetNoteDpi": "यह फ़ॉर्म {dpi} DPI भी माँगता है। ExactSize यह DPI फ़ाइल में जोड़ देता है।",
   "presetNoteBackground": "इस फ़ॉर्म में बैकग्राउंड के लिए भी एक नियम है। ExactSize बैकग्राउंड नहीं बदलता।",
   "presetNoteContent": "इस फ़ॉर्म में इस इमेज के लिए अन्य नियम भी हैं। ExactSize उन्हें नहीं जाँचता।",
   "presetNotAffiliated": "ExactSize का इस सूची की संस्थाओं से कोई संबंध नहीं है।",
@@ -211,5 +211,10 @@
   "adFreeDone": "धन्यवाद। विज्ञापन हटा दिए गए हैं।",
   "adFreeRestoreNone": "इस Google खाते के लिए कोई खरीदारी नहीं मिली।",
   "adFreeUnavailable": "अभी खरीदारी नहीं हो सकती। बाद में फिर से कोशिश करें।",
-  "adFreeError": "कुछ गड़बड़ हो गई। अगर आपने भुगतान कर दिया है, तो “खरीदारी रीस्टोर करें” पर टैप करें।"
+  "adFreeError": "कुछ गड़बड़ हो गई। अगर आपने भुगतान कर दिया है, तो “खरीदारी रीस्टोर करें” पर टैप करें।",
+  "targetMoreOptions": "अधिक विकल्प",
+  "targetLabelDpi": "DPI (वैकल्पिक)",
+  "targetDpiHelper": "यह फ़ाइल में सेव होने वाला एक लेबल है। इससे पिक्सेल नहीं बदलते।",
+  "targetDpiOutOfRange": "{min} और {max} के बीच DPI डालें।",
+  "targetDpiNotWhole": "DPI के लिए बिना दशमलव वाली संख्या डालें।"
 }

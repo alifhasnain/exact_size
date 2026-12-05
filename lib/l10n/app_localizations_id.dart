@@ -445,22 +445,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get targetLabelMax => 'Ukuran maksimum';
 
   @override
-  String get targetMoreOptions => 'More options';
+  String get targetMoreOptions => 'Opsi lainnya';
 
   @override
-  String get targetLabelDpi => 'DPI (optional)';
+  String get targetLabelDpi => 'DPI (opsional)';
 
   @override
   String get targetDpiHelper =>
-      'A label stored in the file. It does not change the pixels.';
+      'Label yang disimpan di dalam file. Tidak mengubah piksel.';
 
   @override
   String targetDpiOutOfRange(String min, String max) {
-    return 'Enter a DPI between $min and $max.';
+    return 'Masukkan DPI antara $min dan $max.';
   }
 
   @override
-  String get targetDpiNotWhole => 'Use a whole number for DPI.';
+  String get targetDpiNotWhole => 'Gunakan bilangan bulat untuk DPI.';
 
   @override
   String get targetOptional => 'Opsional';
@@ -757,7 +757,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String presetNoteDpi(String dpi) {
-    return 'Formulir ini juga meminta $dpi DPI. ExactSize tidak menetapkan DPI.';
+    return 'Formulir ini juga meminta $dpi DPI. ExactSize menambahkan nilai tersebut ke file.';
   }
 
   @override

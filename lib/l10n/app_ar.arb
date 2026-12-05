@@ -150,7 +150,7 @@
   "presetSearchHint": "البحث في نماذج التقديم",
   "presetNoMatch": "لا توجد نماذج مطابقة.",
   "presetEnterYourself": "إدخال العرض والارتفاع وحجم الملف يدويًا",
-  "presetNoteDpi": "يطلب هذا النموذج أيضًا {dpi} DPI. لا يضبط ExactSize قيمة DPI.",
+  "presetNoteDpi": "يطلب هذا النموذج أيضًا {dpi} DPI. يضيف ExactSize هذه القيمة إلى الملف.",
   "presetNoteBackground": "يتضمن هذا النموذج أيضًا شرطًا يخص الخلفية. لا يغيّر ExactSize الخلفية.",
   "presetNoteContent": "يتضمن هذا النموذج أيضًا شروطًا أخرى لهذه الصورة. لا يتحقق ExactSize منها.",
   "presetNotAffiliated": "لا يتبع ExactSize أيًّا من الجهات المدرجة في هذه القائمة.",
@@ -211,5 +211,10 @@
   "adFreeDone": "شكرًا لك. تمت إزالة الإعلانات.",
   "adFreeRestoreNone": "لم يُعثر على عملية شراء لحساب Google هذا.",
   "adFreeUnavailable": "الشراء غير متاح الآن. حاول مرة أخرى لاحقًا.",
-  "adFreeError": "حدث خطأ ما. إذا كنت قد دفعت، فانقر على «استعادة عملية الشراء»."
+  "adFreeError": "حدث خطأ ما. إذا كنت قد دفعت، فانقر على «استعادة عملية الشراء».",
+  "targetMoreOptions": "خيارات إضافية",
+  "targetLabelDpi": "DPI (اختياري)",
+  "targetDpiHelper": "قيمة تُحفظ في الملف، ولا تغيّر البكسلات.",
+  "targetDpiOutOfRange": "أدخل قيمة DPI بين {min} و{max}.",
+  "targetDpiNotWhole": "أدخل عددًا صحيحًا لقيمة DPI."
 }

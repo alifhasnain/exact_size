@@ -150,7 +150,7 @@
   "presetSearchHint": "Cari formulir",
   "presetNoMatch": "Tidak ada formulir yang cocok.",
   "presetEnterYourself": "Masukkan sendiri lebar, tinggi, dan ukuran file",
-  "presetNoteDpi": "Formulir ini juga meminta {dpi} DPI. ExactSize tidak menetapkan DPI.",
+  "presetNoteDpi": "Formulir ini juga meminta {dpi} DPI. ExactSize menambahkan nilai tersebut ke file.",
   "presetNoteBackground": "Formulir ini juga memiliki aturan tentang latar belakang. ExactSize tidak mengubah latar belakang.",
   "presetNoteContent": "Formulir ini juga memiliki aturan lain untuk gambar ini. ExactSize tidak memeriksa aturan tersebut.",
   "presetNotAffiliated": "ExactSize tidak berafiliasi dengan organisasi dalam daftar ini.",
@@ -211,5 +211,10 @@
   "adFreeDone": "Terima kasih. Iklan telah dihapus.",
   "adFreeRestoreNone": "Tidak ditemukan pembelian untuk Akun Google ini.",
   "adFreeUnavailable": "Pembelian tidak dapat dilakukan saat ini. Coba lagi nanti.",
-  "adFreeError": "Terjadi kesalahan. Jika Anda sudah membayar, ketuk Pulihkan pembelian."
+  "adFreeError": "Terjadi kesalahan. Jika Anda sudah membayar, ketuk Pulihkan pembelian.",
+  "targetMoreOptions": "Opsi lainnya",
+  "targetLabelDpi": "DPI (opsional)",
+  "targetDpiHelper": "Label yang disimpan di dalam file. Tidak mengubah piksel.",
+  "targetDpiOutOfRange": "Masukkan DPI antara {min} dan {max}.",
+  "targetDpiNotWhole": "Gunakan bilangan bulat untuk DPI."
 }

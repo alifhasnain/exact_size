@@ -448,22 +448,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get targetLabelMax => 'अधिकतम साइज़';
 
   @override
-  String get targetMoreOptions => 'More options';
+  String get targetMoreOptions => 'अधिक विकल्प';
 
   @override
-  String get targetLabelDpi => 'DPI (optional)';
+  String get targetLabelDpi => 'DPI (वैकल्पिक)';
 
   @override
   String get targetDpiHelper =>
-      'A label stored in the file. It does not change the pixels.';
+      'यह फ़ाइल में सेव होने वाला एक लेबल है। इससे पिक्सेल नहीं बदलते।';
 
   @override
   String targetDpiOutOfRange(String min, String max) {
-    return 'Enter a DPI between $min and $max.';
+    return '$min और $max के बीच DPI डालें।';
   }
 
   @override
-  String get targetDpiNotWhole => 'Use a whole number for DPI.';
+  String get targetDpiNotWhole => 'DPI के लिए बिना दशमलव वाली संख्या डालें।';
 
   @override
   String get targetOptional => 'वैकल्पिक';
@@ -759,7 +759,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String presetNoteDpi(String dpi) {
-    return 'यह फ़ॉर्म $dpi DPI भी माँगता है। ExactSize DPI सेट नहीं करता।';
+    return 'यह फ़ॉर्म $dpi DPI भी माँगता है। ExactSize यह DPI फ़ाइल में जोड़ देता है।';
   }
 
   @override

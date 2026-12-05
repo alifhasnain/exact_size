@@ -150,7 +150,7 @@
   "presetSearchHint": "Buscar formularios",
   "presetNoMatch": "No se encontraron formularios.",
   "presetEnterYourself": "Ingresar los valores manualmente",
-  "presetNoteDpi": "Este formulario también pide {dpi} DPI. ExactSize no ajusta los DPI.",
+  "presetNoteDpi": "Este formulario también pide {dpi} DPI. ExactSize agrega ese valor al archivo.",
   "presetNoteBackground": "Este formulario también tiene una regla sobre el fondo. ExactSize no cambia el fondo.",
   "presetNoteContent": "Este formulario también tiene otras reglas para esta imagen. ExactSize no las verifica.",
   "presetNotAffiliated": "ExactSize no tiene ninguna afiliación con las organizaciones de esta lista.",
@@ -211,5 +211,10 @@
   "adFreeDone": "Gracias. Se quitaron los anuncios.",
   "adFreeRestoreNone": "No se encontró ninguna compra para esta cuenta de Google.",
   "adFreeUnavailable": "No se puede comprar en este momento. Inténtalo de nuevo más tarde.",
-  "adFreeError": "Algo salió mal. Si ya pagaste, toca Restaurar compra."
+  "adFreeError": "Algo salió mal. Si ya pagaste, toca Restaurar compra.",
+  "targetMoreOptions": "Más opciones",
+  "targetLabelDpi": "DPI (opcional)",
+  "targetDpiHelper": "Es una etiqueta que se guarda en el archivo. No cambia los píxeles.",
+  "targetDpiOutOfRange": "Ingresa un valor de DPI entre {min} y {max}.",
+  "targetDpiNotWhole": "Usa un número entero para los DPI."
 }

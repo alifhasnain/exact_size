@@ -71,7 +71,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** Debug build on the emulator; one screenshot per state: collapsed; opened with a preset value and its note; error. The preset state needs a spec with DPI, which only the test fixture has: add a demo target `integration_test/dpi_demo.dart` (test code only, as FEAT-026's `remove_ads_demo.dart`) that overrides the preset library provider with the fixture and opens the target step in each state; shipped `presets.json` is never edited. Screenshots stay out of the repo.
 - **Done when:** the Product Owner accepts all three screenshots (date noted under Design notes); any requested fix lands in T05's files before the tick; `assets/presets/presets.json` unchanged.
 
-### - [ ] FEAT-010-T07 — Translations es, pt, hi, id, ar and the old-sentence locale test
+### - [x] FEAT-010-T07 — Translations es, pt, hi, id, ar and the old-sentence locale test
 - **Implements:** FR-8, NFR-4 · **ADRs:** —
 - **Depends on:** T03, T06 (G2)
 - **Size:** S (Product Owner runs; ≈ 0.15 d)
