@@ -222,3 +222,4 @@ Append-only. Written by `/approve`; one row per Product Owner decision.
 | 2026-12-05 | FEAT-026-TASKS | Approved | 1.1 | Re-approved after G0: T01 ticked; T07 adds the no-Play CI integration test. |
 | 2026-12-05 | FEAT-026 D1 | Accepted | tasks 1.1 | FEAT-025 gets a change-log note only (stays 1.2 Implemented); FR-24 reading confirmed (gates and lists in T06, claims and translations before G-final). |
 | 2026-12-05 | FEAT-026 G1 | Accepted (delegated) | design 0.2 | Product Owner delegated the design choices; layout, row and copy as written ("payment details" in `adFreePayNote`); G2 state shots from an integration_test demo with the fake gateway. |
+| 2026-12-05 | FEAT-026 G2 | Accepted | tasks 1.1 | All 9 Remove-ads and Ads-section screenshots accepted, no fixes. |

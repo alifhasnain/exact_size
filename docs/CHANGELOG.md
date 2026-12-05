@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T15: G2 accepted (9 phone screenshots from the demo target)
 - FEAT-026-T14: "Remove ads" row in the explainer's Ads section (below Ad choices, hidden when ad-free) opening the Remove-ads screen; one-entry-point source test
 - FEAT-026-T13: `RemoveAdsScreen` route (booth shell, amber Buy key with the isolated Play price, outlined Restore, status as a live notice line, payment and account notes; no ad); placement test covers the folder
 - FEAT-026-T12: `RemoveAdsController` (checking, offer, pending, done, unavailable; one-off status lines; Buy and Restore; each opening re-checks Google Play)
