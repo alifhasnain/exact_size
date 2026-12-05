@@ -100,6 +100,7 @@ Sizes: **XS** < 0.25 d, **S** ≈ 0.5 d, **M** ≈ 1 d. Sum ≈ 12.5 d plus Prod
 - **Implements:** FR-2 to FR-5, FR-10, FR-11, FR-13, FR-14, FR-17, NFR-1, NFR-2, NFR-3, NFR-9 (OQ-8) · **ADRs:** ADR-010
 - **Depends on:** T08 (G1) · **Size:** M, timebox 1 d
 - **Scope:** tune on quick 60 (or the T08 replacement), confirm on full 315 and real 50 + regions; freeze params, regenerate goldens. `integration_test/signature_timing_test.dart` on a generated 12 MP synthetic source prints analyzer ms, cleanup ms at 300×80 and at a 12 MP target, cancel latency and peak RSS delta on the R1 low-end device (or the emulator as proxy; say which). No time limit: responsiveness only. Cap the cleaned preview at 1,536 px if memory > +50 MB (R5).
+- **Device (Product Owner, 2026-12-06):** the Product Owner's phone (Realme 2 Pro, about 3.8 GB RAM, Android API 36), not the emulator. It has more memory than the R1 2 GB assumption, so its memory figure is recorded as "4 GB phone", not as the 2 GB worst case.
 - **Done when:** the record below holds numbers only (no file names) for every section 3 metric with pass/fail, 140×60 IoU (R3), time, cancel latency, memory; params and goldens in one commit. If a target still fails at the timebox, stop and report options (another round, PRD change, OQ-6 revisit, F3 field) to the Product Owner.
 
 ### - [ ] FEAT-020-T10 — [020, 021] Blind review gate (G2) on real photos
