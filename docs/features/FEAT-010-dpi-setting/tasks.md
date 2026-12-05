@@ -64,7 +64,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Scope:** `target_screen.dart` (collapsed section, field with label and helper, `_continue`, `_copyFromForm`, focus incl. `TargetField.dpi`, section opens before focus), `target_messages.dart` (`DpiError` texts, `NumberFormat.decimalPattern` inside isolates as `OutcomeMessages`); target screen widget tests and an accessibility widget test. Per Design notes only.
 - **Done when:** widget tests pass: fresh step continues with the field empty; invalid DPI blocks Continue, opens the section and focuses the field with the message shown; applying the fixture preset fills the field, opens the section and shows the note; clearing or editing hides the note; applying a preset without DPI empties it; helper text visible. Accessibility test passes at `textScaler` 2.0: visible and screen-reader label, helper and error read with the field, error has icon plus text, toggle and field ≥ 48 dp, no overflow. `flutter analyze` clean.
 
-### - [ ] FEAT-010-T06 — Screenshot acceptance gate (G2)
+### - [x] FEAT-010-T06 — Screenshot acceptance gate (G2)
 - **Implements:** NFR-2 (visual check), FR-9 · **ADRs:** —
 - **Depends on:** T05
 - **Size:** XS
@@ -104,6 +104,8 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 - **Preset note:** stays where FEAT-011 shows it, in the preset block above the plate; the field below shows the value.
 - **200% and RTL:** the toggle label wraps and the icon stays at the end; the field already handles RTL digits.
 - **Screenshots for T06:** (1) folded: fresh step with width, height and Max filled; (2) opened with preset value 200 and its note visible; (3) error: DPI 1201 after Continue, section open, "Enter a DPI between 1 and 1,200." under the field.
+
+**G2, 2026-12-05.** Four phone screenshots (868ac42e, demo target `integration_test/dpi_demo.dart` with synthetic form data): folded; preset with the DPI note; preset scrolled to the field holding 200 with the row as a plain header; error "Enter a DPI between 1 and 1,200.". The Product Owner accepted them, no fixes. Test build uninstalled.
 
 ## Test record
 _Filled by T09: date, commit, CI run ID, result._
