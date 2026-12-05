@@ -1,8 +1,8 @@
 ---
 id: FEAT-020
 title: Signature cleanup and auto-crop (FEAT-020, FEAT-021)
-status: Proposed
-version: 0.6
+status: Approved
+version: 1.0
 updated: 2026-12-06
 links: [ROADMAP, FEAT-021, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-011, FEAT-016, FEAT-019]
 ---
@@ -181,3 +181,4 @@ All numbers are starting values to tune on the real test set (NFR-9) [Hypothesis
 | 0.4 | 2026-12-06 | Tier 3 now 42 real phone photos from a crowdsourced collection (mostly multi-signature sheets); tiers 2 and 3 given separate jobs; 5–10 single-signature photos still wanted for the auto-frame check (NFR-9, section 10, OQ-5) |
 | 0.5 | 2026-12-06 | Real photo set 50 (all few-signature photos kept); Augraphy tier optional, dropped if it costs too much (Product Owner) |
 | 0.6 | 2026-12-06 | OQ-1 decided (recommended option); OQ-5 decided: proceed with the collected samples, FEAT-016 NFR-8 exception granted, auto-frame check on few-signature photos and one-signature regions cut from sheets |
+| 1.0 | 2026-12-06 | Approved by the Product Owner (/approve FEAT-020); covers FEAT-021 too. Non-blocking OQ-2, OQ-3, OQ-4, OQ-6 to OQ-10 stay open with their recommended defaults for the tech plan and tuning |
