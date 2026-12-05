@@ -12,9 +12,9 @@ import '../domain/ad_free.dart';
 import '../domain/consent_state.dart';
 import 'ads_controller.dart';
 
-/// FR-10, OQ-10: the hosted privacy policy. https only.
-/// shortcut: placeholder host until the policy is hosted; the release checklist (T22) blocks release on it.
-const adsPolicyUrl = 'https://privacy-policy.placeholder.invalid/exactsize';
+/// FR-10, OQ-10: the hosted privacy policy. https only. Set by the Product Owner on 2026-12-05 before
+/// the page was live; the release checklist (T22) blocks release until it serves the policy.
+const adsPolicyUrl = 'https://www.trinomiallabs.com/exact-size-privacy-policy';
 
 /// Opens [url] in the browser; replaceable in tests. False when no app can open it.
 typedef UrlOpener = Future<bool> Function(Uri url);

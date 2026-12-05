@@ -123,6 +123,18 @@ void main() {
     expect(keyRuleProblems(en), isEmpty);
   });
 
+  test('every claim ID cited by a string has a row in claims.md (NFR-7, FEAT-025-T22)', () {
+    final register = File('docs/features/FEAT-016-on-device-privacy/claims.md').readAsStringSync();
+    final rows = {for (final m in RegExp(r'^\| (C\d+) \|', multiLine: true).allMatches(register)) m.group(1)};
+    final cited = {
+      for (final MapEntry(:key, :value) in en.entries)
+        if (key.startsWith('@') && value is Map && value['description'] is String)
+          for (final m in RegExp(r'\bC\d+\b').allMatches(value['description'] as String)) m.group(0),
+    };
+    expect(cited, containsAll(['C12', 'C14', 'C15', 'C16']));
+    expect(cited.difference(rows), isEmpty);
+  });
+
   test('every locale has every privacy and ads key, translated (FR-6, FEAT-016-T16, FEAT-025-T21)', () {
     final keys = [for (final k in english.keys) if (k.startsWith('privacy') || k == 'pickPrivacyNote' || isAdsKey(k)) k];
     expect(keys.where((k) => !isAdsKey(k)), hasLength(16));

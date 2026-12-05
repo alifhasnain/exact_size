@@ -2,8 +2,8 @@
 id: FEAT-016-CLAIMS
 title: ExactSize privacy claims register, data inventory and release checklist
 status: Proposed
-version: 0.4
-updated: 2026-11-29
+version: 0.5
+updated: 2026-12-05
 links: [FEAT-016, FEAT-016-TECH, FEAT-016-TASKS, FEAT-018, FEAT-007, FEAT-011, FEAT-013, FEAT-014, FEAT-025, FEAT-027]
 ---
 
@@ -32,34 +32,45 @@ Check types:
 | C9 | Gallery, keyboard and receiving apps follow their own rules | Disclosure only | True | True | True | disclosure only | privacyOutside |
 | C10 | ExactSize reads only the photo you choose | Manifest bans CAMERA, READ_EXTERNAL_STORAGE, READ_MEDIA_* [Fact](android/app/build.gradle.kts); FEAT-007 FR-8 on API 28 | True | True | True | manifest check + code (FEAT-007 FR-8) | privacyReads |
 | C11 | The file ExactSize saves does not carry your original photo's location, camera model or time taken | FEAT-018 FR-1 to FR-6: `test/features/metadata/output_allow_list_test.dart` (allow-lists, encoder outputs, DPI), `integration_test/metadata_matrix.dart` (real decode path, canaries, orientation, HEIC), share-in row in `integration_test/pick_share_test.dart`; FR-12 command on a release-build export (section 6) | True | True for the saved file; never generalise to location | True | code test | privacyFileDetails |
+| C12 | ExactSize never gives ads your photos, file names or what you do in the app | FEAT-025 FR-22, FR-24: `test/ads/ads_isolation_test.dart` (ads folder imports no photo, crop, compression or export code; no image, URI, path or measured value reaches the SDK); FR-15 `test/ads/placement_test.dart`; release-candidate capture (section 6; T23 was cut, so this is the only device evidence) | n/a | True | True | code test + manual checklist (capture pending) | privacyAdsTitle, privacyAds |
+| C13 | No ad is shown while your photo or signature is on screen | FEAT-025 FR-14, FR-15, FR-20: `test/ads/placement_test.dart` (an ad slot only on the pick screen), `test/ads/ad_slot_test.dart` (released when a route is pushed, when inactive and in the background) | n/a | True | True | code test | (none; layout rule) |
+| C14 | The ads are not personalised (Google's term: non-personalised ads) | FEAT-025 FR-11, FR-22, CR-8: `test/ads/ad_units_test.dart` (every request is `AdRequest(nonPersonalizedAds: true)`, sent as `npa=1`; rating cap G); vendor console set to non-personalised only (section 6); Topics and Attribution permissions removed (section 3) | n/a | True under OQ-1 option A | True | code test + manual checklist (vendor console) | privacyAdsTitle, privacyAds, adsChoicesNotNeeded |
+| C15 | You can change or withdraw your ad choice at any time | FEAT-025 FR-7, FR-8: `test/ads/ads_section_test.dart` (the Ad choices row opens the vendor's options form; a failure shows the neutral message), `test/ads/ad_slot_test.dart` (withdrawal removes the banner within 1 s); vendor form per region (section 6) | n/a | True | True | code test + manual checklist | adsChoices |
+| C16 | After the one-time purchase, ads and the ad SDK stay off | FEAT-025 FR-25, FR-27, CR-11: `test/ads/ad_gate_test.dart`, `test/ads/ads_controller_test.dart` (`adFree` and `unknown` make zero platform calls); release-candidate capture (section 6) | n/a | True once FEAT-026 ships | True once FEAT-026 ships | code test + manual checklist (capture pending) | adsRemoved |
 
-Every `privacy*` explainer key names its claim IDs in its `@description` in `lib/l10n/app_en.arb`. `test/privacy/privacy_copy_test.dart` checks this.
+Every `privacy*` explainer key and every ads key that makes a claim names its claim IDs in its `@description` in `lib/l10n/app_en.arb`. `test/privacy/privacy_copy_test.dart` checks this, and checks that each cited ID has a row above.
 
 ## 2. Data inventory (Google Play Data safety input)
 
-This is the ad-free build. When FEAT-025 ships, the ads column is filled from the SDK vendor's published disclosure for the pinned version ([PLACEHOLDER]).
+The columns cover the ad-free build and the build with ads (FEAT-025, `google_mobile_ads` 9.2.0 with `play-services-ads` 25.5.0 and UMP 4.0.0). The ads column is a draft: each SDK row is [Hypothesis] until it is checked against the vendor's Data safety disclosure for the pinned versions ([PLACEHOLDER]: disclosure page and date checked), before the Data safety form is filled (section 6).
 
-| Data type (Play category) | Touched | Leaves the device through ExactSize | Note |
-|---|---|---|---|
-| Photos and videos | Yes, the chosen photo or signature | No | In memory plus app cache; Save and Share are user actions. How Play treats a user-initiated share through the system chooser is unconfirmed (OQ-7) |
-| Files and docs | Yes, via the document picker | No | Same |
-| Location | No | No | EXIF GPS is not read; the re-encode carries no source metadata [Fact](docs/features/FEAT-007-export-share/prd.md, section 9, FEAT-004 FR-2). No "location removed" claim until FEAT-018 is verified. Verified by FEAT-018 C11 for the saved file; still no "location removed" wording |
-| Personal info, financial info | No | No | Purchases are handled by Google Play (FEAT-026) |
-| App activity, app info and performance | No SDK; nothing sent by the app | No | Platform crash data: OQ-7 |
-| Device or other IDs | None | No | With ads: advertising ID [PLACEHOLDER per SDK] |
-| Permissions declared | `WRITE_EXTERNAL_STORAGE`, API 28 only | n/a | Disclosure text is FEAT-007's input [Fact](docs/roadmap.md, FEAT-007 row) |
-| Account, deletion request | No accounts | n/a | Nothing off-device to delete |
+| Data type (Play category) | Touched | Leaves the device through ExactSize | Build with ads: through the ad SDK (draft) | Note |
+|---|---|---|---|---|
+| Photos and videos | Yes, the chosen photo or signature | No | No (C12) | In memory plus app cache; Save and Share are user actions. How Play treats a user-initiated share through the system chooser is unconfirmed (OQ-7) |
+| Files and docs | Yes, via the document picker | No | No (C12) | Same |
+| Location | No | No | Approximate location from the IP address [Hypothesis, per vendor disclosure]; no precise location (no location permission) | EXIF GPS is not read; the re-encode carries no source metadata [Fact](docs/features/FEAT-007-export-share/prd.md, section 9, FEAT-004 FR-2). No "location removed" claim until FEAT-018 is verified. Verified by FEAT-018 C11 for the saved file; still no "location removed" wording |
+| Personal info, financial info | No | No | No | Purchases are handled by Google Play (FEAT-026) |
+| App activity, app info and performance | No SDK; nothing sent by the app | No | Ad interactions (views, taps) and diagnostics such as crash and performance data [Hypothesis, per vendor disclosure]; collected and shared with the ad network | Platform crash data: OQ-7 |
+| Device or other IDs | None | No | Advertising ID (AD_ID permission declared) and app set ID [Hypothesis, per vendor disclosure]; collected and shared with the ad network for non-personalised ads, frequency capping and fraud prevention | With ads: advertising ID [PLACEHOLDER per SDK] |
+| Permissions declared | `WRITE_EXTERNAL_STORAGE`, API 28 only | n/a | See section 3 | Disclosure text is FEAT-007's input [Fact](docs/roadmap.md, FEAT-007 row) |
+| Account, deletion request | No accounts | n/a | n/a | Nothing off-device to delete |
 
 ## 3. Permissions (release APK)
 
-This table mirrors the reviewed allow-list in `android/app/build.gradle.kts` (`checkMergedManifest`). It was checked with `aapt2 dump permissions` on the release APK on 2026-11-26 (FEAT-016-T01 H3).
+This table mirrors the reviewed allow-list in `android/app/build.gradle.kts` (`checkMergedManifest`). It was checked with `aapt2 dump permissions` on the release APK (arm64, ads build, real app ID from the git-ignored local file) on 2026-12-05 (FEAT-025-T22); it equals the FEAT-025-T07 result except that the receiver permission now carries the application ID `com.trinomiallabs.exactsize`.
 
 | Permission | Why | Since |
 |---|---|---|
 | `android.permission.WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 28) | Save to the gallery on Android 9 only (FEAT-007 FR-8) | FEAT-007 |
-| `com.exactsize.exact_size.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Declared by `androidx.core` for the app's own non-exported receivers; no user-visible effect | FEAT-007 |
+| `com.trinomiallabs.exactsize.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Declared by `androidx.core` for the app's own non-exported receivers; no user-visible effect | FEAT-007 (renamed with the application ID, 2026-12-05) |
+| `android.permission.INTERNET` | Ad SDK and consent platform only; ExactSize's own code makes no network call (FEAT-016 FR-9 scan, ads folder exempt) | FEAT-025 (F1) |
+| `android.permission.ACCESS_NETWORK_STATE` | Ad SDK | FEAT-025 (F1) |
+| `com.google.android.gms.permission.AD_ID` | Ad SDK reads the advertising ID; must match the Play Console advertising ID declaration (section 6) | FEAT-025 (F1) |
+| `android.permission.ACCESS_ADSERVICES_AD_ID` | Ad SDK, Privacy Sandbox advertising ID | FEAT-025 (F1) |
+| `android.permission.WAKE_LOCK` | Ad SDK (Play services background work) | FEAT-025 (F1) |
+| `android.permission.FOREGROUND_SERVICE` | Ad SDK (Play services background work) | FEAT-025 (F1) |
 
-The release APK has no INTERNET, network-state, Wi-Fi-state or advertising-ID permission.
+Removed by name (F3): `ACCESS_ADSERVICES_TOPICS` and `ACCESS_ADSERVICES_ATTRIBUTION`, because interest and measurement APIs do not fit non-personalised ads (C14). The ad-free build of R1 never shipped; every release build carries the ads permissions above.
 
 **Backup:** `allowBackup="false"`, and `dataExtractionRules` excludes all app data from cloud backup and device transfer (FR-17).
 
@@ -110,6 +121,8 @@ Offline means **airplane mode on, Wi-Fi off and mobile data off**. Check it firs
 | Save | Saved message | 2026-11-27 | Realme 2 Pro, API 36, release (debug-signed) | Pass |
 | Share | System chooser opens (what the receiving app does is its own business) | 2026-11-27 | Realme 2 Pro, API 36, release (debug-signed) | Pass (chooser opened, cancelled, no screenshot) |
 | Explainer | Opens at once, no spinner, no error | 2026-11-27 | Realme 2 Pro, API 36, release (debug-signed) | Pass |
+| Cold start, build with ads (FEAT-025 F11) | Pick screen; no consent form, no ad slot, no message, no wait | | release candidate | Pending (run per release candidate) |
+| Ad choices, build with ads (FEAT-025 F11) | Tap the row: the neutral message "This can't open right now. Try again later."; nothing else breaks | | release candidate | Pending (run per release candidate) |
 
 ## 6. Release checklist (FR-13)
 
@@ -119,12 +132,24 @@ Before each store submission:
 - [ ] Both gate markers exist after the release build (`build/app/outputs/privacy/*.ok`). CI asserts them.
 - [ ] The offline matrix (section 5) passes on a real phone.
 - [ ] The register (section 1) agrees with the explainer, the store listing text in six languages and the Data safety answers. Nothing in the listing claims more than the register.
-- [ ] The privacy policy URL is set in the store listing: [PLACEHOLDER].
+- [ ] The privacy policy is live at `https://www.trinomiallabs.com/exact-size-privacy-policy` (set in the app, FEAT-025 FR-10, on 2026-12-05 before the page existed), describes the ad SDK and consent, and the same URL is in the store listing. Release is blocked until the page serves the policy.
 - [ ] All six languages are `AI-reviewed only` in `docs/l10n/ai-review-log.md`, and none is described as native-reviewed.
 - [ ] The combined compliance review (PRD OQ-7) is done, or the Product Owner's waiver is recorded. Until then, there is no "no data collected" claim.
 - [ ] A release signing key is configured. Today `android/app/build.gradle.kts` signs release builds with the debug key.
 - [ ] FEAT-018 FR-12 on a release-build export of `meta_camera.jpg` pulled with `adb`: `dart run tool/metadata/check_output.dart <file>` prints PASS for the JPEG and the PNG (AC-6.3). Until it does, C11 must not be relied on in store text.
 - [ ] Preset library: `dart run tool/presets/freshness.dart`; 15–20 forms; each form older than 90 days accepted or fixed in the release record; no test entries; FEAT-014 display shipped (FEAT-011 FR-1, FR-21, release rule).
+
+Build with ads (FEAT-025 FR-13, FR-34, F10):
+
+- [ ] Play Console target audience has no under-13 group; "Contains ads" is declared; OQ-1 = option A (general audience 13+, non-personalised only, no age gate; Product Owner 2026-12-04).
+- [ ] The Play Console advertising ID declaration matches the merged manifest (AD_ID declared, section 3).
+- [ ] Data safety answers are taken from the vendor's disclosure for the pinned SDK versions and match section 2; every [Hypothesis] there is confirmed or corrected first. No "no data collected" claim (C7 is false with ads).
+- [ ] Release-candidate capture on a real phone with the release build: S1, S2 (consent required or refused: no ad host), S5, S6 (ad-free and unknown: no consent or ad host, zero app-UID bytes over a cold start and 60 s idle) and S7. This is the only device evidence for C12 and C16, because FEAT-025-T23 was cut (Product Owner, 2026-12-05). Proxy reset to `:0` or `null` afterwards.
+- [ ] The consent form's language in each of the six app languages is recorded (vendor text or English fallback, OQ-11).
+- [ ] The combined compliance review (FEAT-025 OQ-15) result, or the Product Owner's waiver, is recorded.
+- [ ] Vendor console: non-personalised ads only (C14); maximum content rating G; OQ-6 blocked categories set; banner refresh off; the UMP consent message is published for the EEA, the UK and Switzerland.
+- [ ] Release ad IDs: `checkAdIdsRelease` passes with the real app ID and banner ID from the git-ignored local files or CI variables; nobody taps a live ad (FEAT-025 FR-37).
+- [ ] After launch: Android vitals (ANR and crash rate) checked against the last ad-free baseline in the first week.
 
 ## 7. Carried requirements (FR-19)
 
@@ -143,3 +168,4 @@ These are copied verbatim from the FEAT-016 PRD. Each owner copies its part into
 | 0.2 | 2026-11-27 | Offline row "Pick a preset" and the preset library release check (FEAT-011-T06) |
 | 0.3 | 2026-11-28 | Offline row "Pick a preset: source note" (FEAT-014-T10, NFR-3); no new claim, permission or data item |
 | 0.4 | 2026-11-29 | Claim C11 (saved file carries no location, camera model or time taken; FEAT-018-T10, FR-11, AC-6.1), Location inventory note, FR-12 release-checklist line. Explainer key privacyFileDetails translated via `/l10n-translate`; FEAT-016 PRD 1.2 approved 2026-11-29; decision logged. No new permission, SDK, network call or data item |
+| 0.5 | 2026-12-05 | FEAT-025-T22 (F10, F11), through the FR-12 procedure: claims C12 to C16 with check types (C1, C5, C6, C7 already carry their ads-build columns); data inventory gains a draft ads column from the vendor disclosure ([Hypothesis] rows, page [PLACEHOLDER]); permission table now lists the ads build (aapt2 on the release APK, application ID renamed); offline rows for the ads build; release checklist rows for FEAT-025 FR-13 and FR-34, the policy URL, vendor console and Android vitals. Explainer Ads part translated (T21); FEAT-016 PRD 2.0 approved 2026-12-05; decision logged |

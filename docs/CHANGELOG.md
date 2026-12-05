@@ -5,6 +5,8 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T25: marked done by the Product Owner without the device runs; coverage and gaps recorded in the Test record
+- FEAT-025-T22: claims register C12–C16, draft Data safety ads column, permission table for the ads build, release checklist rows; policy URL set to the Product Owner's page (not live yet)
 - FEAT-025-T21: ads strings in es (es-419), pt (pt-BR), hi, id and ar (MSA), AI-reviewed only; copy test requires every ads key translated; 200% test in every locale
 - FEAT-025-T20: G2 accepted: five real-phone screenshots (collapsed slot, sample banner, consent form, Ads section, ad-free); fixed the banner not loading on an idle screen and the consent form not opening on a cold start
 - FEAT-025-T13: P1 CI green (run 47440230981, 18 min 03 s, +3 min 54 s); fixes: ads controller mounted checks, CI on JDK 21, target_flow skips ad SDK caches
