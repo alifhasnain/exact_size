@@ -5,6 +5,7 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-026-T01: spike build side recorded (V1, V2, V3, V7, V11, V12, V14); G0: option B with a gateway fix for phones without Play, pin 0.5.5
 - FEAT-026-T04: `AdFreeService` state machine (events E1–E14): cache first, Play after the first frame, 10 s bound, single-flight checks, 60/120/240 s retries, resume after 24 h, purchase updates emit before the write; not registered in DI yet (T08)
 - FEAT-026-T03: `AdFreeCache` (app-private `ad_free.json`, temp file then rename, 1 s read cap, every I/O error is no cache) and the enum-only `AdFreeLog`
 - FEAT-026-T02: ad-free domain seam (`BillingGateway`, results), `AdFreeRecord` cache record with staleness, fake gateway; FEAT-025 isolation test allows `ad_free` to import only the entitlement interface

@@ -1,8 +1,8 @@
 ---
 id: FEAT-026-TECH
 title: Paid ad-free upgrade (one-time purchase) — Technical Plan
-status: Approved
-version: 1.0
+status: Under Discussion
+version: 1.1
 updated: 2026-12-05
 links: [FEAT-026, ADR-009, ADR-001, ADR-006, ADR-007, ADR-008, FEAT-025, FEAT-025-TECH, FEAT-016, FEAT-016-CLAIMS, FEAT-019, PRIVACY-POLICY]
 ---
@@ -34,7 +34,7 @@ The rest is the FEAT-016 change procedure for one new permission (`com.android.v
 | `lib/features/ads/presentation/ads_section.dart` | Changed (FEAT-025) | Optional `onRemoveAds` callback; one "Remove ads" row directly below Ad choices while the entitlement is not `adFree` (FR-17). The ads folder still imports nothing from `ad_free`. |
 | `lib/features/privacy/presentation/privacy_screen.dart` | Changed | Passes `onRemoveAds: () => RemoveAdsScreen.open(context)` (the single navigation, FR-18). |
 | `lib/main.dart` | Changed | One line after `configureDependencies()`: `unawaited(getIt<AdFreeService>().start())` (cache read only; billing waits for the first frame). |
-| `pubspec.yaml` | Changed | `in_app_purchase_android: <exact pin from V1>` (ADR-009). |
+| `pubspec.yaml` | Changed | `in_app_purchase_android: 0.5.5` (exact pin, G0; pulls Billing Library 9.1.0) (ADR-009). |
 | `lib/l10n/app_en.arb` (+ 5 languages) | Changed | About 13 `adFree*` keys (PRD section 8), `@description` with claim IDs. |
 | `android/app/build.gradle.kts`, `android/app/reviewed_dependencies.txt`, `tool/privacy/reviewed_packages.txt` | Changed | FEAT-016 gate entries (section 7.3). |
 | `test/ads/ads_isolation_test.dart`, `test/ads/placement_test.dart` | Changed | `ad_free` may import only `ads/domain/ad_free.dart`; `lib/features/ad_free/` joins `photoScreenDirs` (FR-19). |
@@ -156,6 +156,8 @@ Mapping inside `PlayBillingGateway` [Hypothesis: Play response and state names a
 
 Every gateway call is wrapped in `timeout(10 s)` and `try/catch` (FR-21). The gateway never calls consume (FR-1) and never logs or returns a token, order ID, signature or original JSON (FR-23).
 
+**Phones without a working Play connection (V7, G0 2026-12-05).** On an API 28 image without Google Play, `runWithClient(queryPurchases)` answered `ok` with no purchases although the client never connected, `runWithClient` re-ran a call on `serviceDisconnected` without limit, and the manager made about 40,000 connection attempts in 60 s [Fact](tasks.md Test record, T01 V7). So the gateway: (1) asks `isReady` through `runWithClientNonRetryable` before every call and maps a client that is not ready to `OwnedNoAnswer(unavailable)`, `OfferNone(unavailable)` or `LaunchResult.unavailable`, whatever the call itself would answer; (2) makes every call through `runWithClientNonRetryable`, never `runWithClient`, so `serviceDisconnected` becomes `OwnedNoAnswer(serviceError)` instead of a retry; (3) is disposed by the service after `unavailable` (T04). A CI integration test on the no-Play API 28 emulator checks: no `OwnedOk` answer, an answer within 10 s, fewer than 5 connection attempts in 60 s.
+
 ## 5. Data model
 **Local only. No server.**
 
@@ -197,14 +199,14 @@ The product ID is not a secret (it is visible in any APK [Assumption]); it is a 
 | ID | FEAT-016 item | Expected change | Test or gate change |
 |---|---|---|---|
 | B1 | FR-8 permission allow-list | `com.android.vending.BILLING` [Hypothesis, V2]: "FEAT-026: Google Play Billing; IPC to the Play Store app, no network by ExactSize" | `CheckMergedManifest.reviewed` map, one entry |
-| B2 | F2 `queries` | Billing service bind intent, likely `action:com.android.vending.billing.InAppBillingService.BIND` [Hypothesis, V2]; the existing `package:com.android.vending` note gains "and Play Billing" if Billing also declares it | `reviewedQueries` entries |
-| B3 | F2 components | Billing proxy activities (`com.android.billingclient.api.ProxyBillingActivity`, possibly a `V2`) [Hypothesis], not exported. The gate checks only exported activities, so no gate change unless V2 finds a provider, service or receiver (then one reviewed entry each) | None expected |
-| B4 | FR-10 lists | Dart: `in_app_purchase_android`, `in_app_purchase_platform_interface` (and any closure package not yet listed); Gradle: `com.android.billingclient:billing` and any new closure module [Hypothesis, V3]. Notes: "network: none itself (IPC to Play Store); data: purchase state in memory; permissions: BILLING" | `reviewed_packages.txt`, `reviewed_dependencies.txt` |
-| B5 | FR-9 source scan | None expected: `in_app_purchase_android` and `com.android.billingclient` are not on the scan's ban lists [Fact](test/privacy/whole_tree_scan_test.dart, `_dartRules`, `_nativeRules`). If V3 finds a hit (for example in `GeneratedPluginRegistrant.java`), exempt `lib/features/ad_free/` as a folder key with a change-log line | `exempt` map only if needed |
+| B2 | F2 `queries` | Found (V2): `action:com.android.vending.billing.InAppBillingService.BIND` and `action:com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND` (Play's billing test companion app), both declared by the Billing Library | `reviewedQueries` entries |
+| B3 | F2 components | Found (V2): activities `com.android.billingclient.api.ProxyBillingActivity` and `ProxyBillingActivityV2` (not exported; no gate change). **Needed:** Google's data-transport logging stack from the Billing Library: services `com.google.android.datatransport.runtime.backends.TransportBackendDiscovery` (meta-data `backend:com.google.android.datatransport.cct.CctBackendFactory`) and `com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService` (`BIND_JOB_SERVICE`), receiver `com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver`; all not exported | Service and receiver allow-list entries |
+| B4 | FR-10 lists | Found (V3). Dart: `in_app_purchase_android`, `in_app_purchase_platform_interface`. Gradle (10): `com.android.billingclient:billing`; `com.google.android.datatransport:transport-api`, `transport-backend-cct`, `transport-runtime`; `com.google.firebase:firebase-encoders`, `firebase-encoders-json`, `firebase-encoders-proto`; `com.google.android.gms:play-services-location`, `play-services-places-placereport`; `javax.inject:javax.inject`. Notes: billing "IPC to the Play Store app; purchase state in memory; permission BILLING"; data-transport "network: yes, Google's diagnostic logging for the Billing Library over the INTERNET permission the ads build already declares [Hypothesis: content is billing-library usage and error events, no app data]"; location modules "no permission added (V2); not called by ExactSize" | `reviewed_packages.txt`, `reviewed_dependencies.txt` |
+| B5 | FR-9 source scan | Not needed (V3): the whole-tree scan passes with the plugin, `GeneratedPluginRegistrant.java` included | None |
 | B6 | `claims.md` | C16 reworded (PRD OQ-6 default); new C17; inventory row "local yes/no purchase flag"; permission table row for BILLING; release checklist S5 (real phone, test purchase), S6 (stays a debug-override capture), purchase test record | `privacy_copy_test` key list gains the claim-bearing `adFree*` keys (FR-25) |
 | B7 | FR-14 offline matrix | Rows: cold start offline with an `adFree` cache (no consent, no SDK call, no slot); Buy and Restore offline (unavailable message ≤ 10 s) | Manual matrix |
 
-No FEAT-016 claim about "ExactSize never uses the network" changes: billing is IPC to the Play Store app [Hypothesis, V2 shows no INTERNET request from the Billing Library beyond what the ads build already declares].
+FEAT-016's network claims change only by naming one more Google component: billing itself is IPC to the Play Store app, but the Billing Library brings Google's data-transport logger, which may send diagnostic events to Google over the INTERNET permission the ads build already declares [Fact](V2, V3; Billing Library 9.1.0 POM) [Hypothesis: content is billing-library usage and errors; no photo, file or form data, which ExactSize never passes to billing]. No new permission besides BILLING; no location permission. B6 adds this to the data inventory and the privacy policy names Google Play's billing diagnostics (T18, T19).
 
 ## 8. Requirement coverage
 | Req | How it is met | Verified by |
@@ -264,9 +266,9 @@ No FEAT-016 claim about "ExactSize never uses the network" changes: billing is I
 ## 9. Risks
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| R1 The newest compatible `in_app_purchase_android` pulls a Billing Library version Google Play no longer accepts for new apps or updates at release (the cached 0.4.0+10 pulls 7.1.1 [Fact](pub cache); Play's minimum is unverified [Hypothesis]) | Medium | High (upload rejected) | Spike V1 first; G0 switches to ADR-009 option C (own Kotlin bridge, our pin) behind the same `BillingGateway` |
+| R1 The newest compatible `in_app_purchase_android` pulls a Billing Library version Google Play no longer accepts for new apps or updates at release (the cached 0.4.0+10 pulls 7.1.1 [Fact](pub cache); Play's minimum is unverified [Hypothesis]) | Low (V1: 0.5.5 pulls 9.1.0; Play requires 8+ since 2026-08-31) | High (upload rejected) | Spike V1 first; G0 switches to ADR-009 option C (own Kotlin bridge, our pin) behind the same `BillingGateway` |
 | R2 False revoke: Play answers OK with no purchases while signed out, after an account switch or with a stale Play cache | Medium [Hypothesis] | High (a paying user sees ads; trust) | Spike V4; if it happens, PRD OQ-9 option "revoke only after two OK-absent answers on separate cold starts" (PRD change) |
-| R3 Plugin reconnect loop or hang on phones without Play or with a broken Play service ([Fact] the manager reconnects on every disconnect) | Medium | Medium (battery, stuck spinner) | Lazy gateway, 10 s timeouts, dispose after `billingUnavailable`, retry cap; V7 counts reconnects in 60 s; option C if unbounded |
+| R3 Plugin reconnect loop or hang on phones without Play or with a broken Play service ([Fact] the manager reconnects on every disconnect) | Occurred (V7) | Medium (battery, stuck spinner) | Lazy gateway, 10 s timeouts, dispose after `billingUnavailable`, retry cap; `isReady` before every call and non-retrying calls (section 4); CI no-Play test |
 | R4 Test purchases blocked: Play Billing needs the app on a test track, signed with the upload key, with licence testers [Hypothesis]; the release signing key is not set up [Fact](build.gradle.kts, release uses the debug signing config) | High | High (schedule: S5 and the purchase test record cannot run) | Product Owner sets up signing, the product and testers before V4; all non-visual code proceeds with the fake |
 | R5 Leak window: paying user, no cache, Play slower than N s → ads may start | Low [Hypothesis] | Medium (C16 limit) | Documented in C16 wording (OQ-6); slot removed ≤ 1 s on answer |
 | R6 Refund seen late: Play's purchase cache may lag a refund by hours or days [Hypothesis] | Medium | Low (one user ad-free longer) | Accepted by the PRD; V6 records the lag |
@@ -344,3 +346,4 @@ This is about 0.5 pw above the roadmap's 1.5 pw; the Product Owner updates the r
 |---|---|---|
 | 0.1 | 2026-12-05 | First draft (Proposed). Covers FR-1 to FR-30 and NFR-1 to NFR-12; proposes ADR-009 |
 | 1.0 | 2026-12-05 | Approved by the Product Owner; ADR-009 references updated to Approved. Plan open questions OQ-T1 to OQ-T8 keep their defaults |
+| 1.1 | 2026-12-05 | Clarification after the T01 spike and G0 (option B kept): pin 0.5.5; section 4 gateway rule for clients that are not ready and non-retrying calls (V7); section 7.3 B2 to B5 as found, B3 needed for the Billing Library's data-transport logger, B5 not needed; network note names that logger; R1 and R3 updated. Status Under Discussion until re-approved |
