@@ -2,7 +2,7 @@
 id: FEAT-026-DESIGN
 title: Paid ad-free upgrade (Remove-ads screen and explainer row) — lean design (impeccable, gate G1)
 status: Proposed
-version: 0.1
+version: 0.2
 updated: 2026-12-05
 links: [FEAT-026, FEAT-026-TECH, FEAT-026-TASKS, FEAT-025-DESIGN, FEAT-016, PRODUCT.md]
 ---
@@ -119,3 +119,4 @@ Shots 3 to 8 need Google Play answers. Until E1 to E4 exist, the only real state
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Lean G1 design pass (FEAT-026-T10) |
+| 0.2 | 2026-12-05 | G1 passed: the Product Owner delegated the design decisions ("do what you think is best"); sections 1 to 3 kept as written, copy table is final (PRD section 8 was draft copy for this pass), and decision 4 is option (a), built as an `integration_test` demo target with the fake gateway (test code only, no product code, no tech change). Status stays Proposed; only `/approve` sets Approved |
