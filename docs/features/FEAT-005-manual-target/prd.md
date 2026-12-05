@@ -1,7 +1,7 @@
 ---
 id: FEAT-005
 title: Manual target entry (W×H, KB min/max, format)
-status: Approved
+status: Implemented
 version: 1.2
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-001, FEAT-002, FEAT-004, FEAT-006, FEAT-008, FEAT-010, FEAT-011, FEAT-012, FEAT-014, FEAT-015, FEAT-016, FEAT-019, FEAT-027]
@@ -240,3 +240,4 @@ No question blocks approval. OQ-1, OQ-3, OQ-7, OQ-10 should be answered before t
 | 1.1 | 2026-11-24 | Gate G1 answers recorded for OQ-1, OQ-3, OQ-7 and OQ-10 (all defaults; clarification, scope unchanged). Implemented (Product Owner /approve) |
 | 1.2 | 2026-12-05 | Clarification for FEAT-010: optional DPI field (collapsed under More options) and its validation rows; TargetSpec carries dpi. Scope of FEAT-005 unchanged. |
 | 1.2 | 2026-12-05 | Approved by the Product Owner (/approve); the FEAT-010 behaviour it records is built (FEAT-010 T02, T05) |
+| 1.2 | 2026-12-05 | Implemented (/approve FEAT-005 implemented): all tasks done; the FEAT-010 additions shipped with FEAT-010 (CI 47546376570) |

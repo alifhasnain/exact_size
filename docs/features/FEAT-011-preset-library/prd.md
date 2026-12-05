@@ -1,7 +1,7 @@
 ---
 id: FEAT-011
 title: Built-in preset library
-status: Approved
+status: Implemented
 version: 2.1
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, FEAT-005, FEAT-006, FEAT-009, FEAT-010, FEAT-012, FEAT-013, FEAT-014, FEAT-016, FEAT-019, FEAT-027]
@@ -320,3 +320,4 @@ Each has a recommended default; the default applies if the Product Owner does no
 | 2.0 | 2026-11-27 | Implemented (/approve FEAT-011 implemented): all tasks T01–T21 done; release still needs FEAT-014 and the OQ-5 legal check |
 | 2.1 | 2026-12-05 | FEAT-010: a spec's DPI fills the DPI field (OQ-6: notCovered dpi entry kept as the form's DPI); DPI note now "ExactSize adds it to the file", shown on the target step only while the field holds that DPI (FR-11, FR-14, AC-5.1, sections 8, 9). |
 | 2.1 | 2026-12-05 | Approved by the Product Owner (/approve); the FEAT-010 behaviour it records is built (FEAT-010 T02, T05) |
+| 2.1 | 2026-12-05 | Implemented (/approve FEAT-011 implemented): all tasks done; the FEAT-010 additions shipped with FEAT-010 (CI 47546376570) |
