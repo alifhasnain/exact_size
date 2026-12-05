@@ -5,6 +5,8 @@ Implementation changes, one line per finished task. Format: `- FEAT-nnn-Tnn: wha
 Preset data changes: one line per form with form id, source title and check date (FEAT-011 FR-22, checked at PR review).
 
 ## [Unreleased]
+- FEAT-025-T20: G2 accepted: five real-phone screenshots (collapsed slot, sample banner, consent form, Ads section, ad-free); fixed the banner not loading on an idle screen and the consent form not opening on a cold start
+- FEAT-025-T13: P1 CI green (run 47440230981, 18 min 03 s, +3 min 54 s); fixes: ads controller mounted checks, CI on JDK 21, target_flow skips ad SDK caches
 - FEAT-025-T19: Explainer Ads section: title, body, Ad choices row (options form, "not needed" note, ad-free text), https policy link; neutral SnackBar when the form or the browser cannot open; explainer no-link test now covers parts (a) to (f) only (F7). Fix: AdsController checks ref.mounted after every platform await (P1 CI app_start); CI runs JDK 21 so AGP lint no longer crashes on webview_flutter_android.
 - FEAT-025-T18: Placement test: the ad slot exists only on the pick screen; photo screens have none
 - FEAT-025-T17: Pick screen layout L-B with the ad slot in the bottom free space; ads start after the first frame
