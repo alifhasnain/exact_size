@@ -1,7 +1,7 @@
 ---
 id: FEAT-025
 title: Ads with consent flow
-status: Approved
+status: Implemented
 version: 1.2
 updated: 2026-12-05
 links: [ROADMAP, BRIEF, RESEARCH, ADR-001, FEAT-001, FEAT-005, FEAT-014, FEAT-016, FEAT-019, FEAT-026, FEAT-027]
