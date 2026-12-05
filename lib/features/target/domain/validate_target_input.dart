@@ -67,8 +67,22 @@ TargetInputResult validateTargetInput(TargetInput input) {
     }
   }
 
+  // FEAT-010 FR-2: optional; never dropped silently when invalid.
+  int? dpi;
+  switch (readNumber(cleanNumberText(input.dpi))) {
+    case Empty():
+      break;
+    case Whole(:final value) when value >= minDpi && value <= maxDpi:
+      dpi = value;
+    case NotWhole():
+      errors[TargetField.dpi] = const DpiError(DpiMessage.notWhole);
+    case Whole() || NotNumber():
+      errors[TargetField.dpi] = const DpiError(DpiMessage.outOfRange);
+  }
+
   if (errors.isNotEmpty) return TargetInputInvalid(errors);
-  return TargetInputValid(TargetSpec(width: w!, height: h!, minKb: minKb, maxKb: maxKb!, format: input.format));
+  return TargetInputValid(
+      TargetSpec(width: w!, height: h!, minKb: minKb, maxKb: maxKb!, format: input.format, dpi: dpi));
 }
 
 String? _fail(Map<TargetField, TargetError> errors, TargetField field, TargetMessage m) {

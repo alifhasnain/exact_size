@@ -29,7 +29,7 @@ Sizes: **XS** < 0.1 d, **S** ≈ 0.25 d, **M** ≈ 0.5 d; total ≈ 1.5 d (0.3 p
 
 ## Tasks
 
-### - [ ] FEAT-010-T01 — Domain and engine: TargetInput/TargetSpec `dpi`, validation, request, round-trip tests
+### - [x] FEAT-010-T01 — Domain and engine: TargetInput/TargetSpec `dpi`, validation, request, round-trip tests
 - **Implements:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-11, FR-13, NFR-1, NFR-5, NFR-6 · **ADRs:** ADR-001, ADR-002
 - **Depends on:** —
 - **Size:** M (≈ 0.45 d)

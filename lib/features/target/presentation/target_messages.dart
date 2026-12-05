@@ -22,6 +22,8 @@ class TargetMessages {
         PixelRangeError(:final message) => _crop.target(message),
         PixelsNotWhole() => _l10n.targetPixelsNotWhole,
         KbError(:final message) => _outcome.target(message),
+        // shortcut: no DPI field exists before FEAT-010-T05, so this is unreachable; T05 maps DpiMessage to the targetDpi* strings.
+        DpiError() => _l10n.targetPixelsNotWhole,
       };
 
   /// "Your photo: 4000×3000 px" (FR-12), size isolated.
